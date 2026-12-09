@@ -1,0 +1,32 @@
+# Vocabulary for AI-use / non-human identity (NHI) access policies. Loaded by `raivana audit` on top of the
+# bundled dictionaries so written policies about agents, service accounts and integrations translate offline.
+domain: nhi
+keywords: [ai agent, agents, service account, mcp, machine identity, non-human identity, api key, token, automation]
+attributes:
+  - id: role
+    category: subject
+    values:
+      ai_agent: [ai agent, ai agents, agent, agents, agentic system, ai assistant, ai assistants, llm agent,
+                 autonomous agent, mcp server, mcp servers, ai tool, ai tools, coding assistant, coding agent,
+                 copilot, ai coding tool, ai coding tools, ai system, ai systems, ai application]
+      service_account: [service account, service accounts, automation account, ci pipeline, automation,
+                        bot, bots, machine account, workload, workloads, ci/cd pipeline]
+      integration: [integration, integrations, third-party integration, third-party app, oauth app, github app,
+                    saas integration, vendor application]
+  - id: kind
+    category: subject
+    values:
+      nhi: [non-human identity, non-human identities, machine identity, machine identities, nhi, nhis,
+            workload identity, workload identities]
+  - id: type
+    category: resource
+    values:
+      identity: [identity provider, idp, okta, entra id, azure ad, active directory, iam, identity directory]
+      filesystem: [filesystem, file system, local files, workstation files, home directory]
+      payments: [payments, payment system, payment api, stripe]
+      messaging: [email, mailboxes, mailbox, slack, chat]
+      ai_model: [ai model, model endpoint, foundation model, llm endpoint]
+      host: [workstation, shell, terminal, host]
+actions:
+  manage: [manage, administer, configure, have admin access to, have administrative access to]
+  execute: [execute, run, run commands on]

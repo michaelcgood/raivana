@@ -50,6 +50,8 @@ jobs:
           opa check --strict examples/*/*.rego
       - name: Audit report smoke test (includes OASIS XACML schema validation)
         run: raivana report examples/hospital/policy.txt -o hospital-audit.html -n 200
+      - name: NHI access audit demo (offline, headless)
+        run: raivana demo-audit --out nhi-demo --no-open
 
   docker:
     runs-on: ubuntu-latest
