@@ -1,0 +1,2809 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="generator" content="Raivana 0.1.0"><title>Northwind Payments: Payment Operations Access Policy</title>
+<style>
+:root{--ink:#14202b;--muted:#5b6875;--line:#d9dee4;--bg:#f6f8fa;--accent:#1f4e79;
+--high:#b42318;--medium:#b54708;--low:#175cd3;--info:#5b6875;--ok:#067647}
+*{box-sizing:border-box}html{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body{margin:0;font:14px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:#fff}
+main{max-width:1040px;margin:0 auto;padding:40px 48px 64px}
+.cover{border-bottom:3px solid var(--accent);padding-bottom:18px;margin-bottom:28px}
+.cover .eyebrow{text-transform:uppercase;letter-spacing:.12em;font-size:11px;color:var(--muted);font-weight:600}
+h1{font-size:26px;margin:6px 0 10px;line-height:1.25}h2{font-size:19px;margin:36px 0 12px;color:var(--accent);
+border-bottom:1px solid var(--line);padding-bottom:6px}h3{font-size:15px;margin:22px 0 10px}
+.meta{display:flex;flex-wrap:wrap;gap:6px 22px;color:var(--muted);font-size:12.5px}.meta b{color:var(--ink);font-weight:600}
+.tiles{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin:8px 0 16px}
+.tile{border:1px solid var(--line);border-radius:8px;padding:10px 12px;background:var(--bg)}
+.tile .n{font-size:22px;font-weight:700}.tile .l{font-size:11.5px;color:var(--muted)}
+.tile.high .n{color:var(--high)}.tile.medium .n{color:var(--medium)}.tile.low .n{color:var(--low)}.tile.info .n{color:var(--info)}
+.lede{font-size:14.5px}.top li{margin:4px 0}
+.callout{border-left:4px solid var(--medium);background:#fffaeb;padding:10px 14px;border-radius:4px;font-size:13px}
+.badge{display:inline-block;font-size:10.5px;font-weight:700;letter-spacing:.04em;padding:1px 7px;border-radius:10px;
+color:#fff;vertical-align:1px;text-transform:uppercase}
+.badge.high{background:var(--high)}.badge.medium{background:var(--medium)}.badge.low{background:var(--low)}
+.badge.info{background:var(--info)}.badge.ok{background:var(--ok)}.badge.permit{background:var(--ok)}.badge.deny{background:var(--high)}
+.sev-head{border-left:4px solid;padding-left:8px}.sev-head.high{border-color:var(--high)}.sev-head.medium{border-color:var(--medium)}
+.sev-head.low{border-color:var(--low)}.sev-head.info{border-color:var(--info)}
+.finding{border:1px solid var(--line);border-left:4px solid var(--info);border-radius:6px;padding:12px 16px;margin:10px 0;
+break-inside:avoid;page-break-inside:avoid}
+.finding.high{border-left-color:var(--high)}.finding.medium{border-left-color:var(--medium)}.finding.low{border-left-color:var(--low)}
+.finding header{margin-bottom:6px}.finding p{margin:6px 0}.kind{color:var(--muted);font-size:11.5px;margin-left:4px}
+blockquote{margin:6px 0;padding:4px 10px;border-left:3px solid var(--line);color:#344054;font-style:italic;background:var(--bg)}
+.kv{display:grid;grid-template-columns:150px 1fr;gap:8px;margin:6px 0;font-size:13px}.kv>span{color:var(--muted);font-weight:600}
+.rec{background:#f0f6ff;border-radius:4px;padding:6px 8px}
+.req{font-size:12.5px}.req div{margin:1px 0}
+.dec.Permit{color:var(--ok)}.dec.Deny{color:var(--high)}.dec.NotApplicable{color:var(--medium)}
+code{font:12px/1.4 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:#eef1f4;padding:1px 4px;border-radius:3px}
+pre{font:11.5px/1.45 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:var(--bg);border:1px solid var(--line);
+padding:10px 12px;border-radius:6px;white-space:pre-wrap;word-break:break-word;margin:6px 0}
+pre.src{font-size:12.5px}
+table{border-collapse:collapse;width:100%;font-size:13px}th,td{border-bottom:1px solid var(--line);padding:8px;
+text-align:left;vertical-align:top}thead th{background:var(--bg);font-size:12px;color:var(--muted)}
+table.map td:nth-child(2){width:38%}td.num{width:28px;color:var(--muted)}tr{break-inside:avoid;page-break-inside:avoid}
+.rule{margin:0 0 10px}.ir{color:var(--muted);font-size:12px;margin:2px 0 0 4px}.ir ul{margin:2px 0;padding-left:18px}
+.via{color:var(--muted);font-size:11.5px}.note{color:var(--muted);font-size:12px}
+details{margin:4px 0}summary{cursor:pointer;color:var(--accent);font-size:12.5px}
+table.prov th{width:200px;color:var(--muted)}
+footer{margin-top:40px;color:var(--muted);font-size:11.5px;border-top:1px solid var(--line);padding-top:10px}
+@page{size:A4;margin:16mm 14mm}
+@media print{main{padding:0;max-width:none}h2{break-after:avoid}.tiles{grid-template-columns:repeat(6,1fr)}
+a{color:inherit;text-decoration:none}}
+@media (max-width:760px){main{padding:20px}.tiles{grid-template-columns:repeat(3,1fr)}.kv{grid-template-columns:1fr}}
+</style></head><body><main>
+<div class="cover"><div class="eyebrow">Written Policy Conflict &amp; Gap Audit</div><h1>Northwind Payments: Payment Operations Access Policy</h1>
+<div class="meta"><span>Prepared for <b>Northwind Payments (synthetic example)</b></span><span>Generated <b>2026-11-28 03:27 UTC</b></span><span>Policy <b>northwind-payments-policy</b></span>
+<span>Fingerprint <b>97fb9510b3f53b21</b></span><span>Raivana <b>0.1.0</b></span>
+<span>Engine <b>rules</b></span></div></div>
+<section id="summary"><h2>1. Executive summary</h2><div class="tiles"><div class="tile"><div class="n">16/18</div><div class="l">Statements translated</div></div><div class="tile"><div class="n">20</div><div class="l">Rules</div></div><div class="tile high"><div class="n">1</div><div class="l">High</div></div><div class="tile medium"><div class="n">2</div><div class="l">Medium</div></div><div class="tile low"><div class="n">3</div><div class="l">Low</div></div><div class="tile info"><div class="n">6</div><div class="l">Informational</div></div></div><p class="lede">Raivana reviewed <b>18</b> policy statements and translated <b>16</b> (89%) into <b>20</b> executable rules. <b>2</b> statements could not be translated automatically and are listed as gaps requiring manual review. Static analysis produced <b>6</b> actionable findings (<b>1</b> high, <b>2</b> medium, <b>3</b> low) and 6 informational notes. Every finding about rule behaviour comes with a concrete access request that triggers it and the decision the policy makes today. Generated Cedar and Rego code made the same decision as the reference decision point on every one of 300 randomized requests.</p><h3>Priority items</h3><ol class='top'><li><span class="badge high">High</span> <b>Impossible condition: rule can never apply</b>: <q>Night operators can restart payment servers after 10pm during business hours.</q></li><li><span class="badge medium">Medium</span> <b>Conflicting rules</b> (r1, r2): <q>Tellers can approve wire transfers.</q></li><li><span class="badge medium">Medium</span> <b>Possible requirement not translated</b>: <q>Anything involving cardholder data needs a second approver from the security team.</q></li></ol></section><section id="scope"><h2>2. Scope, method and limitations</h2>
+<p>This report analyses the <b>written</b> policy text reproduced in Appendix A. It was produced with
+the offline rules engine (no data left the machine running Raivana). The pipeline: (1) split the text into statements; (2) translate each statement into an
+attribute-based rule; (3) check every rule for well-formedness; (4) search all rule pairs for conflicts,
+redundancy, unreachable and impossible rules, and solve for an access request that demonstrates each
+finding; (5) compile the rules to Cedar, Rego and XACML 3.0 and check that the real Cedar engine and OPA
+reach the same decision as Raivana's reference decision point on 300 randomized requests.</p>
+<div class="callout"><b>What this report does not cover.</b> It does not inspect deployed systems (IdP,
+IAM, application configuration); findings describe the written policy only. Automated translations are a
+draft for expert review: the plain-English restatement of each rule should be confirmed by the policy
+owner. Statements listed as gaps were not analysed. Attribute names (such as <code>role</code> or
+<code>type</code>) are Raivana's normalized vocabulary and must be mapped to your systems before any
+generated code is deployed.</div></section><section id="findings"><h2>3. Findings</h2><h3 class="sev-head high">High (1)</h3><article class="finding high" id="f1">
+<header><span class="badge high">High</span> <b>F1. Impossible condition: rule can never apply</b> <span class="kind">unsatisfiable</span></header>
+<blockquote>Night operators can restart payment servers after 10pm during business hours.</blockquote><p>Sentence 18 states conditions that can never all hold at once, so no enforceable rule exists for it (Rejected reading &#x27;permit-condition&#x27;: Conditions are contradictory; the rule can never apply).</p>
+<div class="kv rec"><span>Recommendation</span>Rewrite the conditions. As written this control is never enforced, so the access it was meant to grant or block falls through to other rules or the default.</div></article><h3 class="sev-head medium">Medium (2)</h3><article class="finding medium" id="f2">
+<header><span class="badge medium">Medium</span> <b>F2. Conflicting rules</b> <span class="kind">conflict</span></header>
+<blockquote>Tellers can approve wire transfers.</blockquote><blockquote>Tellers cannot approve wire transfers over $10,000.</blockquote><p>r1 (Permit) and r2 (Deny) can both apply to the same request; r2 wins under deny-overrides.</p><div class="kv"><span>Rules</span>r1, r2</div><div class="kv"><span>Triggering request</span><div class="req"><div><b>action</b> <code>approve</code></div><div><b>subject</b> role=<code>&quot;teller&quot;</code></div><div><b>resource</b> type=<code>&quot;transaction&quot;</code>, amount=<code>10001</code></div></div></div><div class="kv"><span>Outcome today</span><div><b class="dec Deny">Deny</b> via r2 under deny-overrides</div></div>
+<div class="kv rec"><span>Recommendation</span>Decide which statement should win and say so in the written policy (for example with &#x27;except&#x27; or &#x27;unless&#x27;), or narrow one of the rules so they no longer overlap.</div></article><article class="finding medium" id="f3">
+<header><span class="badge medium">Medium</span> <b>F3. Possible requirement not translated</b> <span class="kind">possible-requirement</span></header>
+<blockquote>Anything involving cardholder data needs a second approver from the security team.</blockquote><p>Sentence 16 was classified as not being an access rule, but its wording suggests a requirement.</p>
+<div class="kv rec"><span>Recommendation</span>Confirm whether this sentence is a control. If it is, rephrase it as an access rule or translate it with the Claude engine; it is not represented in the output.</div></article><h3 class="sev-head low">Low (3)</h3><article class="finding low" id="f4">
+<header><span class="badge low">Low</span> <b>F4. Low-confidence translation</b> <span class="kind">low-confidence</span></header>
+<blockquote>Interns must not touch production databases, full stop.</blockquote><p>r19 was translated with confidence 0.75 (review threshold 0.85): DENY users whose role is intern to perform touch on resources where tier is production and type is database.</p><div class="kv"><span>Rules</span>r19</div>
+<div class="kv rec"><span>Recommendation</span>Have a policy owner confirm the plain-English reading of this rule.</div></article><article class="finding low" id="f5">
+<header><span class="badge low">Low</span> <b>F5. Redundant rule</b> <span class="kind">redundant</span></header>
+<blockquote>Audit logs may be viewed by auditors.</blockquote><blockquote>Auditors can read audit logs.</blockquote><p>r7 is redundant: every request it matches is already matched by r6 with the same effect.</p><div class="kv"><span>Rules</span>r7, r6</div>
+<div class="kv rec"><span>Recommendation</span>Remove or merge the duplicate statement so that a later edit to one copy cannot silently diverge from the other.</div></article><article class="finding low" id="f6">
+<header><span class="badge low">Low</span> <b>F6. Policy is silent for some requests (no default decision)</b> <span class="kind">silent</span></header>
+<p>No rule applies to the example request and the policy states no default, so the outcome depends on how the enforcement point treats NotApplicable.</p><div class="kv"><span>Triggering request</span><div class="req"><div><b>action</b> <code>delete</code></div><div><b>subject</b> role=<code>&quot;analyst&quot;</code>, employment_type=<code>&quot;contractor&quot;</code>, clearance=<code>3</code>, id=<code>&quot;u1&quot;</code></div><div><b>resource</b> type=<code>&quot;transaction&quot;</code>, amount=<code>9999</code>, classification=<code>&quot;zz_other&quot;</code>, owner=<code>&quot;u2&quot;</code></div><div><b>environment</b> network=<code>&quot;corporate&quot;</code></div></div></div><div class="kv"><span>Outcome today</span><div><b class="dec NotApplicable">NotApplicable</b> under deny-overrides</div></div>
+<div class="kv rec"><span>Recommendation</span>State a default such as &#x27;All other access is denied.&#x27; so that unlisted requests have a defined, auditable outcome.</div></article><h3 class="sev-head info">Informational (6)</h3><p class='note'>Informational notes need no action if the behaviour shown is intended.</p><table class='info'><thead><tr><th>#</th><th>Note</th><th>Rules</th></tr></thead><tbody><tr id='f7'><td class='num'>F7</td><td><b>Exception stated in the same sentence (by design)</b><br>r15 and r16 overlap by design (an exception stated in the same sentence); r16 wins under deny-overrides.<details><summary>example request &rarr; Deny</summary><div class="req"><div><b>action</b> <code>read</code></div><div><b>subject</b> role=<code>&quot;analyst&quot;</code>, clearance=<code>2</code></div><div><b>resource</b> classification=<code>&quot;restricted&quot;</code>, type=<code>&quot;document&quot;</code></div></div></details></td><td>r15, r16</td></tr><tr id='f8'><td class='num'>F8</td><td><b>Overlapping rules on different attributes</b><br>r10 (Permit) and r18 (Deny) constrain different attributes but both apply to a request like the example; r18 wins under deny-overrides.<details><summary>example request &rarr; Deny</summary><div class="req"><div><b>action</b> <code>deploy</code></div><div><b>subject</b> employment_type=<code>&quot;contractor&quot;</code>, role=<code>&quot;developer&quot;</code></div><div><b>resource</b> type=<code>&quot;account&quot;</code>, tier=<code>&quot;production&quot;</code></div><div><b>environment</b> network=<code>&quot;corporate&quot;</code>, hour=<code>10</code></div></div></details></td><td>r10, r18</td></tr><tr id='f9'><td class='num'>F9</td><td><b>Overlapping rules on different attributes</b><br>r9 (Deny) and r11 (Permit) constrain different attributes but both apply to a request like the example; r9 wins under deny-overrides.<details><summary>example request &rarr; Deny</summary><div class="req"><div><b>action</b> <code>read</code></div><div><b>subject</b> employment_type=<code>&quot;contractor&quot;</code>, role=<code>&quot;support_agent&quot;</code></div><div><b>resource</b> type=<code>&quot;account&quot;</code></div><div><b>environment</b> hour=<code>9</code></div></div></details></td><td>r9, r11</td></tr><tr id='f10'><td class='num'>F10</td><td><b>Overlapping rules on different attributes</b><br>r9 (Deny) and r12 (Permit) constrain different attributes but both apply to a request like the example; r9 wins under deny-overrides.<details><summary>example request &rarr; Deny</summary><div class="req"><div><b>action</b> <code>write</code></div><div><b>subject</b> employment_type=<code>&quot;contractor&quot;</code>, role=<code>&quot;support_agent&quot;</code></div><div><b>resource</b> type=<code>&quot;account&quot;</code></div><div><b>environment</b> hour=<code>20</code></div></div></details></td><td>r9, r12</td></tr><tr id='f11'><td class='num'>F11</td><td><b>Overlapping rules on different attributes</b><br>r9 (Deny) and r13 (Permit) constrain different attributes but both apply to a request like the example; r9 wins under deny-overrides.<details><summary>example request &rarr; Deny</summary><div class="req"><div><b>action</b> <code>write</code></div><div><b>subject</b> employment_type=<code>&quot;contractor&quot;</code>, role=<code>&quot;support_agent&quot;</code></div><div><b>resource</b> type=<code>&quot;account&quot;</code></div><div><b>environment</b> hour=<code>5</code></div></div></details></td><td>r9, r13</td></tr><tr id='f12'><td class='num'>F12</td><td><b>Overlapping rules on different attributes</b><br>r9 (Deny) and r17 (Permit) constrain different attributes but both apply to a request like the example; r9 wins under deny-overrides.<details><summary>example request &rarr; Deny</summary><div class="req"><div><b>action</b> <code>deploy</code></div><div><b>subject</b> employment_type=<code>&quot;contractor&quot;</code>, role=<code>&quot;developer&quot;</code></div><div><b>resource</b> type=<code>&quot;account&quot;</code>, tier=<code>&quot;production&quot;</code></div><div><b>environment</b> hour=<code>0</code></div></div></details></td><td>r9, r17</td></tr></tbody></table></section><section id="mapping"><h2>4. Statement-by-statement translation</h2><p>Combining algorithm: <b>deny-overrides</b>; default decision: <b>none stated (NotApplicable)</b>.</p><table class="map"><thead><tr><th>#</th><th>Written policy</th><th>Generated rules</th></tr></thead><tbody><tr><td class='num'>1</td><td><blockquote>Tellers can approve wire transfers.</blockquote><span class="badge ok">translated</span> <span class='via'>rules &middot; 1.00</span></td><td><div class="rule"><div><span class="badge permit">PERMIT</span>
+<b>r1</b> ALLOW users whose role is teller to perform approve on resources where type is transaction.</div><div class="ir">actions: <code>approve</code><ul><li><code>subject.role == &quot;teller&quot;</code></li><li><code>resource.type == &quot;transaction&quot;</code></li></ul></div>
+<details><summary>Cedar / Rego</summary><pre>// ALLOW users whose role is teller to perform approve on resources where type is transaction.
+// Source: Tellers can approve wire transfers.
+@id(&quot;r1&quot;)
+permit (
+  principal,
+  action == Action::&quot;approve&quot;,
+  resource
+)
+when {
+  (principal has role &amp;&amp; principal.role == &quot;teller&quot;) &amp;&amp;
+  (resource has type &amp;&amp; resource.type == &quot;transaction&quot;)
+};</pre><pre># ALLOW users whose role is teller to perform approve on resources where type is transaction.
+# Source: Tellers can approve wire transfers.
+r1 if {
+	input.action in {&quot;approve&quot;}
+	_eq(object.get(input, [&quot;subject&quot;, &quot;role&quot;], null), &quot;teller&quot;)
+	_eq(object.get(input, [&quot;resource&quot;, &quot;type&quot;], null), &quot;transaction&quot;)
+}</pre></details></div></td></tr><tr><td class='num'>2</td><td><blockquote>Tellers cannot approve wire transfers over $10,000.</blockquote><span class="badge ok">translated</span> <span class='via'>rules &middot; 1.00</span></td><td><div class="rule"><div><span class="badge deny">DENY</span>
+<b>r2</b> DENY users whose role is teller to perform approve on resources where type is transaction and amount is greater than 10000.</div><div class="ir">actions: <code>approve</code><ul><li><code>subject.role == &quot;teller&quot;</code></li><li><code>resource.type == &quot;transaction&quot;</code></li><li><code>resource.amount &gt; 10000</code></li></ul></div>
+<details><summary>Cedar / Rego</summary><pre>// DENY users whose role is teller to perform approve on resources where type is transaction and amount is greater than 10000.
+// Source: Tellers cannot approve wire transfers over $10,000.
+@id(&quot;r2&quot;)
+forbid (
+  principal,
+  action == Action::&quot;approve&quot;,
+  resource
+)
+when {
+  (principal has role &amp;&amp; principal.role == &quot;teller&quot;) &amp;&amp;
+  (resource has type &amp;&amp; resource.type == &quot;transaction&quot;) &amp;&amp;
+  (resource has amount &amp;&amp; resource.amount &gt; 10000)
+};</pre><pre># DENY users whose role is teller to perform approve on resources where type is transaction and amount is greater than 10000.
+# Source: Tellers cannot approve wire transfers over $10,000.
+r2 if {
+	input.action in {&quot;approve&quot;}
+	_eq(object.get(input, [&quot;subject&quot;, &quot;role&quot;], null), &quot;teller&quot;)
+	_eq(object.get(input, [&quot;resource&quot;, &quot;type&quot;], null), &quot;transaction&quot;)
+	_gt(object.get(input, [&quot;resource&quot;, &quot;amount&quot;], null), 10000)
+}</pre></details></div></td></tr><tr><td class='num'>3</td><td><blockquote>Branch managers can approve wire transfers up to $250,000.</blockquote><span class="badge ok">translated</span> <span class='via'>rules &middot; 1.00</span></td><td><div class="rule"><div><span class="badge permit">PERMIT</span>
+<b>r3</b> ALLOW users whose role is branch manager to perform approve on resources where type is transaction and amount is at most 250000.</div><div class="ir">actions: <code>approve</code><ul><li><code>subject.role == &quot;branch_manager&quot;</code></li><li><code>resource.type == &quot;transaction&quot;</code></li><li><code>resource.amount &lt;= 250000</code></li></ul></div>
+<details><summary>Cedar / Rego</summary><pre>// ALLOW users whose role is branch manager to perform approve on resources where type is transaction and amount is at most 250000.
+// Source: Branch managers can approve wire transfers up to $250,000.
+@id(&quot;r3&quot;)
+permit (
+  principal,
+  action == Action::&quot;approve&quot;,
+  resource
+)
+when {
+  (principal has role &amp;&amp; principal.role == &quot;branch_manager&quot;) &amp;&amp;
+  (resource has type &amp;&amp; resource.type == &quot;transaction&quot;) &amp;&amp;
+  (resource has amount &amp;&amp; resource.amount &lt;= 250000)
+};</pre><pre># ALLOW users whose role is branch manager to perform approve on resources where type is transaction and amount is at most 250000.
+# Source: Branch managers can approve wire transfers up to $250,000.
+r3 if {
+	input.action in {&quot;approve&quot;}
+	_eq(object.get(input, [&quot;subject&quot;, &quot;role&quot;], null), &quot;branch_manager&quot;)
+	_eq(object.get(input, [&quot;resource&quot;, &quot;type&quot;], null), &quot;transaction&quot;)
+	_lte(object.get(input, [&quot;resource&quot;, &quot;amount&quot;], null), 250000)
+}</pre></details></div></td></tr><tr><td class='num'>4</td><td><blockquote>Only compliance officers can view suspicious activity reports.</blockquote><span class="badge ok">translated</span> <span class='via'>rules &middot; 1.00</span></td><td><div class="rule"><div><span class="badge permit">PERMIT</span>
+<b>r4</b> ALLOW users whose role is compliance officer to perform read on resources where type is suspicious activity report.</div><div class="ir">actions: <code>read</code><ul><li><code>subject.role == &quot;compliance_officer&quot;</code></li><li><code>resource.type == &quot;suspicious_activity_report&quot;</code></li></ul></div>
+<details><summary>Cedar / Rego</summary><pre>// ALLOW users whose role is compliance officer to perform read on resources where type is suspicious activity report.
+// Source: Only compliance officers can view suspicious activity reports.
+@id(&quot;r4&quot;)
+permit (
+  principal,
+  action == Action::&quot;read&quot;,
+  resource
+)
+when {
+  (principal has role &amp;&amp; principal.role == &quot;compliance_officer&quot;) &amp;&amp;
+  (resource has type &amp;&amp; resource.type == &quot;suspicious_activity_report&quot;)
+};</pre><pre># ALLOW users whose role is compliance officer to perform read on resources where type is suspicious activity report.
+# Source: Only compliance officers can view suspicious activity reports.
+r4 if {
+	input.action in {&quot;read&quot;}
+	_eq(object.get(input, [&quot;subject&quot;, &quot;role&quot;], null), &quot;compliance_officer&quot;)
+	_eq(object.get(input, [&quot;resource&quot;, &quot;type&quot;], null), &quot;suspicious_activity_report&quot;)
+}</pre></details></div><div class="rule"><div><span class="badge deny">DENY</span>
+<b>r5</b> DENY users whose role is not compliance officer to perform read on resources where type is suspicious activity report.</div><div class="ir">actions: <code>read</code><ul><li><code>subject.role != &quot;compliance_officer&quot;</code></li><li><code>resource.type == &quot;suspicious_activity_report&quot;</code></li></ul></div>
+<details><summary>Cedar / Rego</summary><pre>// DENY users whose role is not compliance officer to perform read on resources where type is suspicious activity report.
+// Source: Only compliance officers can view suspicious activity reports.
+@id(&quot;r5&quot;)
+forbid (
+  principal,
+  action == Action::&quot;read&quot;,
+  resource
+)
+when {
+  !(principal has role &amp;&amp; principal.role == &quot;compliance_officer&quot;) &amp;&amp;
+  (resource has type &amp;&amp; resource.type == &quot;suspicious_activity_report&quot;)
+};</pre><pre># DENY users whose role is not compliance officer to perform read on resources where type is suspicious activity report.
+# Source: Only compliance officers can view suspicious activity reports.
+r5 if {
+	input.action in {&quot;read&quot;}
+	not _eq(object.get(input, [&quot;subject&quot;, &quot;role&quot;], null), &quot;compliance_officer&quot;)
+	_eq(object.get(input, [&quot;resource&quot;, &quot;type&quot;], null), &quot;suspicious_activity_report&quot;)
+}</pre></details></div></td></tr><tr><td class='num'>5</td><td><blockquote>Auditors can read audit logs.</blockquote><span class="badge ok">translated</span> <span class='via'>rules &middot; 1.00</span></td><td><div class="rule"><div><span class="badge permit">PERMIT</span>
+<b>r6</b> ALLOW users whose role is auditor to perform read on resources where type is audit log.</div><div class="ir">actions: <code>read</code><ul><li><code>subject.role == &quot;auditor&quot;</code></li><li><code>resource.type == &quot;audit_log&quot;</code></li></ul></div>
+<details><summary>Cedar / Rego</summary><pre>// ALLOW users whose role is auditor to perform read on resources where type is audit log.
+// Source: Auditors can read audit logs.
+@id(&quot;r6&quot;)
+permit (
+  principal,
+  action == Action::&quot;read&quot;,
+  resource
+)
+when {
+  (principal has role &amp;&amp; principal.role == &quot;auditor&quot;) &amp;&amp;
+  (resource has type &amp;&amp; resource.type == &quot;audit_log&quot;)
+};</pre><pre># ALLOW users whose role is auditor to perform read on resources where type is audit log.
+# Source: Auditors can read audit logs.
+r6 if {
+	input.action in {&quot;read&quot;}
+	_eq(object.get(input, [&quot;subject&quot;, &quot;role&quot;], null), &quot;auditor&quot;)
+	_eq(object.get(input, [&quot;resource&quot;, &quot;type&quot;], null), &quot;audit_log&quot;)
+}</pre></details></div></td></tr><tr><td class='num'>6</td><td><blockquote>Audit logs may be viewed by auditors.</blockquote><span class="badge ok">translated</span> <span class='via'>rules &middot; 1.00</span></td><td><div class="rule"><div><span class="badge permit">PERMIT</span>
+<b>r7</b> ALLOW users whose role is auditor to perform read on resources where type is audit log.</div><div class="ir">actions: <code>read</code><ul><li><code>subject.role == &quot;auditor&quot;</code></li><li><code>resource.type == &quot;audit_log&quot;</code></li></ul></div>
+<details><summary>Cedar / Rego</summary><pre>// ALLOW users whose role is auditor to perform read on resources where type is audit log.
+// Source: Audit logs may be viewed by auditors.
+@id(&quot;r7&quot;)
+permit (
+  principal,
+  action == Action::&quot;read&quot;,
+  resource
+)
+when {
+  (principal has role &amp;&amp; principal.role == &quot;auditor&quot;) &amp;&amp;
+  (resource has type &amp;&amp; resource.type == &quot;audit_log&quot;)
+};</pre><pre># ALLOW users whose role is auditor to perform read on resources where type is audit log.
+# Source: Audit logs may be viewed by auditors.
+r7 if {
+	input.action in {&quot;read&quot;}
+	_eq(object.get(input, [&quot;subject&quot;, &quot;role&quot;], null), &quot;auditor&quot;)
+	_eq(object.get(input, [&quot;resource&quot;, &quot;type&quot;], null), &quot;audit_log&quot;)
+}</pre></details></div></td></tr><tr><td class='num'>7</td><td><blockquote>Nobody may delete audit logs.</blockquote><span class="badge ok">translated</span> <span class='via'>rules &middot; 1.00</span></td><td><div class="rule"><div><span class="badge deny">DENY</span>
+<b>r8</b> DENY anyone to perform delete on resources where type is audit log.</div><div class="ir">actions: <code>delete</code><ul><li><code>resource.type == &quot;audit_log&quot;</code></li></ul></div>
+<details><summary>Cedar / Rego</summary><pre>// DENY anyone to perform delete on resources where type is audit log.
+// Source: Nobody may delete audit logs.
+@id(&quot;r8&quot;)
+forbid (
+  principal,
+  action == Action::&quot;delete&quot;,
+  resource
+)
+when {
+  (resource has type &amp;&amp; resource.type == &quot;audit_log&quot;)
+};</pre><pre># DENY anyone to perform delete on resources where type is audit log.
+# Source: Nobody may delete audit logs.
+r8 if {
+	input.action in {&quot;delete&quot;}
+	_eq(object.get(input, [&quot;resource&quot;, &quot;type&quot;], null), &quot;audit_log&quot;)
+}</pre></details></div></td></tr><tr><td class='num'>8</td><td><blockquote>Contractors cannot access customer accounts unless they are on the corporate network.</blockquote><span class="badge ok">translated</span> <span class='via'>rules &middot; 1.00</span></td><td><div class="rule"><div><span class="badge deny">DENY</span>
+<b>r9</b> DENY users whose employment type is contractor to perform any action on resources where type is account, when network is not corporate.</div><div class="ir">actions: <code>any action</code><ul><li><code>subject.employment_type == &quot;contractor&quot;</code></li><li><code>resource.type == &quot;account&quot;</code></li><li><code>environment.network != &quot;corporate&quot;</code></li></ul></div>
+<details><summary>Cedar / Rego</summary><pre>// DENY users whose employment type is contractor to perform any action on resources where type is account, when network is not corporate.
+// Source: Contractors cannot access customer accounts unless they are on the corporate network.
+@id(&quot;r9&quot;)
+forbid (
+  principal,
+  action,
+  resource
+)
+when {
+  (principal has employment_type &amp;&amp; principal.employment_type == &quot;contractor&quot;) &amp;&amp;
+  (resource has type &amp;&amp; resource.type == &quot;account&quot;) &amp;&amp;
+  !(context has network &amp;&amp; context.network == &quot;corporate&quot;)
+};</pre><pre># DENY users whose employment type is contractor to perform any action on resources where type is account, when network is not corporate.
+# Source: Contractors cannot access customer accounts unless they are on the corporate network.
+r9 if {
+	_eq(object.get(input, [&quot;subject&quot;, &quot;employment_type&quot;], null), &quot;contractor&quot;)
+	_eq(object.get(input, [&quot;resource&quot;, &quot;type&quot;], null), &quot;account&quot;)
+	not _eq(object.get(input, [&quot;environment&quot;, &quot;network&quot;], null), &quot;corporate&quot;)
+}</pre></details></div><div class="rule"><div><span class="badge permit">PERMIT</span>
+<b>r10</b> ALLOW users whose employment type is contractor to perform any action on resources where type is account, when network is corporate.</div><div class="ir">actions: <code>any action</code><ul><li><code>subject.employment_type == &quot;contractor&quot;</code></li><li><code>resource.type == &quot;account&quot;</code></li><li><code>environment.network == &quot;corporate&quot;</code></li></ul></div>
+<details><summary>Cedar / Rego</summary><pre>// ALLOW users whose employment type is contractor to perform any action on resources where type is account, when network is corporate.
+// Source: Contractors cannot access customer accounts unless they are on the corporate network.
+@id(&quot;r10&quot;)
+permit (
+  principal,
+  action,
+  resource
+)
+when {
+  (principal has employment_type &amp;&amp; principal.employment_type == &quot;contractor&quot;) &amp;&amp;
+  (resource has type &amp;&amp; resource.type == &quot;account&quot;) &amp;&amp;
+  (context has network &amp;&amp; context.network == &quot;corporate&quot;)
+};</pre><pre># ALLOW users whose employment type is contractor to perform any action on resources where type is account, when network is corporate.
+# Source: Contractors cannot access customer accounts unless they are on the corporate network.
+r10 if {
+	_eq(object.get(input, [&quot;subject&quot;, &quot;employment_type&quot;], null), &quot;contractor&quot;)
+	_eq(object.get(input, [&quot;resource&quot;, &quot;type&quot;], null), &quot;account&quot;)
+	_eq(object.get(input, [&quot;environment&quot;, &quot;network&quot;], null), &quot;corporate&quot;)
+}</pre></details></div></td></tr><tr><td class='num'>9</td><td><blockquote>Customer support agents can view customer accounts during business hours.</blockquote><span class="badge ok">translated</span> <span class='via'>rules &middot; 1.00</span></td><td><div class="rule"><div><span class="badge permit">PERMIT</span>
+<b>r11</b> ALLOW users whose role is support agent to perform read on resources where type is account, when the time is at or after 09:00 and the time is before 17:00.</div><div class="ir">actions: <code>read</code><ul><li><code>subject.role == &quot;support_agent&quot;</code></li><li><code>resource.type == &quot;account&quot;</code></li><li><code>environment.hour &gt;= 9</code></li><li><code>environment.hour &lt; 17</code></li></ul></div>
+<details><summary>Cedar / Rego</summary><pre>// ALLOW users whose role is support agent to perform read on resources where type is account, when the time is at or after 09:00 and the time is before 17:00.
+// Source: Customer support agents can view customer accounts during business hours.
+@id(&quot;r11&quot;)
+permit (
+  principal,
+  action == Action::&quot;read&quot;,
+  resource
+)
+when {
+  (principal has role &amp;&amp; principal.role == &quot;support_agent&quot;) &amp;&amp;
+  (resource has type &amp;&amp; resource.type == &quot;account&quot;) &amp;&amp;
+  (context has hour &amp;&amp; context.hour &gt;= 9) &amp;&amp;
+  (context has hour &amp;&amp; context.hour &lt; 17)
+};</pre><pre># ALLOW users whose role is support agent to perform read on resources where type is account, when the time is at or after 09:00 and the time is before 17:00.
+# Source: Customer support agents can view customer accounts during business hours.
+r11 if {
+	input.action in {&quot;read&quot;}
+	_eq(object.get(input, [&quot;subject&quot;, &quot;role&quot;], null), &quot;support_agent&quot;)
+	_eq(object.get(input, [&quot;resource&quot;, &quot;type&quot;], null), &quot;account&quot;)
+	_gte(object.get(input, [&quot;environment&quot;, &quot;hour&quot;], null), 9)
+	_lt(object.get(input, [&quot;environment&quot;, &quot;hour&quot;], null), 17)
+}</pre></details></div></td></tr><tr><td class='num'>10</td><td><blockquote>Customer support agents can update customer accounts after 8pm.</blockquote><span class="badge ok">translated</span> <span class='via'>rules &middot; 1.00</span></td><td><div class="rule"><div><span class="badge permit">PERMIT</span>
+<b>r12</b> ALLOW users whose role is support agent to perform write on resources where type is account, when the time is at or after 20:00.</div><div class="ir">actions: <code>write</code><ul><li><code>subject.role == &quot;support_agent&quot;</code></li><li><code>resource.type == &quot;account&quot;</code></li><li><code>environment.hour &gt;= 20</code></li></ul></div>
+<details><summary>Cedar / Rego</summary><pre>// ALLOW users whose role is support agent to perform write on resources where type is account, when the time is at or after 20:00.
+// Source: Customer support agents can update customer accounts after 8pm.
+@id(&quot;r12&quot;)
+permit (
+  principal,
+  action == Action::&quot;write&quot;,
+  resource
+)
+when {
+  (principal has role &amp;&amp; principal.role == &quot;support_agent&quot;) &amp;&amp;
+  (resource has type &amp;&amp; resource.type == &quot;account&quot;) &amp;&amp;
+  (context has hour &amp;&amp; context.hour &gt;= 20)
+};</pre><pre># ALLOW users whose role is support agent to perform write on resources where type is account, when the time is at or after 20:00.
+# Source: Customer support agents can update customer accounts after 8pm.
+r12 if {
+	input.action in {&quot;write&quot;}
+	_eq(object.get(input, [&quot;subject&quot;, &quot;role&quot;], null), &quot;support_agent&quot;)
+	_eq(object.get(input, [&quot;resource&quot;, &quot;type&quot;], null), &quot;account&quot;)
+	_gte(object.get(input, [&quot;environment&quot;, &quot;hour&quot;], null), 20)
+}</pre></details></div></td></tr><tr><td class='num'>11</td><td><blockquote>Customer support agents can update customer accounts before 6am.</blockquote><span class="badge ok">translated</span> <span class='via'>rules &middot; 1.00</span></td><td><div class="rule"><div><span class="badge permit">PERMIT</span>
+<b>r13</b> ALLOW users whose role is support agent to perform write on resources where type is account, when the time is before 06:00.</div><div class="ir">actions: <code>write</code><ul><li><code>subject.role == &quot;support_agent&quot;</code></li><li><code>resource.type == &quot;account&quot;</code></li><li><code>environment.hour &lt; 6</code></li></ul></div>
+<details><summary>Cedar / Rego</summary><pre>// ALLOW users whose role is support agent to perform write on resources where type is account, when the time is before 06:00.
+// Source: Customer support agents can update customer accounts before 6am.
+@id(&quot;r13&quot;)
+permit (
+  principal,
+  action == Action::&quot;write&quot;,
+  resource
+)
+when {
+  (principal has role &amp;&amp; principal.role == &quot;support_agent&quot;) &amp;&amp;
+  (resource has type &amp;&amp; resource.type == &quot;account&quot;) &amp;&amp;
+  (context has hour &amp;&amp; context.hour &lt; 6)
+};</pre><pre># ALLOW users whose role is support agent to perform write on resources where type is account, when the time is before 06:00.
+# Source: Customer support agents can update customer accounts before 6am.
+r13 if {
+	input.action in {&quot;write&quot;}
+	_eq(object.get(input, [&quot;subject&quot;, &quot;role&quot;], null), &quot;support_agent&quot;)
+	_eq(object.get(input, [&quot;resource&quot;, &quot;type&quot;], null), &quot;account&quot;)
+	_lt(object.get(input, [&quot;environment&quot;, &quot;hour&quot;], null), 6)
+}</pre></details></div></td></tr><tr><td class='num'>12</td><td><blockquote>Analysts with clearance level 3 or higher can read restricted documents.</blockquote><span class="badge ok">translated</span> <span class='via'>rules &middot; 1.00</span></td><td><div class="rule"><div><span class="badge permit">PERMIT</span>
+<b>r14</b> ALLOW users whose role is analyst and clearance is at least 3 to perform read on resources where classification is restricted and type is document.</div><div class="ir">actions: <code>read</code><ul><li><code>subject.role == &quot;analyst&quot;</code></li><li><code>subject.clearance &gt;= 3</code></li><li><code>resource.classification == &quot;restricted&quot;</code></li><li><code>resource.type == &quot;document&quot;</code></li></ul></div>
+<details><summary>Cedar / Rego</summary><pre>// ALLOW users whose role is analyst and clearance is at least 3 to perform read on resources where classification is restricted and type is document.
+// Source: Analysts with clearance level 3 or higher can read restricted documents.
+@id(&quot;r14&quot;)
+permit (
+  principal,
+  action == Action::&quot;read&quot;,
+  resource
+)
+when {
+  (principal has role &amp;&amp; principal.role == &quot;analyst&quot;) &amp;&amp;
+  (principal has clearance &amp;&amp; principal.clearance &gt;= 3) &amp;&amp;
+  (resource has classification &amp;&amp; resource.classification == &quot;restricted&quot;) &amp;&amp;
+  (resource has type &amp;&amp; resource.type == &quot;document&quot;)
+};</pre><pre># ALLOW users whose role is analyst and clearance is at least 3 to perform read on resources where classification is restricted and type is document.
+# Source: Analysts with clearance level 3 or higher can read restricted documents.
+r14 if {
+	input.action in {&quot;read&quot;}
+	_eq(object.get(input, [&quot;subject&quot;, &quot;role&quot;], null), &quot;analyst&quot;)
+	_gte(object.get(input, [&quot;subject&quot;, &quot;clearance&quot;], null), 3)
+	_eq(object.get(input, [&quot;resource&quot;, &quot;classification&quot;], null), &quot;restricted&quot;)
+	_eq(object.get(input, [&quot;resource&quot;, &quot;type&quot;], null), &quot;document&quot;)
+}</pre></details></div></td></tr><tr><td class='num'>13</td><td><blockquote>Analysts with clearance level 2 or lower can read restricted documents unless their clearance level is below 3.</blockquote><span class="badge ok">translated</span> <span class='via'>rules &middot; 0.91</span></td><td><div class="rule"><div><span class="badge permit">PERMIT</span>
+<b>r15</b> ALLOW users whose role is analyst and clearance is at most 2 to perform read on resources where classification is restricted and type is document.</div><div class="ir">actions: <code>read</code><ul><li><code>subject.role == &quot;analyst&quot;</code></li><li><code>subject.clearance &lt;= 2</code></li><li><code>resource.classification == &quot;restricted&quot;</code></li><li><code>resource.type == &quot;document&quot;</code></li></ul></div>
+<details><summary>Cedar / Rego</summary><pre>// ALLOW users whose role is analyst and clearance is at most 2 to perform read on resources where classification is restricted and type is document.
+// Source: Analysts with clearance level 2 or lower can read restricted documents unless their clearance level is below 3.
+@id(&quot;r15&quot;)
+permit (
+  principal,
+  action == Action::&quot;read&quot;,
+  resource
+)
+when {
+  (principal has role &amp;&amp; principal.role == &quot;analyst&quot;) &amp;&amp;
+  (principal has clearance &amp;&amp; principal.clearance &lt;= 2) &amp;&amp;
+  (resource has classification &amp;&amp; resource.classification == &quot;restricted&quot;) &amp;&amp;
+  (resource has type &amp;&amp; resource.type == &quot;document&quot;)
+};</pre><pre># ALLOW users whose role is analyst and clearance is at most 2 to perform read on resources where classification is restricted and type is document.
+# Source: Analysts with clearance level 2 or lower can read restricted documents unless their clearance level is below 3.
+r15 if {
+	input.action in {&quot;read&quot;}
+	_eq(object.get(input, [&quot;subject&quot;, &quot;role&quot;], null), &quot;analyst&quot;)
+	_lte(object.get(input, [&quot;subject&quot;, &quot;clearance&quot;], null), 2)
+	_eq(object.get(input, [&quot;resource&quot;, &quot;classification&quot;], null), &quot;restricted&quot;)
+	_eq(object.get(input, [&quot;resource&quot;, &quot;type&quot;], null), &quot;document&quot;)
+}</pre></details></div><div class="rule"><div><span class="badge deny">DENY</span>
+<b>r16</b> DENY users whose role is analyst and clearance is at most 2 and clearance is less than 3 to perform read on resources where classification is restricted and type is document.</div><div class="ir">actions: <code>read</code><ul><li><code>subject.role == &quot;analyst&quot;</code></li><li><code>subject.clearance &lt;= 2</code></li><li><code>subject.clearance &lt; 3</code></li><li><code>resource.classification == &quot;restricted&quot;</code></li><li><code>resource.type == &quot;document&quot;</code></li></ul></div>
+<details><summary>Cedar / Rego</summary><pre>// DENY users whose role is analyst and clearance is at most 2 and clearance is less than 3 to perform read on resources where classification is restricted and type is document.
+// Source: Analysts with clearance level 2 or lower can read restricted documents unless their clearance level is below 3.
+@id(&quot;r16&quot;)
+forbid (
+  principal,
+  action == Action::&quot;read&quot;,
+  resource
+)
+when {
+  (principal has role &amp;&amp; principal.role == &quot;analyst&quot;) &amp;&amp;
+  (principal has clearance &amp;&amp; principal.clearance &lt;= 2) &amp;&amp;
+  (principal has clearance &amp;&amp; principal.clearance &lt; 3) &amp;&amp;
+  (resource has classification &amp;&amp; resource.classification == &quot;restricted&quot;) &amp;&amp;
+  (resource has type &amp;&amp; resource.type == &quot;document&quot;)
+};</pre><pre># DENY users whose role is analyst and clearance is at most 2 and clearance is less than 3 to perform read on resources where classification is restricted and type is document.
+# Source: Analysts with clearance level 2 or lower can read restricted documents unless their clearance level is below 3.
+r16 if {
+	input.action in {&quot;read&quot;}
+	_eq(object.get(input, [&quot;subject&quot;, &quot;role&quot;], null), &quot;analyst&quot;)
+	_lte(object.get(input, [&quot;subject&quot;, &quot;clearance&quot;], null), 2)
+	_lt(object.get(input, [&quot;subject&quot;, &quot;clearance&quot;], null), 3)
+	_eq(object.get(input, [&quot;resource&quot;, &quot;classification&quot;], null), &quot;restricted&quot;)
+	_eq(object.get(input, [&quot;resource&quot;, &quot;type&quot;], null), &quot;document&quot;)
+}</pre></details></div></td></tr><tr><td class='num'>14</td><td><blockquote>Developers can deploy to production only between 10pm and 6am.</blockquote><span class="badge ok">translated</span> <span class='via'>rules &middot; 1.00</span></td><td><div class="rule"><div><span class="badge permit">PERMIT</span>
+<b>r17</b> ALLOW users whose role is developer to perform deploy on resources where tier is production, when the time is outside 06:00-22:00.</div><div class="ir">actions: <code>deploy</code><ul><li><code>subject.role == &quot;developer&quot;</code></li><li><code>resource.tier == &quot;production&quot;</code></li><li><code>environment.hour not in [6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21]</code></li></ul></div>
+<details><summary>Cedar / Rego</summary><pre>// ALLOW users whose role is developer to perform deploy on resources where tier is production, when the time is outside 06:00-22:00.
+// Source: Developers can deploy to production only between 10pm and 6am.
+@id(&quot;r17&quot;)
+permit (
+  principal,
+  action == Action::&quot;deploy&quot;,
+  resource
+)
+when {
+  (principal has role &amp;&amp; principal.role == &quot;developer&quot;) &amp;&amp;
+  (resource has tier &amp;&amp; resource.tier == &quot;production&quot;) &amp;&amp;
+  !(context has hour &amp;&amp; [6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21].contains(context.hour))
+};</pre><pre># ALLOW users whose role is developer to perform deploy on resources where tier is production, when the time is outside 06:00-22:00.
+# Source: Developers can deploy to production only between 10pm and 6am.
+r17 if {
+	input.action in {&quot;deploy&quot;}
+	_eq(object.get(input, [&quot;subject&quot;, &quot;role&quot;], null), &quot;developer&quot;)
+	_eq(object.get(input, [&quot;resource&quot;, &quot;tier&quot;], null), &quot;production&quot;)
+	not _in(object.get(input, [&quot;environment&quot;, &quot;hour&quot;], null), {6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21})
+}</pre></details></div><div class="rule"><div><span class="badge deny">DENY</span>
+<b>r18</b> DENY users whose role is developer to perform deploy on resources where tier is production, when the time is within 06:00-22:00.</div><div class="ir">actions: <code>deploy</code><ul><li><code>subject.role == &quot;developer&quot;</code></li><li><code>resource.tier == &quot;production&quot;</code></li><li><code>environment.hour in [6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21]</code></li></ul></div>
+<details><summary>Cedar / Rego</summary><pre>// DENY users whose role is developer to perform deploy on resources where tier is production, when the time is within 06:00-22:00.
+// Source: Developers can deploy to production only between 10pm and 6am.
+@id(&quot;r18&quot;)
+forbid (
+  principal,
+  action == Action::&quot;deploy&quot;,
+  resource
+)
+when {
+  (principal has role &amp;&amp; principal.role == &quot;developer&quot;) &amp;&amp;
+  (resource has tier &amp;&amp; resource.tier == &quot;production&quot;) &amp;&amp;
+  (context has hour &amp;&amp; [6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21].contains(context.hour))
+};</pre><pre># DENY users whose role is developer to perform deploy on resources where tier is production, when the time is within 06:00-22:00.
+# Source: Developers can deploy to production only between 10pm and 6am.
+r18 if {
+	input.action in {&quot;deploy&quot;}
+	_eq(object.get(input, [&quot;subject&quot;, &quot;role&quot;], null), &quot;developer&quot;)
+	_eq(object.get(input, [&quot;resource&quot;, &quot;tier&quot;], null), &quot;production&quot;)
+	_in(object.get(input, [&quot;environment&quot;, &quot;hour&quot;], null), {6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21})
+}</pre></details></div></td></tr><tr><td class='num'>15</td><td><blockquote>Interns must not touch production databases, full stop.</blockquote><span class="badge ok">translated</span> <span class='via'>rules &middot; 0.75</span></td><td><div class="rule"><div><span class="badge deny">DENY</span>
+<b>r19</b> DENY users whose role is intern to perform touch on resources where tier is production and type is database.</div><div class="ir">actions: <code>touch</code><ul><li><code>subject.role == &quot;intern&quot;</code></li><li><code>resource.tier == &quot;production&quot;</code></li><li><code>resource.type == &quot;database&quot;</code></li></ul></div>
+<details><summary>Cedar / Rego</summary><pre>// DENY users whose role is intern to perform touch on resources where tier is production and type is database.
+// Source: Interns must not touch production databases, full stop.
+@id(&quot;r19&quot;)
+forbid (
+  principal,
+  action == Action::&quot;touch&quot;,
+  resource
+)
+when {
+  (principal has role &amp;&amp; principal.role == &quot;intern&quot;) &amp;&amp;
+  (resource has tier &amp;&amp; resource.tier == &quot;production&quot;) &amp;&amp;
+  (resource has type &amp;&amp; resource.type == &quot;database&quot;)
+};</pre><pre># DENY users whose role is intern to perform touch on resources where tier is production and type is database.
+# Source: Interns must not touch production databases, full stop.
+r19 if {
+	input.action in {&quot;touch&quot;}
+	_eq(object.get(input, [&quot;subject&quot;, &quot;role&quot;], null), &quot;intern&quot;)
+	_eq(object.get(input, [&quot;resource&quot;, &quot;tier&quot;], null), &quot;production&quot;)
+	_eq(object.get(input, [&quot;resource&quot;, &quot;type&quot;], null), &quot;database&quot;)
+}</pre></details></div></td></tr><tr><td class='num'>16</td><td><blockquote>Anything involving cardholder data needs a second approver from the security team.</blockquote><span class="badge medium">review: not translated</span> <span class='via'>rules</span></td><td><i>No rule generated.</i><div class='note'>No modal verb (can/may/must/cannot...) found: not an access rule.</div></td></tr><tr><td class='num'>17</td><td><blockquote>Employees cannot approve their own expense reports.</blockquote><span class="badge ok">translated</span> <span class='via'>rules &middot; 1.00</span></td><td><div class="rule"><div><span class="badge deny">DENY</span>
+<b>r20</b> DENY users whose employment type is employee to perform approve on resources where type is expense report and the resource belongs to them.</div><div class="ir">actions: <code>approve</code><ul><li><code>subject.employment_type == &quot;employee&quot;</code></li><li><code>resource.type == &quot;expense_report&quot;</code></li><li><code>resource.owner == subject.id</code></li></ul></div>
+<details><summary>Cedar / Rego</summary><pre>// DENY users whose employment type is employee to perform approve on resources where type is expense report and the resource belongs to them.
+// Source: Employees cannot approve their own expense reports.
+@id(&quot;r20&quot;)
+forbid (
+  principal,
+  action == Action::&quot;approve&quot;,
+  resource
+)
+when {
+  (principal has employment_type &amp;&amp; principal.employment_type == &quot;employee&quot;) &amp;&amp;
+  (resource has type &amp;&amp; resource.type == &quot;expense_report&quot;) &amp;&amp;
+  (resource has owner &amp;&amp; principal has id &amp;&amp; resource.owner == principal.id)
+};</pre><pre># DENY users whose employment type is employee to perform approve on resources where type is expense report and the resource belongs to them.
+# Source: Employees cannot approve their own expense reports.
+r20 if {
+	input.action in {&quot;approve&quot;}
+	_eq(object.get(input, [&quot;subject&quot;, &quot;employment_type&quot;], null), &quot;employee&quot;)
+	_eq(object.get(input, [&quot;resource&quot;, &quot;type&quot;], null), &quot;expense_report&quot;)
+	_shares(object.get(input, [&quot;resource&quot;, &quot;owner&quot;], null), object.get(input, [&quot;subject&quot;, &quot;id&quot;], null))
+}</pre></details></div></td></tr><tr><td class='num'>18</td><td><blockquote>Night operators can restart payment servers after 10pm during business hours.</blockquote><span class="badge medium">gap</span> <span class='via'>-</span></td><td><i>No rule generated.</i><div class='note'>Best sample &#x27;permit-condition&#x27; scored 1.0 (threshold 0.6).</div></td></tr></tbody></table></section><section id="verification"><h2>5. Verification</h2><p>Randomized requests are drawn from every attribute value the policy mentions, plus absent and out-of-vocabulary values, so that boundary cases (missing attributes, negations, thresholds) are exercised. Seeded for reproducibility.</p><table class="ver"><thead><tr><th>Target</th><th>Result</th><th>Detail</th></tr></thead><tbody><tr><td>Cedar (cedarpy engine)</td><td><span class="badge ok">PASS</span></td><td>300/300 randomized requests decided identically</td></tr><tr><td>Rego (OPA CLI)</td><td><span class="badge ok">PASS</span></td><td>300/300 randomized requests decided identically</td></tr><tr><td>XACML 3.0 structure</td><td><span class="badge ok">PASS</span></td><td>well-formed; required elements, attributes and ordering present</td></tr><tr><td>XACML 3.0 OASIS schema</td><td><span class="badge ok">PASS</span></td><td>valid against xacml-core-v3-schema-wd-17.xsd</td></tr></tbody></table></section><section id="appendix"><h2>Appendix A. Source policy text</h2><pre class="src">Northwind Payments - Payment Operations Access Policy (synthetic example)
+
+Tellers can approve wire transfers.
+Tellers cannot approve wire transfers over $10,000.
+Branch managers can approve wire transfers up to $250,000.
+Only compliance officers can view suspicious activity reports.
+Auditors can read audit logs.
+Audit logs may be viewed by auditors.
+Nobody may delete audit logs.
+Contractors cannot access customer accounts unless they are on the corporate network.
+Customer support agents can view customer accounts during business hours.
+Customer support agents can update customer accounts after 8pm.
+Customer support agents can update customer accounts before 6am.
+Analysts with clearance level 3 or higher can read restricted documents.
+Analysts with clearance level 2 or lower can read restricted documents unless their clearance level is below 3.
+Developers can deploy to production only between 10pm and 6am.
+Interns must not touch production databases, full stop.
+Anything involving cardholder data needs a second approver from the security team.
+Employees cannot approve their own expense reports.
+Night operators can restart payment servers after 10pm during business hours.
+</pre>
+<h2>Appendix B. Generated policy code</h2><details><summary>Cedar</summary><pre>// Cedar policies generated by Raivana for policy &#x27;northwind-payments-policy&#x27;
+// Fingerprint 97fb9510b3f53b21
+// Cedar semantics: forbid overrides permit; requests that match no permit are denied.
+
+// ALLOW users whose role is teller to perform approve on resources where type is transaction.
+// Source: Tellers can approve wire transfers.
+@id(&quot;r1&quot;)
+permit (
+  principal,
+  action == Action::&quot;approve&quot;,
+  resource
+)
+when {
+  (principal has role &amp;&amp; principal.role == &quot;teller&quot;) &amp;&amp;
+  (resource has type &amp;&amp; resource.type == &quot;transaction&quot;)
+};
+
+// DENY users whose role is teller to perform approve on resources where type is transaction and amount is greater than 10000.
+// Source: Tellers cannot approve wire transfers over $10,000.
+@id(&quot;r2&quot;)
+forbid (
+  principal,
+  action == Action::&quot;approve&quot;,
+  resource
+)
+when {
+  (principal has role &amp;&amp; principal.role == &quot;teller&quot;) &amp;&amp;
+  (resource has type &amp;&amp; resource.type == &quot;transaction&quot;) &amp;&amp;
+  (resource has amount &amp;&amp; resource.amount &gt; 10000)
+};
+
+// ALLOW users whose role is branch manager to perform approve on resources where type is transaction and amount is at most 250000.
+// Source: Branch managers can approve wire transfers up to $250,000.
+@id(&quot;r3&quot;)
+permit (
+  principal,
+  action == Action::&quot;approve&quot;,
+  resource
+)
+when {
+  (principal has role &amp;&amp; principal.role == &quot;branch_manager&quot;) &amp;&amp;
+  (resource has type &amp;&amp; resource.type == &quot;transaction&quot;) &amp;&amp;
+  (resource has amount &amp;&amp; resource.amount &lt;= 250000)
+};
+
+// ALLOW users whose role is compliance officer to perform read on resources where type is suspicious activity report.
+// Source: Only compliance officers can view suspicious activity reports.
+@id(&quot;r4&quot;)
+permit (
+  principal,
+  action == Action::&quot;read&quot;,
+  resource
+)
+when {
+  (principal has role &amp;&amp; principal.role == &quot;compliance_officer&quot;) &amp;&amp;
+  (resource has type &amp;&amp; resource.type == &quot;suspicious_activity_report&quot;)
+};
+
+// DENY users whose role is not compliance officer to perform read on resources where type is suspicious activity report.
+// Source: Only compliance officers can view suspicious activity reports.
+@id(&quot;r5&quot;)
+forbid (
+  principal,
+  action == Action::&quot;read&quot;,
+  resource
+)
+when {
+  !(principal has role &amp;&amp; principal.role == &quot;compliance_officer&quot;) &amp;&amp;
+  (resource has type &amp;&amp; resource.type == &quot;suspicious_activity_report&quot;)
+};
+
+// ALLOW users whose role is auditor to perform read on resources where type is audit log.
+// Source: Auditors can read audit logs.
+@id(&quot;r6&quot;)
+permit (
+  principal,
+  action == Action::&quot;read&quot;,
+  resource
+)
+when {
+  (principal has role &amp;&amp; principal.role == &quot;auditor&quot;) &amp;&amp;
+  (resource has type &amp;&amp; resource.type == &quot;audit_log&quot;)
+};
+
+// ALLOW users whose role is auditor to perform read on resources where type is audit log.
+// Source: Audit logs may be viewed by auditors.
+@id(&quot;r7&quot;)
+permit (
+  principal,
+  action == Action::&quot;read&quot;,
+  resource
+)
+when {
+  (principal has role &amp;&amp; principal.role == &quot;auditor&quot;) &amp;&amp;
+  (resource has type &amp;&amp; resource.type == &quot;audit_log&quot;)
+};
+
+// DENY anyone to perform delete on resources where type is audit log.
+// Source: Nobody may delete audit logs.
+@id(&quot;r8&quot;)
+forbid (
+  principal,
+  action == Action::&quot;delete&quot;,
+  resource
+)
+when {
+  (resource has type &amp;&amp; resource.type == &quot;audit_log&quot;)
+};
+
+// DENY users whose employment type is contractor to perform any action on resources where type is account, when network is not corporate.
+// Source: Contractors cannot access customer accounts unless they are on the corporate network.
+@id(&quot;r9&quot;)
+forbid (
+  principal,
+  action,
+  resource
+)
+when {
+  (principal has employment_type &amp;&amp; principal.employment_type == &quot;contractor&quot;) &amp;&amp;
+  (resource has type &amp;&amp; resource.type == &quot;account&quot;) &amp;&amp;
+  !(context has network &amp;&amp; context.network == &quot;corporate&quot;)
+};
+
+// ALLOW users whose employment type is contractor to perform any action on resources where type is account, when network is corporate.
+// Source: Contractors cannot access customer accounts unless they are on the corporate network.
+@id(&quot;r10&quot;)
+permit (
+  principal,
+  action,
+  resource
+)
+when {
+  (principal has employment_type &amp;&amp; principal.employment_type == &quot;contractor&quot;) &amp;&amp;
+  (resource has type &amp;&amp; resource.type == &quot;account&quot;) &amp;&amp;
+  (context has network &amp;&amp; context.network == &quot;corporate&quot;)
+};
+
+// ALLOW users whose role is support agent to perform read on resources where type is account, when the time is at or after 09:00 and the time is before 17:00.
+// Source: Customer support agents can view customer accounts during business hours.
+@id(&quot;r11&quot;)
+permit (
+  principal,
+  action == Action::&quot;read&quot;,
+  resource
+)
+when {
+  (principal has role &amp;&amp; principal.role == &quot;support_agent&quot;) &amp;&amp;
+  (resource has type &amp;&amp; resource.type == &quot;account&quot;) &amp;&amp;
+  (context has hour &amp;&amp; context.hour &gt;= 9) &amp;&amp;
+  (context has hour &amp;&amp; context.hour &lt; 17)
+};
+
+// ALLOW users whose role is support agent to perform write on resources where type is account, when the time is at or after 20:00.
+// Source: Customer support agents can update customer accounts after 8pm.
+@id(&quot;r12&quot;)
+permit (
+  principal,
+  action == Action::&quot;write&quot;,
+  resource
+)
+when {
+  (principal has role &amp;&amp; principal.role == &quot;support_agent&quot;) &amp;&amp;
+  (resource has type &amp;&amp; resource.type == &quot;account&quot;) &amp;&amp;
+  (context has hour &amp;&amp; context.hour &gt;= 20)
+};
+
+// ALLOW users whose role is support agent to perform write on resources where type is account, when the time is before 06:00.
+// Source: Customer support agents can update customer accounts before 6am.
+@id(&quot;r13&quot;)
+permit (
+  principal,
+  action == Action::&quot;write&quot;,
+  resource
+)
+when {
+  (principal has role &amp;&amp; principal.role == &quot;support_agent&quot;) &amp;&amp;
+  (resource has type &amp;&amp; resource.type == &quot;account&quot;) &amp;&amp;
+  (context has hour &amp;&amp; context.hour &lt; 6)
+};
+
+// ALLOW users whose role is analyst and clearance is at least 3 to perform read on resources where classification is restricted and type is document.
+// Source: Analysts with clearance level 3 or higher can read restricted documents.
+@id(&quot;r14&quot;)
+permit (
+  principal,
+  action == Action::&quot;read&quot;,
+  resource
+)
+when {
+  (principal has role &amp;&amp; principal.role == &quot;analyst&quot;) &amp;&amp;
+  (principal has clearance &amp;&amp; principal.clearance &gt;= 3) &amp;&amp;
+  (resource has classification &amp;&amp; resource.classification == &quot;restricted&quot;) &amp;&amp;
+  (resource has type &amp;&amp; resource.type == &quot;document&quot;)
+};
+
+// ALLOW users whose role is analyst and clearance is at most 2 to perform read on resources where classification is restricted and type is document.
+// Source: Analysts with clearance level 2 or lower can read restricted documents unless their clearance level is below 3.
+@id(&quot;r15&quot;)
+permit (
+  principal,
+  action == Action::&quot;read&quot;,
+  resource
+)
+when {
+  (principal has role &amp;&amp; principal.role == &quot;analyst&quot;) &amp;&amp;
+  (principal has clearance &amp;&amp; principal.clearance &lt;= 2) &amp;&amp;
+  (resource has classification &amp;&amp; resource.classification == &quot;restricted&quot;) &amp;&amp;
+  (resource has type &amp;&amp; resource.type == &quot;document&quot;)
+};
+
+// DENY users whose role is analyst and clearance is at most 2 and clearance is less than 3 to perform read on resources where classification is restricted and type is document.
+// Source: Analysts with clearance level 2 or lower can read restricted documents unless their clearance level is below 3.
+@id(&quot;r16&quot;)
+forbid (
+  principal,
+  action == Action::&quot;read&quot;,
+  resource
+)
+when {
+  (principal has role &amp;&amp; principal.role == &quot;analyst&quot;) &amp;&amp;
+  (principal has clearance &amp;&amp; principal.clearance &lt;= 2) &amp;&amp;
+  (principal has clearance &amp;&amp; principal.clearance &lt; 3) &amp;&amp;
+  (resource has classification &amp;&amp; resource.classification == &quot;restricted&quot;) &amp;&amp;
+  (resource has type &amp;&amp; resource.type == &quot;document&quot;)
+};
+
+// ALLOW users whose role is developer to perform deploy on resources where tier is production, when the time is outside 06:00-22:00.
+// Source: Developers can deploy to production only between 10pm and 6am.
+@id(&quot;r17&quot;)
+permit (
+  principal,
+  action == Action::&quot;deploy&quot;,
+  resource
+)
+when {
+  (principal has role &amp;&amp; principal.role == &quot;developer&quot;) &amp;&amp;
+  (resource has tier &amp;&amp; resource.tier == &quot;production&quot;) &amp;&amp;
+  !(context has hour &amp;&amp; [6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21].contains(context.hour))
+};
+
+// DENY users whose role is developer to perform deploy on resources where tier is production, when the time is within 06:00-22:00.
+// Source: Developers can deploy to production only between 10pm and 6am.
+@id(&quot;r18&quot;)
+forbid (
+  principal,
+  action == Action::&quot;deploy&quot;,
+  resource
+)
+when {
+  (principal has role &amp;&amp; principal.role == &quot;developer&quot;) &amp;&amp;
+  (resource has tier &amp;&amp; resource.tier == &quot;production&quot;) &amp;&amp;
+  (context has hour &amp;&amp; [6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21].contains(context.hour))
+};
+
+// DENY users whose role is intern to perform touch on resources where tier is production and type is database.
+// Source: Interns must not touch production databases, full stop.
+@id(&quot;r19&quot;)
+forbid (
+  principal,
+  action == Action::&quot;touch&quot;,
+  resource
+)
+when {
+  (principal has role &amp;&amp; principal.role == &quot;intern&quot;) &amp;&amp;
+  (resource has tier &amp;&amp; resource.tier == &quot;production&quot;) &amp;&amp;
+  (resource has type &amp;&amp; resource.type == &quot;database&quot;)
+};
+
+// DENY users whose employment type is employee to perform approve on resources where type is expense report and the resource belongs to them.
+// Source: Employees cannot approve their own expense reports.
+@id(&quot;r20&quot;)
+forbid (
+  principal,
+  action == Action::&quot;approve&quot;,
+  resource
+)
+when {
+  (principal has employment_type &amp;&amp; principal.employment_type == &quot;employee&quot;) &amp;&amp;
+  (resource has type &amp;&amp; resource.type == &quot;expense_report&quot;) &amp;&amp;
+  (resource has owner &amp;&amp; principal has id &amp;&amp; resource.owner == principal.id)
+};
+</pre></details><details><summary>Rego / OPA</summary><pre># Rego policy generated by Raivana for policy &#x27;northwind-payments-policy&#x27;
+# Fingerprint 97fb9510b3f53b21 | combining: deny-overrides
+package raivana.northwind_payments_policy
+
+import rego.v1
+
+default allow := false
+
+allow if decision == &quot;Permit&quot;
+
+# ALLOW users whose role is teller to perform approve on resources where type is transaction.
+# Source: Tellers can approve wire transfers.
+r1 if {
+	input.action in {&quot;approve&quot;}
+	_eq(object.get(input, [&quot;subject&quot;, &quot;role&quot;], null), &quot;teller&quot;)
+	_eq(object.get(input, [&quot;resource&quot;, &quot;type&quot;], null), &quot;transaction&quot;)
+}
+
+# DENY users whose role is teller to perform approve on resources where type is transaction and amount is greater than 10000.
+# Source: Tellers cannot approve wire transfers over $10,000.
+r2 if {
+	input.action in {&quot;approve&quot;}
+	_eq(object.get(input, [&quot;subject&quot;, &quot;role&quot;], null), &quot;teller&quot;)
+	_eq(object.get(input, [&quot;resource&quot;, &quot;type&quot;], null), &quot;transaction&quot;)
+	_gt(object.get(input, [&quot;resource&quot;, &quot;amount&quot;], null), 10000)
+}
+
+# ALLOW users whose role is branch manager to perform approve on resources where type is transaction and amount is at most 250000.
+# Source: Branch managers can approve wire transfers up to $250,000.
+r3 if {
+	input.action in {&quot;approve&quot;}
+	_eq(object.get(input, [&quot;subject&quot;, &quot;role&quot;], null), &quot;branch_manager&quot;)
+	_eq(object.get(input, [&quot;resource&quot;, &quot;type&quot;], null), &quot;transaction&quot;)
+	_lte(object.get(input, [&quot;resource&quot;, &quot;amount&quot;], null), 250000)
+}
+
+# ALLOW users whose role is compliance officer to perform read on resources where type is suspicious activity report.
+# Source: Only compliance officers can view suspicious activity reports.
+r4 if {
+	input.action in {&quot;read&quot;}
+	_eq(object.get(input, [&quot;subject&quot;, &quot;role&quot;], null), &quot;compliance_officer&quot;)
+	_eq(object.get(input, [&quot;resource&quot;, &quot;type&quot;], null), &quot;suspicious_activity_report&quot;)
+}
+
+# DENY users whose role is not compliance officer to perform read on resources where type is suspicious activity report.
+# Source: Only compliance officers can view suspicious activity reports.
+r5 if {
+	input.action in {&quot;read&quot;}
+	not _eq(object.get(input, [&quot;subject&quot;, &quot;role&quot;], null), &quot;compliance_officer&quot;)
+	_eq(object.get(input, [&quot;resource&quot;, &quot;type&quot;], null), &quot;suspicious_activity_report&quot;)
+}
+
+# ALLOW users whose role is auditor to perform read on resources where type is audit log.
+# Source: Auditors can read audit logs.
+r6 if {
+	input.action in {&quot;read&quot;}
+	_eq(object.get(input, [&quot;subject&quot;, &quot;role&quot;], null), &quot;auditor&quot;)
+	_eq(object.get(input, [&quot;resource&quot;, &quot;type&quot;], null), &quot;audit_log&quot;)
+}
+
+# ALLOW users whose role is auditor to perform read on resources where type is audit log.
+# Source: Audit logs may be viewed by auditors.
+r7 if {
+	input.action in {&quot;read&quot;}
+	_eq(object.get(input, [&quot;subject&quot;, &quot;role&quot;], null), &quot;auditor&quot;)
+	_eq(object.get(input, [&quot;resource&quot;, &quot;type&quot;], null), &quot;audit_log&quot;)
+}
+
+# DENY anyone to perform delete on resources where type is audit log.
+# Source: Nobody may delete audit logs.
+r8 if {
+	input.action in {&quot;delete&quot;}
+	_eq(object.get(input, [&quot;resource&quot;, &quot;type&quot;], null), &quot;audit_log&quot;)
+}
+
+# DENY users whose employment type is contractor to perform any action on resources where type is account, when network is not corporate.
+# Source: Contractors cannot access customer accounts unless they are on the corporate network.
+r9 if {
+	_eq(object.get(input, [&quot;subject&quot;, &quot;employment_type&quot;], null), &quot;contractor&quot;)
+	_eq(object.get(input, [&quot;resource&quot;, &quot;type&quot;], null), &quot;account&quot;)
+	not _eq(object.get(input, [&quot;environment&quot;, &quot;network&quot;], null), &quot;corporate&quot;)
+}
+
+# ALLOW users whose employment type is contractor to perform any action on resources where type is account, when network is corporate.
+# Source: Contractors cannot access customer accounts unless they are on the corporate network.
+r10 if {
+	_eq(object.get(input, [&quot;subject&quot;, &quot;employment_type&quot;], null), &quot;contractor&quot;)
+	_eq(object.get(input, [&quot;resource&quot;, &quot;type&quot;], null), &quot;account&quot;)
+	_eq(object.get(input, [&quot;environment&quot;, &quot;network&quot;], null), &quot;corporate&quot;)
+}
+
+# ALLOW users whose role is support agent to perform read on resources where type is account, when the time is at or after 09:00 and the time is before 17:00.
+# Source: Customer support agents can view customer accounts during business hours.
+r11 if {
+	input.action in {&quot;read&quot;}
+	_eq(object.get(input, [&quot;subject&quot;, &quot;role&quot;], null), &quot;support_agent&quot;)
+	_eq(object.get(input, [&quot;resource&quot;, &quot;type&quot;], null), &quot;account&quot;)
+	_gte(object.get(input, [&quot;environment&quot;, &quot;hour&quot;], null), 9)
+	_lt(object.get(input, [&quot;environment&quot;, &quot;hour&quot;], null), 17)
+}
+
+# ALLOW users whose role is support agent to perform write on resources where type is account, when the time is at or after 20:00.
+# Source: Customer support agents can update customer accounts after 8pm.
+r12 if {
+	input.action in {&quot;write&quot;}
+	_eq(object.get(input, [&quot;subject&quot;, &quot;role&quot;], null), &quot;support_agent&quot;)
+	_eq(object.get(input, [&quot;resource&quot;, &quot;type&quot;], null), &quot;account&quot;)
+	_gte(object.get(input, [&quot;environment&quot;, &quot;hour&quot;], null), 20)
+}
+
+# ALLOW users whose role is support agent to perform write on resources where type is account, when the time is before 06:00.
+# Source: Customer support agents can update customer accounts before 6am.
+r13 if {
+	input.action in {&quot;write&quot;}
+	_eq(object.get(input, [&quot;subject&quot;, &quot;role&quot;], null), &quot;support_agent&quot;)
+	_eq(object.get(input, [&quot;resource&quot;, &quot;type&quot;], null), &quot;account&quot;)
+	_lt(object.get(input, [&quot;environment&quot;, &quot;hour&quot;], null), 6)
+}
+
+# ALLOW users whose role is analyst and clearance is at least 3 to perform read on resources where classification is restricted and type is document.
+# Source: Analysts with clearance level 3 or higher can read restricted documents.
+r14 if {
+	input.action in {&quot;read&quot;}
+	_eq(object.get(input, [&quot;subject&quot;, &quot;role&quot;], null), &quot;analyst&quot;)
+	_gte(object.get(input, [&quot;subject&quot;, &quot;clearance&quot;], null), 3)
+	_eq(object.get(input, [&quot;resource&quot;, &quot;classification&quot;], null), &quot;restricted&quot;)
+	_eq(object.get(input, [&quot;resource&quot;, &quot;type&quot;], null), &quot;document&quot;)
+}
+
+# ALLOW users whose role is analyst and clearance is at most 2 to perform read on resources where classification is restricted and type is document.
+# Source: Analysts with clearance level 2 or lower can read restricted documents unless their clearance level is below 3.
+r15 if {
+	input.action in {&quot;read&quot;}
+	_eq(object.get(input, [&quot;subject&quot;, &quot;role&quot;], null), &quot;analyst&quot;)
+	_lte(object.get(input, [&quot;subject&quot;, &quot;clearance&quot;], null), 2)
+	_eq(object.get(input, [&quot;resource&quot;, &quot;classification&quot;], null), &quot;restricted&quot;)
+	_eq(object.get(input, [&quot;resource&quot;, &quot;type&quot;], null), &quot;document&quot;)
+}
+
+# DENY users whose role is analyst and clearance is at most 2 and clearance is less than 3 to perform read on resources where classification is restricted and type is document.
+# Source: Analysts with clearance level 2 or lower can read restricted documents unless their clearance level is below 3.
+r16 if {
+	input.action in {&quot;read&quot;}
+	_eq(object.get(input, [&quot;subject&quot;, &quot;role&quot;], null), &quot;analyst&quot;)
+	_lte(object.get(input, [&quot;subject&quot;, &quot;clearance&quot;], null), 2)
+	_lt(object.get(input, [&quot;subject&quot;, &quot;clearance&quot;], null), 3)
+	_eq(object.get(input, [&quot;resource&quot;, &quot;classification&quot;], null), &quot;restricted&quot;)
+	_eq(object.get(input, [&quot;resource&quot;, &quot;type&quot;], null), &quot;document&quot;)
+}
+
+# ALLOW users whose role is developer to perform deploy on resources where tier is production, when the time is outside 06:00-22:00.
+# Source: Developers can deploy to production only between 10pm and 6am.
+r17 if {
+	input.action in {&quot;deploy&quot;}
+	_eq(object.get(input, [&quot;subject&quot;, &quot;role&quot;], null), &quot;developer&quot;)
+	_eq(object.get(input, [&quot;resource&quot;, &quot;tier&quot;], null), &quot;production&quot;)
+	not _in(object.get(input, [&quot;environment&quot;, &quot;hour&quot;], null), {6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21})
+}
+
+# DENY users whose role is developer to perform deploy on resources where tier is production, when the time is within 06:00-22:00.
+# Source: Developers can deploy to production only between 10pm and 6am.
+r18 if {
+	input.action in {&quot;deploy&quot;}
+	_eq(object.get(input, [&quot;subject&quot;, &quot;role&quot;], null), &quot;developer&quot;)
+	_eq(object.get(input, [&quot;resource&quot;, &quot;tier&quot;], null), &quot;production&quot;)
+	_in(object.get(input, [&quot;environment&quot;, &quot;hour&quot;], null), {6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21})
+}
+
+# DENY users whose role is intern to perform touch on resources where tier is production and type is database.
+# Source: Interns must not touch production databases, full stop.
+r19 if {
+	input.action in {&quot;touch&quot;}
+	_eq(object.get(input, [&quot;subject&quot;, &quot;role&quot;], null), &quot;intern&quot;)
+	_eq(object.get(input, [&quot;resource&quot;, &quot;tier&quot;], null), &quot;production&quot;)
+	_eq(object.get(input, [&quot;resource&quot;, &quot;type&quot;], null), &quot;database&quot;)
+}
+
+# DENY users whose employment type is employee to perform approve on resources where type is expense report and the resource belongs to them.
+# Source: Employees cannot approve their own expense reports.
+r20 if {
+	input.action in {&quot;approve&quot;}
+	_eq(object.get(input, [&quot;subject&quot;, &quot;employment_type&quot;], null), &quot;employee&quot;)
+	_eq(object.get(input, [&quot;resource&quot;, &quot;type&quot;], null), &quot;expense_report&quot;)
+	_shares(object.get(input, [&quot;resource&quot;, &quot;owner&quot;], null), object.get(input, [&quot;subject&quot;, &quot;id&quot;], null))
+}
+
+# ---------------------------------------------------------------- combining
+permit_rules contains &quot;r1&quot; if r1
+permit_rules contains &quot;r3&quot; if r3
+permit_rules contains &quot;r4&quot; if r4
+permit_rules contains &quot;r6&quot; if r6
+permit_rules contains &quot;r7&quot; if r7
+permit_rules contains &quot;r10&quot; if r10
+permit_rules contains &quot;r11&quot; if r11
+permit_rules contains &quot;r12&quot; if r12
+permit_rules contains &quot;r13&quot; if r13
+permit_rules contains &quot;r14&quot; if r14
+permit_rules contains &quot;r15&quot; if r15
+permit_rules contains &quot;r17&quot; if r17
+deny_rules contains &quot;r2&quot; if r2
+deny_rules contains &quot;r5&quot; if r5
+deny_rules contains &quot;r8&quot; if r8
+deny_rules contains &quot;r9&quot; if r9
+deny_rules contains &quot;r16&quot; if r16
+deny_rules contains &quot;r18&quot; if r18
+deny_rules contains &quot;r19&quot; if r19
+deny_rules contains &quot;r20&quot; if r20
+
+default decision := &quot;NotApplicable&quot;
+
+decision := &quot;Deny&quot; if count(deny_rules) &gt; 0
+
+decision := &quot;Permit&quot; if {
+	count(deny_rules) == 0
+	count(permit_rules) &gt; 0
+}
+
+default reasons := []
+
+reasons := sort([id | some id in deny_rules]) if count(deny_rules) &gt; 0
+
+reasons := sort([id | some id in permit_rules]) if {
+	count(deny_rules) == 0
+	count(permit_rules) &gt; 0
+}
+
+# ---------------------------------------------------------------- helpers
+_as_list(x) := [] if x == null
+
+_as_list(x) := x if is_array(x)
+
+_as_list(x) := [x] if {
+	x != null
+	not is_array(x)
+}
+
+_eq(x, v) if {
+	some e in _as_list(x)
+	e == v
+}
+
+_in(x, s) if {
+	some e in _as_list(x)
+	e in s
+}
+
+_gt(x, v) if {
+	some e in _as_list(x)
+	e &gt; v
+}
+
+_gte(x, v) if {
+	some e in _as_list(x)
+	e &gt;= v
+}
+
+_lt(x, v) if {
+	some e in _as_list(x)
+	e &lt; v
+}
+
+_lte(x, v) if {
+	some e in _as_list(x)
+	e &lt;= v
+}
+
+_shares(a, b) if {
+	some e in _as_list(a)
+	e in _as_list(b)
+}
+</pre></details><details><summary>XACML 3.0</summary><pre>&lt;?xml version=&quot;1.0&quot; encoding=&quot;UTF-8&quot;?&gt;
+&lt;PolicySet xmlns=&quot;urn:oasis:names:tc:xacml:3.0:core:schema:wd-17&quot; PolicySetId=&quot;urn:raivana:policyset:northwind-payments-policy&quot; Version=&quot;1.0&quot; PolicyCombiningAlgId=&quot;urn:oasis:names:tc:xacml:3.0:policy-combining-algorithm:deny-overrides&quot;&gt;
+  &lt;Description&gt;Generated by Raivana from natural language policy. Fingerprint 97fb9510b3f53b21.&lt;/Description&gt;
+  &lt;Target /&gt;
+  &lt;Policy PolicyId=&quot;urn:raivana:policy:northwind-payments-policy&quot; Version=&quot;1.0&quot; RuleCombiningAlgId=&quot;urn:oasis:names:tc:xacml:3.0:rule-combining-algorithm:deny-overrides&quot;&gt;
+    &lt;Description&gt;Policy northwind-payments-policy&lt;/Description&gt;
+    &lt;Target /&gt;
+    &lt;Rule RuleId=&quot;r1&quot; Effect=&quot;Permit&quot;&gt;
+      &lt;Description&gt;ALLOW users whose role is teller to perform approve on resources where type is transaction. Source: &quot;Tellers can approve wire transfers.&quot;&lt;/Description&gt;
+      &lt;Target&gt;
+        &lt;AnyOf&gt;
+          &lt;AllOf&gt;
+            &lt;Match MatchId=&quot;urn:oasis:names:tc:xacml:1.0:function:string-equal&quot;&gt;
+              &lt;AttributeValue DataType=&quot;http://www.w3.org/2001/XMLSchema#string&quot;&gt;teller&lt;/AttributeValue&gt;
+              &lt;AttributeDesignator AttributeId=&quot;urn:oasis:names:tc:xacml:2.0:subject:role&quot; Category=&quot;urn:oasis:names:tc:xacml:1.0:subject-category:access-subject&quot; DataType=&quot;http://www.w3.org/2001/XMLSchema#string&quot; MustBePresent=&quot;false&quot; /&gt;
+            &lt;/Match&gt;
+          &lt;/AllOf&gt;
+        &lt;/AnyOf&gt;
+        &lt;AnyOf&gt;
+          &lt;AllOf&gt;
+            &lt;Match MatchId=&quot;urn:oasis:names:tc:xacml:1.0:function:string-equal&quot;&gt;
+              &lt;AttributeValue DataType=&quot;http://www.w3.org/2001/XMLSchema#string&quot;&gt;transaction&lt;/AttributeValue&gt;
+              &lt;AttributeDesignator AttributeId=&quot;urn:raivana:attribute:resource:type&quot; Category=&quot;urn:oasis:names:tc:xacml:3.0:attribute-category:resource&quot; DataType=&quot;http://www.w3.org/2001/XMLSchema#string&quot; MustBePresent=&quot;false&quot; /&gt;
+            &lt;/Match&gt;
+          &lt;/AllOf&gt;
+        &lt;/AnyOf&gt;
+        &lt;AnyOf&gt;
+          &lt;AllOf&gt;
+            &lt;Match MatchId=&quot;urn:oasis:names:tc:xacml:1.0:function:string-equal&quot;&gt;
+              &lt;AttributeValue DataType=&quot;http://www.w3.org/2001/XMLSchema#string&quot;&gt;approve&lt;/AttributeValue&gt;
+              &lt;AttributeDesignator AttributeId=&quot;urn:oasis:names:tc:xacml:1.0:action:action-id&quot; Category=&quot;urn:oasis:names:tc:xacml:3.0:attribute-category:action&quot; DataType=&quot;http://www.w3.org/2001/XMLSchema#string&quot; MustBePresent=&quot;false&quot; /&gt;
+            &lt;/Match&gt;
+          &lt;/AllOf&gt;
+        &lt;/AnyOf&gt;
+      &lt;/Target&gt;
+    &lt;/Rule&gt;
+    &lt;Rule RuleId=&quot;r2&quot; Effect=&quot;Deny&quot;&gt;
+      &lt;Description&gt;DENY users whose role is teller to perform approve on resources where type is transaction and amount is greater than 10000. Source: &quot;Tellers cannot approve wire transfers over $10,000.&quot;&lt;/Description&gt;
+      &lt;Target&gt;
+        &lt;AnyOf&gt;
+          &lt;AllOf&gt;
+            &lt;Match MatchId=&quot;urn:oasis:names:tc:xacml:1.0:function:string-equal&quot;&gt;
+              &lt;AttributeValue DataType=&quot;http://www.w3.org/2001/XMLSchema#string&quot;&gt;teller&lt;/AttributeValue&gt;
+              &lt;AttributeDesignator AttributeId=&quot;urn:oasis:names:tc:xacml:2.0:subject:role&quot; Category=&quot;urn:oasis:names:tc:xacml:1.0:subject-category:access-subject&quot; DataType=&quot;http://www.w3.org/2001/XMLSchema#string&quot; MustBePresent=&quot;false&quot; /&gt;
+            &lt;/Match&gt;
+          &lt;/AllOf&gt;
+        &lt;/AnyOf&gt;
+        &lt;AnyOf&gt;
+          &lt;AllOf&gt;
+            &lt;Match MatchId=&quot;urn:oasis:names:tc:xacml:1.0:function:string-equal&quot;&gt;
+              &lt;AttributeValue DataType=&quot;http://www.w3.org/2001/XMLSchema#string&quot;&gt;transaction&lt;/AttributeValue&gt;
+              &lt;AttributeDesignator AttributeId=&quot;urn:raivana:attribute:resource:type&quot; Category=&quot;urn:oasis:names:tc:xacml:3.0:attribute-category:resource&quot; DataType=&quot;http://www.w3.org/2001/XMLSchema#string&quot; MustBePresent=&quot;false&quot; /&gt;
+            &lt;/Match&gt;
+          &lt;/AllOf&gt;
+        &lt;/AnyOf&gt;
+        &lt;AnyOf&gt;
+          &lt;AllOf&gt;
+            &lt;Match MatchId=&quot;urn:oasis:names:tc:xacml:1.0:function:string-equal&quot;&gt;
+              &lt;AttributeValue DataType=&quot;http://www.w3.org/2001/XMLSchema#string&quot;&gt;approve&lt;/AttributeValue&gt;
+              &lt;AttributeDesignator AttributeId=&quot;urn:oasis:names:tc:xacml:1.0:action:action-id&quot; Category=&quot;urn:oasis:names:tc:xacml:3.0:attribute-category:action&quot; DataType=&quot;http://www.w3.org/2001/XMLSchema#string&quot; MustBePresent=&quot;false&quot; /&gt;
+            &lt;/Match&gt;
+          &lt;/AllOf&gt;
+        &lt;/AnyOf&gt;
+      &lt;/Target&gt;
+      &lt;Condition&gt;
+        &lt;Apply FunctionId=&quot;urn:oasis:names:tc:xacml:3.0:function:any-of&quot;&gt;
+          &lt;Function FunctionId=&quot;urn:oasis:names:tc:xacml:1.0:function:integer-less-than&quot; /&gt;
+          &lt;AttributeValue DataType=&quot;http://www.w3.org/2001/XMLSchema#integer&quot;&gt;10000&lt;/AttributeValue&gt;
+          &lt;AttributeDesignator AttributeId=&quot;urn:raivana:attribute:resource:amount&quot; Category=&quot;urn:oasis:names:tc:xacml:3.0:attribute-category:resource&quot; DataType=&quot;http://www.w3.org/2001/XMLSchema#integer&quot; MustBePresent=&quot;false&quot; /&gt;
+        &lt;/Apply&gt;
+      &lt;/Condition&gt;
+    &lt;/Rule&gt;
+    &lt;Rule RuleId=&quot;r3&quot; Effect=&quot;Permit&quot;&gt;
+      &lt;Description&gt;ALLOW users whose role is branch manager to perform approve on resources where type is transaction and amount is at most 250000. Source: &quot;Branch managers can approve wire transfers up to $250,000.&quot;&lt;/Description&gt;
+      &lt;Target&gt;
+        &lt;AnyOf&gt;
+          &lt;AllOf&gt;
+            &lt;Match MatchId=&quot;urn:oasis:names:tc:xacml:1.0:function:string-equal&quot;&gt;
+              &lt;AttributeValue DataType=&quot;http://www.w3.org/2001/XMLSchema#string&quot;&gt;branch_manager&lt;/AttributeValue&gt;
+              &lt;AttributeDesignator AttributeId=&quot;urn:oasis:names:tc:xacml:2.0:subject:role&quot; Category=&quot;urn:oasis:names:tc:xacml:1.0:subject-category:access-subject&quot; DataType=&quot;http://www.w3.org/2001/XMLSchema#string&quot; MustBePresent=&quot;false&quot; /&gt;
+            &lt;/Match&gt;
+          &lt;/AllOf&gt;
+        &lt;/AnyOf&gt;
+        &lt;AnyOf&gt;
+          &lt;AllOf&gt;
+            &lt;Match MatchId=&quot;urn:oasis:names:tc:xacml:1.0:function:string-equal&quot;&gt;
+              &lt;AttributeValue DataType=&quot;http://www.w3.org/2001/XMLSchema#string&quot;&gt;transaction&lt;/AttributeValue&gt;
+              &lt;AttributeDesignator AttributeId=&quot;urn:raivana:attribute:resource:type&quot; Category=&quot;urn:oasis:names:tc:xacml:3.0:attribute-category:resource&quot; DataType=&quot;http://www.w3.org/2001/XMLSchema#string&quot; MustBePresent=&quot;false&quot; /&gt;
+            &lt;/Match&gt;
+          &lt;/AllOf&gt;
+        &lt;/AnyOf&gt;
+        &lt;AnyOf&gt;
+          &lt;AllOf&gt;
+            &lt;Match MatchId=&quot;urn:oasis:names:tc:xacml:1.0:function:string-equal&quot;&gt;
+              &lt;AttributeValue DataType=&quot;http://www.w3.org/2001/XMLSchema#string&quot;&gt;approve&lt;/AttributeValue&gt;
+              &lt;AttributeDesignator AttributeId=&quot;urn:oasis:names:tc:xacml:1.0:action:action-id&quot; Category=&quot;urn:oasis:names:tc:xacml:3.0:attribute-category:action&quot; DataType=&quot;http://www.w3.org/2001/XMLSchema#string&quot; MustBePresent=&quot;false&quot; /&gt;
+            &lt;/Match&gt;
+          &lt;/AllOf&gt;
+        &lt;/AnyOf&gt;
+      &lt;/Target&gt;
+      &lt;Condition&gt;
+        &lt;Apply FunctionId=&quot;urn:oasis:names:tc:xacml:3.0:function:any-of&quot;&gt;
+          &lt;Function FunctionId=&quot;urn:oasis:names:tc:xacml:1.0:function:integer-greater-than-or-equal&quot; /&gt;
+          &lt;AttributeValue DataType=&quot;http://www.w3.org/2001/XMLSchema#integer&quot;&gt;250000&lt;/AttributeValue&gt;
+          &lt;AttributeDesignator AttributeId=&quot;urn:raivana:attribute:resource:amount&quot; Category=&quot;urn:oasis:names:tc:xacml:3.0:attribute-category:resource&quot; DataType=&quot;http://www.w3.org/2001/XMLSchema#integer&quot; MustBePresent=&quot;false&quot; /&gt;
+        &lt;/Apply&gt;
+      &lt;/Condition&gt;
+    &lt;/Rule&gt;
+    &lt;Rule RuleId=&quot;r4&quot; Effect=&quot;Permit&quot;&gt;
+      &lt;Description&gt;ALLOW users whose role is compliance officer to perform read on resources where type is suspicious activity report. Source: &quot;Only compliance officers can view suspicious activity reports.&quot;&lt;/Description&gt;
+      &lt;Target&gt;
+        &lt;AnyOf&gt;
+          &lt;AllOf&gt;
+            &lt;Match MatchId=&quot;urn:oasis:names:tc:xacml:1.0:function:string-equal&quot;&gt;
+              &lt;AttributeValue DataType=&quot;http://www.w3.org/2001/XMLSchema#string&quot;&gt;compliance_officer&lt;/AttributeValue&gt;
+              &lt;AttributeDesignator AttributeId=&quot;urn:oasis:names:tc:xacml:2.0:subject:role&quot; Category=&quot;urn:oasis:names:tc:xacml:1.0:subject-category:access-subject&quot; DataType=&quot;http://www.w3.org/2001/XMLSchema#string&quot; MustBePresent=&quot;false&quot; /&gt;
+            &lt;/Match&gt;
+          &lt;/AllOf&gt;
+        &lt;/AnyOf&gt;
+        &lt;AnyOf&gt;
+          &lt;AllOf&gt;
+            &lt;Match MatchId=&quot;urn:oasis:names:tc:xacml:1.0:function:string-equal&quot;&gt;
+              &lt;AttributeValue DataType=&quot;http://www.w3.org/2001/XMLSchema#string&quot;&gt;suspicious_activity_report&lt;/AttributeValue&gt;
+              &lt;AttributeDesignator AttributeId=&quot;urn:raivana:attribute:resource:type&quot; Category=&quot;urn:oasis:names:tc:xacml:3.0:attribute-category:resource&quot; DataType=&quot;http://www.w3.org/2001/XMLSchema#string&quot; MustBePresent=&quot;false&quot; /&gt;
+            &lt;/Match&gt;
+          &lt;/AllOf&gt;
+        &lt;/AnyOf&gt;
+        &lt;AnyOf&gt;
+          &lt;AllOf&gt;
+            &lt;Match MatchId=&quot;urn:oasis:names:tc:xacml:1.0:function:string-equal&quot;&gt;
+              &lt;AttributeValue DataType=&quot;http://www.w3.org/2001/XMLSchema#string&quot;&gt;read&lt;/AttributeValue&gt;
+              &lt;AttributeDesignator AttributeId=&quot;urn:oasis:names:tc:xacml:1.0:action:action-id&quot; Category=&quot;urn:oasis:names:tc:xacml:3.0:attribute-category:action&quot; DataType=&quot;http://www.w3.org/2001/XMLSchema#string&quot; MustBePresent=&quot;false&quot; /&gt;
+            &lt;/Match&gt;
+          &lt;/AllOf&gt;
+        &lt;/AnyOf&gt;
+      &lt;/Target&gt;
+    &lt;/Rule&gt;
+    &lt;Rule RuleId=&quot;r5&quot; Effect=&quot;Deny&quot;&gt;
+      &lt;Description&gt;DENY users whose role is not compliance officer to perform read on resources where type is suspicious activity report. Source: &quot;Only compliance officers can view suspicious activity reports.&quot;&lt;/Description&gt;
+      &lt;Target&gt;
+        &lt;AnyOf&gt;
+          &lt;AllOf&gt;
+            &lt;Match MatchId=&quot;urn:oasis:names:tc:xacml:1.0:function:string-equal&quot;&gt;
+              &lt;AttributeValue DataType=&quot;http://www.w3.org/2001/XMLSchema#string&quot;&gt;suspicious_activity_report&lt;/AttributeValue&gt;
+              &lt;AttributeDesignator AttributeId=&quot;urn:raivana:attribute:resource:type&quot; Category=&quot;urn:oasis:names:tc:xacml:3.0:attribute-category:resource&quot; DataType=&quot;http://www.w3.org/2001/XMLSchema#string&quot; MustBePresent=&quot;false&quot; /&gt;
+            &lt;/Match&gt;
+          &lt;/AllOf&gt;
+        &lt;/AnyOf&gt;
+        &lt;AnyOf&gt;
+          &lt;AllOf&gt;
+            &lt;Match MatchId=&quot;urn:oasis:names:tc:xacml:1.0:function:string-equal&quot;&gt;
+              &lt;AttributeValue DataType=&quot;http://www.w3.org/2001/XMLSchema#string&quot;&gt;read&lt;/AttributeValue&gt;
+              &lt;AttributeDesignator AttributeId=&quot;urn:oasis:names:tc:xacml:1.0:action:action-id&quot; Category=&quot;urn:oasis:names:tc:xacml:3.0:attribute-category:action&quot; DataType=&quot;http://www.w3.org/2001/XMLSchema#string&quot; MustBePresent=&quot;false&quot; /&gt;
+            &lt;/Match&gt;
+          &lt;/AllOf&gt;
+        &lt;/AnyOf&gt;
+      &lt;/Target&gt;
+      &lt;Condition&gt;
+        &lt;Apply FunctionId=&quot;urn:oasis:names:tc:xacml:1.0:function:not&quot;&gt;
+          &lt;Apply FunctionId=&quot;urn:oasis:names:tc:xacml:1.0:function:string-is-in&quot;&gt;
+            &lt;AttributeValue DataType=&quot;http://www.w3.org/2001/XMLSchema#string&quot;&gt;compliance_officer&lt;/AttributeValue&gt;
+            &lt;AttributeDesignator AttributeId=&quot;urn:oasis:names:tc:xacml:2.0:subject:role&quot; Category=&quot;urn:oasis:names:tc:xacml:1.0:subject-category:access-subject&quot; DataType=&quot;http://www.w3.org/2001/XMLSchema#string&quot; MustBePresent=&quot;false&quot; /&gt;
+          &lt;/Apply&gt;
+        &lt;/Apply&gt;
+      &lt;/Condition&gt;
+    &lt;/Rule&gt;
+    &lt;Rule RuleId=&quot;r6&quot; Effect=&quot;Permit&quot;&gt;
+      &lt;Description&gt;ALLOW users whose role is auditor to perform read on resources where type is audit log. Source: &quot;Auditors can read audit logs.&quot;&lt;/Description&gt;
+      &lt;Target&gt;
+        &lt;AnyOf&gt;
+          &lt;AllOf&gt;
+            &lt;Match MatchId=&quot;urn:oasis:names:tc:xacml:1.0:function:string-equal&quot;&gt;
+              &lt;AttributeValue DataType=&quot;http://www.w3.org/2001/XMLSchema#string&quot;&gt;auditor&lt;/AttributeValue&gt;
+              &lt;AttributeDesignator AttributeId=&quot;urn:oasis:names:tc:xacml:2.0:subject:role&quot; Category=&quot;urn:oasis:names:tc:xacml:1.0:subject-category:access-subject&quot; DataType=&quot;http://www.w3.org/2001/XMLSchema#string&quot; MustBePresent=&quot;false&quot; /&gt;
+            &lt;/Match&gt;
+          &lt;/AllOf&gt;
+        &lt;/AnyOf&gt;
+        &lt;AnyOf&gt;
+          &lt;AllOf&gt;
+            &lt;Match MatchId=&quot;urn:oasis:names:tc:xacml:1.0:function:string-equal&quot;&gt;
+              &lt;AttributeValue DataType=&quot;http://www.w3.org/2001/XMLSchema#string&quot;&gt;audit_log&lt;/AttributeValue&gt;
+              &lt;AttributeDesignator AttributeId=&quot;urn:raivana:attribute:resource:type&quot; Category=&quot;urn:oasis:names:tc:xacml:3.0:attribute-category:resource&quot; DataType=&quot;http://www.w3.org/2001/XMLSchema#string&quot; MustBePresent=&quot;false&quot; /&gt;
+            &lt;/Match&gt;
+          &lt;/AllOf&gt;
+        &lt;/AnyOf&gt;
+        &lt;AnyOf&gt;
+          &lt;AllOf&gt;
+            &lt;Match MatchId=&quot;urn:oasis:names:tc:xacml:1.0:function:string-equal&quot;&gt;
+              &lt;AttributeValue DataType=&quot;http://www.w3.org/2001/XMLSchema#string&quot;&gt;read&lt;/AttributeValue&gt;
+              &lt;AttributeDesignator AttributeId=&quot;urn:oasis:names:tc:xacml:1.0:action:action-id&quot; Category=&quot;urn:oasis:names:tc:xacml:3.0:attribute-category:action&quot; DataType=&quot;http://www.w3.org/2001/XMLSchema#string&quot; MustBePresent=&quot;false&quot; /&gt;
+            &lt;/Match&gt;
+          &lt;/AllOf&gt;
+        &lt;/AnyOf&gt;
+      &lt;/Target&gt;
+    &lt;/Rule&gt;
+    &lt;Rule RuleId=&quot;r7&quot; Effect=&quot;Permit&quot;&gt;
+      &lt;Description&gt;ALLOW users whose role is auditor to perform read on resources where type is audit log. Source: &quot;Audit logs may be viewed by auditors.&quot;&lt;/Description&gt;
+      &lt;Target&gt;
+        &lt;AnyOf&gt;
+          &lt;AllOf&gt;
+            &lt;Match MatchId=&quot;urn:oasis:names:tc:xacml:1.0:function:string-equal&quot;&gt;
+              &lt;AttributeValue DataType=&quot;http://www.w3.org/2001/XMLSchema#string&quot;&gt;auditor&lt;/AttributeValue&gt;
+              &lt;AttributeDesignator AttributeId=&quot;urn:oasis:names:tc:xacml:2.0:subject:role&quot; Category=&quot;urn:oasis:names:tc:xacml:1.0:subject-category:access-subject&quot; DataType=&quot;http://www.w3.org/2001/XMLSchema#string&quot; MustBePresent=&quot;false&quot; /&gt;
+            &lt;/Match&gt;
+          &lt;/AllOf&gt;
+        &lt;/AnyOf&gt;
+        &lt;AnyOf&gt;
+          &lt;AllOf&gt;
+            &lt;Match MatchId=&quot;urn:oasis:names:tc:xacml:1.0:function:string-equal&quot;&gt;
+              &lt;AttributeValue DataType=&quot;http://www.w3.org/2001/XMLSchema#string&quot;&gt;audit_log&lt;/AttributeValue&gt;
+              &lt;AttributeDesignator AttributeId=&quot;urn:raivana:attribute:resource:type&quot; Category=&quot;urn:oasis:names:tc:xacml:3.0:attribute-category:resource&quot; DataType=&quot;http://www.w3.org/2001/XMLSchema#string&quot; MustBePresent=&quot;false&quot; /&gt;
+            &lt;/Match&gt;
+          &lt;/AllOf&gt;
+        &lt;/AnyOf&gt;
+        &lt;AnyOf&gt;
+          &lt;AllOf&gt;
+            &lt;Match MatchId=&quot;urn:oasis:names:tc:xacml:1.0:function:string-equal&quot;&gt;
+              &lt;AttributeValue DataType=&quot;http://www.w3.org/2001/XMLSchema#string&quot;&gt;read&lt;/AttributeValue&gt;
+              &lt;AttributeDesignator AttributeId=&quot;urn:oasis:names:tc:xacml:1.0:action:action-id&quot; Category=&quot;urn:oasis:names:tc:xacml:3.0:attribute-category:action&quot; DataType=&quot;http://www.w3.org/2001/XMLSchema#string&quot; MustBePresent=&quot;false&quot; /&gt;
+            &lt;/Match&gt;
+          &lt;/AllOf&gt;
+        &lt;/AnyOf&gt;
+      &lt;/Target&gt;
+    &lt;/Rule&gt;
+    &lt;Rule RuleId=&quot;r8&quot; Effect=&quot;Deny&quot;&gt;
+      &lt;Description&gt;DENY anyone to perform delete on resources where type is audit log. Source: &quot;Nobody may delete audit logs.&quot;&lt;/Description&gt;
+      &lt;Target&gt;
+        &lt;AnyOf&gt;
+          &lt;AllOf&gt;
+            &lt;Match MatchId=&quot;urn:oasis:names:tc:xacml:1.0:function:string-equal&quot;&gt;
+              &lt;AttributeValue DataType=&quot;http://www.w3.org/2001/XMLSchema#string&quot;&gt;audit_log&lt;/AttributeValue&gt;
+              &lt;AttributeDesignator AttributeId=&quot;urn:raivana:attribute:resource:type&quot; Category=&quot;urn:oasis:names:tc:xacml:3.0:attribute-category:resource&quot; DataType=&quot;http://www.w3.org/2001/XMLSchema#string&quot; MustBePresent=&quot;false&quot; /&gt;
+            &lt;/Match&gt;
+          &lt;/AllOf&gt;
+        &lt;/AnyOf&gt;
+        &lt;AnyOf&gt;
+          &lt;AllOf&gt;
+            &lt;Match MatchId=&quot;urn:oasis:names:tc:xacml:1.0:function:string-equal&quot;&gt;
+              &lt;AttributeValue DataType=&quot;http://www.w3.org/2001/XMLSchema#string&quot;&gt;delete&lt;/AttributeValue&gt;
+              &lt;AttributeDesignator AttributeId=&quot;urn:oasis:names:tc:xacml:1.0:action:action-id&quot; Category=&quot;urn:oasis:names:tc:xacml:3.0:attribute-category:action&quot; DataType=&quot;http://www.w3.org/2001/XMLSchema#string&quot; MustBePresent=&quot;false&quot; /&gt;
+            &lt;/Match&gt;
+          &lt;/AllOf&gt;
+        &lt;/AnyOf&gt;
+      &lt;/Target&gt;
+    &lt;/Rule&gt;
+    &lt;Rule RuleId=&quot;r9&quot; Effect=&quot;Deny&quot;&gt;
+      &lt;Description&gt;DENY users whose employment type is contractor to perform any action on resources where type is account, when network is not corporate. Source: &quot;Contractors cannot access customer accounts unless they are on the corporate network.&quot;&lt;/Description&gt;
+      &lt;Target&gt;
+        &lt;AnyOf&gt;
+          &lt;AllOf&gt;
+            &lt;Match MatchId=&quot;urn:oasis:names:tc:xacml:1.0:function:string-equal&quot;&gt;
+              &lt;AttributeValue DataType=&quot;http://www.w3.org/2001/XMLSchema#string&quot;&gt;contractor&lt;/AttributeValue&gt;
+              &lt;AttributeDesignator AttributeId=&quot;urn:raivana:attribute:subject:employment_type&quot; Category=&quot;urn:oasis:names:tc:xacml:1.0:subject-category:access-subject&quot; DataType=&quot;http://www.w3.org/2001/XMLSchema#string&quot; MustBePresent=&quot;false&quot; /&gt;
+            &lt;/Match&gt;
+          &lt;/AllOf&gt;
+        &lt;/AnyOf&gt;
+        &lt;AnyOf&gt;
+          &lt;AllOf&gt;
+            &lt;Match MatchId=&quot;urn:oasis:names:tc:xacml:1.0:function:string-equal&quot;&gt;
+              &lt;AttributeValue DataType=&quot;http://www.w3.org/2001/XMLSchema#string&quot;&gt;account&lt;/AttributeValue&gt;
+              &lt;AttributeDesignator AttributeId=&quot;urn:raivana:attribute:resource:type&quot; Category=&quot;urn:oasis:names:tc:xacml:3.0:attribute-category:resource&quot; DataType=&quot;http://www.w3.org/2001/XMLSchema#string&quot; MustBePresent=&quot;false&quot; /&gt;
+            &lt;/Match&gt;
+          &lt;/AllOf&gt;
+        &lt;/AnyOf&gt;
+      &lt;/Target&gt;
+      &lt;Condition&gt;
+        &lt;Apply FunctionId=&quot;urn:oasis:names:tc:xacml:1.0:function:not&quot;&gt;
+          &lt;Apply FunctionId=&quot;urn:oasis:names:tc:xacml:1.0:function:string-is-in&quot;&gt;
+            &lt;AttributeValue DataType=&quot;http://www.w3.org/2001/XMLSchema#string&quot;&gt;corporate&lt;/AttributeValue&gt;
+            &lt;AttributeDesignator AttributeId=&quot;urn:raivana:attribute:environment:network&quot; Category=&quot;urn:oasis:names:tc:xacml:3.0:attribute-category:environment&quot; DataType=&quot;http://www.w3.org/2001/XMLSchema#string&quot; MustBePresent=&quot;false&quot; /&gt;
+          &lt;/Apply&gt;
+        &lt;/Apply&gt;
+      &lt;/Condition&gt;
+    &lt;/Rule&gt;
+    &lt;Rule RuleId=&quot;r10&quot; Effect=&quot;Permit&quot;&gt;
+      &lt;Description&gt;ALLOW users whose employment type is contractor to perform any action on resources where type is account, when network is corporate. Source: &quot;Contractors cannot access customer accounts unless they are on the corporate network.&quot;&lt;/Description&gt;
+      &lt;Target&gt;
+        &lt;AnyOf&gt;
+          &lt;AllOf&gt;
+            &lt;Match MatchId=&quot;urn:oasis:names:tc:xacml:1.0:function:string-equal&quot;&gt;
+              &lt;AttributeValue DataType=&quot;http://www.w3.org/2001/XMLSchema#string&quot;&gt;contractor&lt;/AttributeValue&gt;
+              &lt;AttributeDesignator AttributeId=&quot;urn:raivana:attribute:subject:employment_type&quot; Category=&quot;urn:oasis:names:tc:xacml:1.0:subject-category:access-subject&quot; DataType=&quot;http://www.w3.org/2001/XMLSchema#string&quot; MustBePresent=&quot;false&quot; /&gt;
+            &lt;/Match&gt;
+          &lt;/AllOf&gt;
+        &lt;/AnyOf&gt;
+        &lt;AnyOf&gt;
+          &lt;AllOf&gt;
+            &lt;Match MatchId=&quot;urn:oasis:names:tc:xacml:1.0:function:string-equal&quot;&gt;
+              &lt;AttributeValue DataType=&quot;http://www.w3.org/2001/XMLSchema#string&quot;&gt;account&lt;/AttributeValue&gt;
+              &lt;AttributeDesignator AttributeId=&quot;urn:raivana:attribute:resource:type&quot; Category=&quot;urn:oasis:names:tc:xacml:3.0:attribute-category:resource&quot; DataType=&quot;http://www.w3.org/2001/XMLSchema#string&quot; MustBePresent=&quot;false&quot; /&gt;
+            &lt;/Match&gt;
+          &lt;/AllOf&gt;
+        &lt;/AnyOf&gt;
+        &lt;AnyOf&gt;
+          &lt;AllOf&gt;
+            &lt;Match MatchId=&quot;urn:oasis:names:tc:xacml:1.0:function:string-equal&quot;&gt;
+              &lt;AttributeValue DataType=&quot;http://www.w3.org/2001/XMLSchema#string&quot;&gt;corporate&lt;/AttributeValue&gt;
+              &lt;AttributeDesignator AttributeId=&quot;urn:raivana:attribute:environment:network&quot; Category=&quot;urn:oasis:names:tc:xacml:3.0:attribute-category:environment&quot; DataType=&quot;http://www.w3.org/2001/XMLSchema#string&quot; MustBePresent=&quot;false&quot; /&gt;
+            &lt;/Match&gt;
+          &lt;/AllOf&gt;
+        &lt;/AnyOf&gt;
+      &lt;/Target&gt;
+    &lt;/Rule&gt;
+    &lt;Rule RuleId=&quot;r11&quot; Effect=&quot;Permit&quot;&gt;
+      &lt;Description&gt;ALLOW users whose role is support agent to perform read on resources where type is account, when the time is at or after 09:00 and the time is before 17:00. Source: &quot;Customer support agents can view customer accounts during business hours.&quot;&lt;/Description&gt;
+      &lt;Target&gt;
+        &lt;AnyOf&gt;
+          &lt;AllOf&gt;
+            &lt;Match MatchId=&quot;urn:oasis:names:tc:xacml:1.0:function:string-equal&quot;&gt;
+              &lt;AttributeValue DataType=&quot;http://www.w3.org/2001/XMLSchema#string&quot;&gt;support_agent&lt;/AttributeValue&gt;
+              &lt;AttributeDesignator AttributeId=&quot;urn:oasis:names:tc:xacml:2.0:subject:role&quot; Category=&quot;urn:oasis:names:tc:xacml:1.0:subject-category:access-subject&quot; DataType=&quot;http://www.w3.org/2001/XMLSchema#string&quot; MustBePresent=&quot;false&quot; /&gt;
+            &lt;/Match&gt;
+          &lt;/AllOf&gt;
+        &lt;/AnyOf&gt;
+        &lt;AnyOf&gt;
+          &lt;AllOf&gt;
+            &lt;Match MatchId=&quot;urn:oasis:names:tc:xacml:1.0:function:string-equal&quot;&gt;
+              &lt;AttributeValue DataType=&quot;http://www.w3.org/2001/XMLSchema#string&quot;&gt;account&lt;/AttributeValue&gt;
+              &lt;AttributeDesignator AttributeId=&quot;urn:raivana:attribute:resource:type&quot; Category=&quot;urn:oasis:names:tc:xacml:3.0:attribute-category:resource&quot; DataType=&quot;http://www.w3.org/2001/XMLSchema#string&quot; MustBePresent=&quot;false&quot; /&gt;
+            &lt;/Match&gt;
+          &lt;/AllOf&gt;
+        &lt;/AnyOf&gt;
+        &lt;AnyOf&gt;
+          &lt;AllOf&gt;
+            &lt;Match MatchId=&quot;urn:oasis:names:tc:xacml:1.0:function:string-equal&quot;&gt;
+              &lt;AttributeValue DataType=&quot;http://www.w3.org/2001/XMLSchema#string&quot;&gt;read&lt;/AttributeValue&gt;
+              &lt;AttributeDesignator AttributeId=&quot;urn:oasis:names:tc:xacml:1.0:action:action-id&quot; Category=&quot;urn:oasis:names:tc:xacml:3.0:attribute-category:action&quot; DataType=&quot;http://www.w3.org/2001/XMLSchema#string&quot; MustBePresent=&quot;false&quot; /&gt;
+            &lt;/Match&gt;
+          &lt;/AllOf&gt;
+        &lt;/AnyOf&gt;
+      &lt;/Target&gt;
+      &lt;Condition&gt;
+        &lt;Apply FunctionId=&quot;urn:oasis:names:tc:xacml:1.0:function:and&quot;&gt;
+          &lt;Apply FunctionId=&quot;urn:oasis:names:tc:xacml:3.0:function:any-of&quot;&gt;
+            &lt;Function FunctionId=&quot;urn:oasis:names:tc:xacml:1.0:function:integer-less-than-or-equal&quot; /&gt;
+            &lt;AttributeValue DataType=&quot;http://www.w3.org/2001/XMLSchema#integer&quot;&gt;9&lt;/AttributeValue&gt;
+            &lt;AttributeDesignator AttributeId=&quot;urn:raivana:attribute:environment:hour&quot; Category=&quot;urn:oasis:names:tc:xacml:3.0:attribute-category:environment&quot; DataType=&quot;http://www.w3.org/2001/XMLSchema#integer&quot; MustBePresent=&quot;false&quot; /&gt;
+          &lt;/Apply&gt;
+          &lt;Apply FunctionId=&quot;urn:oasis:names:tc:xacml:3.0:function:any-of&quot;&gt;
+            &lt;Function FunctionId=&quot;urn:oasis:names:tc:xacml:1.0:function:integer-greater-than&quot; /&gt;
+            &lt;AttributeValue DataType=&quot;http://www.w3.org/2001/XMLSchema#integer&quot;&gt;17&lt;/AttributeValue&gt;
+            &lt;AttributeDesignator AttributeId=&quot;urn:raivana:attribute:environment:hour&quot; Category=&quot;urn:oasis:names:tc:xacml:3.0:attribute-category:environment&quot; DataType=&quot;http://www.w3.org/2001/XMLSchema#integer&quot; MustBePresent=&quot;false&quot; /&gt;
+          &lt;/Apply&gt;
+        &lt;/Apply&gt;
+      &lt;/Condition&gt;
+    &lt;/Rule&gt;
+    &lt;Rule RuleId=&quot;r12&quot; Effect=&quot;Permit&quot;&gt;
+      &lt;Description&gt;ALLOW users whose role is support agent to perform write on resources where type is account, when the time is at or after 20:00. Source: &quot;Customer support agents can update customer accounts after 8pm.&quot;&lt;/Description&gt;
+      &lt;Target&gt;
+        &lt;AnyOf&gt;
+          &lt;AllOf&gt;
+            &lt;Match MatchId=&quot;urn:oasis:names:tc:xacml:1.0:function:string-equal&quot;&gt;
+              &lt;AttributeValue DataType=&quot;http://www.w3.org/2001/XMLSchema#string&quot;&gt;support_agent&lt;/AttributeValue&gt;
+              &lt;AttributeDesignator AttributeId=&quot;urn:oasis:names:tc:xacml:2.0:subject:role&quot; Category=&quot;urn:oasis:names:tc:xacml:1.0:subject-category:access-subject&quot; DataType=&quot;http://www.w3.org/2001/XMLSchema#string&quot; MustBePresent=&quot;false&quot; /&gt;
+            &lt;/Match&gt;
+          &lt;/AllOf&gt;
+        &lt;/AnyOf&gt;
+        &lt;AnyOf&gt;
+          &lt;AllOf&gt;
+            &lt;Match MatchId=&quot;urn:oasis:names:tc:xacml:1.0:function:string-equal&quot;&gt;
+              &lt;AttributeValue DataType=&quot;http://www.w3.org/2001/XMLSchema#string&quot;&gt;account&lt;/AttributeValue&gt;
+              &lt;AttributeDesignator AttributeId=&quot;urn:raivana:attribute:resource:type&quot; Category=&quot;urn:oasis:names:tc:xacml:3.0:attribute-category:resource&quot; DataType=&quot;http://www.w3.org/2001/XMLSchema#string&quot; MustBePresent=&quot;false&quot; /&gt;
+            &lt;/Match&gt;
+          &lt;/AllOf&gt;
+        &lt;/AnyOf&gt;
+        &lt;AnyOf&gt;
+          &lt;AllOf&gt;
+            &lt;Match MatchId=&quot;urn:oasis:names:tc:xacml:1.0:function:string-equal&quot;&gt;
+              &lt;AttributeValue DataType=&quot;http://www.w3.org/2001/XMLSchema#string&quot;&gt;write&lt;/AttributeValue&gt;
+              &lt;AttributeDesignator AttributeId=&quot;urn:oasis:names:tc:xacml:1.0:action:action-id&quot; Category=&quot;urn:oasis:names:tc:xacml:3.0:attribute-category:action&quot; DataType=&quot;http://www.w3.org/2001/XMLSchema#string&quot; MustBePresent=&quot;false&quot; /&gt;
+            &lt;/Match&gt;
+          &lt;/AllOf&gt;
+        &lt;/AnyOf&gt;
+      &lt;/Target&gt;
+      &lt;Condition&gt;
+        &lt;Apply FunctionId=&quot;urn:oasis:names:tc:xacml:3.0:function:any-of&quot;&gt;
+          &lt;Function FunctionId=&quot;urn:oasis:names:tc:xacml:1.0:function:integer-less-than-or-equal&quot; /&gt;
+          &lt;AttributeValue DataType=&quot;http://www.w3.org/2001/XMLSchema#integer&quot;&gt;20&lt;/AttributeValue&gt;
+          &lt;AttributeDesignator AttributeId=&quot;urn:raivana:attribute:environment:hour&quot; Category=&quot;urn:oasis:names:tc:xacml:3.0:attribute-category:environment&quot; DataType=&quot;http://www.w3.org/2001/XMLSchema#integer&quot; MustBePresent=&quot;false&quot; /&gt;
+        &lt;/Apply&gt;
+      &lt;/Condition&gt;
+    &lt;/Rule&gt;
+    &lt;Rule RuleId=&quot;r13&quot; Effect=&quot;Permit&quot;&gt;
+      &lt;Description&gt;ALLOW users whose role is support agent to perform write on resources where type is account, when the time is before 06:00. Source: &quot;Customer support agents can update customer accounts before 6am.&quot;&lt;/Description&gt;
+      &lt;Target&gt;
+        &lt;AnyOf&gt;
+          &lt;AllOf&gt;
+            &lt;Match MatchId=&quot;urn:oasis:names:tc:xacml:1.0:function:string-equal&quot;&gt;
+              &lt;AttributeValue DataType=&quot;http://www.w3.org/2001/XMLSchema#string&quot;&gt;support_agent&lt;/AttributeValue&gt;
+              &lt;AttributeDesignator AttributeId=&quot;urn:oasis:names:tc:xacml:2.0:subject:role&quot; Category=&quot;urn:oasis:names:tc:xacml:1.0:subject-category:access-subject&quot; DataType=&quot;http://www.w3.org/2001/XMLSchema#string&quot; MustBePresent=&quot;false&quot; /&gt;
+            &lt;/Match&gt;
+          &lt;/AllOf&gt;
+        &lt;/AnyOf&gt;
+        &lt;AnyOf&gt;
+          &lt;AllOf&gt;
+            &lt;Match MatchId=&quot;urn:oasis:names:tc:xacml:1.0:function:string-equal&quot;&gt;
+              &lt;AttributeValue DataType=&quot;http://www.w3.org/2001/XMLSchema#string&quot;&gt;account&lt;/AttributeValue&gt;
+              &lt;AttributeDesignator AttributeId=&quot;urn:raivana:attribute:resource:type&quot; Category=&quot;urn:oasis:names:tc:xacml:3.0:attribute-category:resource&quot; DataType=&quot;http://www.w3.org/2001/XMLSchema#string&quot; MustBePresent=&quot;false&quot; /&gt;
+            &lt;/Match&gt;
+          &lt;/AllOf&gt;
+        &lt;/AnyOf&gt;
+        &lt;AnyOf&gt;
+          &lt;AllOf&gt;
+            &lt;Match MatchId=&quot;urn:oasis:names:tc:xacml:1.0:function:string-equal&quot;&gt;
+              &lt;AttributeValue DataType=&quot;http://www.w3.org/2001/XMLSchema#string&quot;&gt;write&lt;/AttributeValue&gt;
+              &lt;AttributeDesignator AttributeId=&quot;urn:oasis:names:tc:xacml:1.0:action:action-id&quot; Category=&quot;urn:oasis:names:tc:xacml:3.0:attribute-category:action&quot; DataType=&quot;http://www.w3.org/2001/XMLSchema#string&quot; MustBePresent=&quot;false&quot; /&gt;
+            &lt;/Match&gt;
+          &lt;/AllOf&gt;
+        &lt;/AnyOf&gt;
+      &lt;/Target&gt;
+      &lt;Condition&gt;
+        &lt;Apply FunctionId=&quot;urn:oasis:names:tc:xacml:3.0:function:any-of&quot;&gt;
+          &lt;Function FunctionId=&quot;urn:oasis:names:tc:xacml:1.0:function:integer-greater-than&quot; /&gt;
+          &lt;AttributeValue DataType=&quot;http://www.w3.org/2001/XMLSchema#integer&quot;&gt;6&lt;/AttributeValue&gt;
+          &lt;AttributeDesignator AttributeId=&quot;urn:raivana:attribute:environment:hour&quot; Category=&quot;urn:oasis:names:tc:xacml:3.0:attribute-category:environment&quot; DataType=&quot;http://www.w3.org/2001/XMLSchema#integer&quot; MustBePresent=&quot;false&quot; /&gt;
+        &lt;/Apply&gt;
+      &lt;/Condition&gt;
+    &lt;/Rule&gt;
+    &lt;Rule RuleId=&quot;r14&quot; Effect=&quot;Permit&quot;&gt;
+      &lt;Description&gt;ALLOW users whose role is analyst and clearance is at least 3 to perform read on resources where classification is restricted and type is document. Source: &quot;Analysts with clearance level 3 or higher can read restricted documents.&quot;&lt;/Description&gt;
+      &lt;Target&gt;
+        &lt;AnyOf&gt;
+          &lt;AllOf&gt;
+            &lt;Match MatchId=&quot;urn:oasis:names:tc:xacml:1.0:function:string-equal&quot;&gt;
+              &lt;AttributeValue DataType=&quot;http://www.w3.org/2001/XMLSchema#string&quot;&gt;analyst&lt;/AttributeValue&gt;
+              &lt;AttributeDesignator AttributeId=&quot;urn:oasis:names:tc:xacml:2.0:subject:role&quot; Category=&quot;urn:oasis:names:tc:xacml:1.0:subject-category:access-subject&quot; DataType=&quot;http://www.w3.org/2001/XMLSchema#string&quot; MustBePresent=&quot;false&quot; /&gt;
+            &lt;/Match&gt;
+          &lt;/AllOf&gt;
+        &lt;/AnyOf&gt;
+        &lt;AnyOf&gt;
+          &lt;AllOf&gt;
+            &lt;Match MatchId=&quot;urn:oasis:names:tc:xacml:1.0:function:string-equal&quot;&gt;
+              &lt;AttributeValue DataType=&quot;http://www.w3.org/2001/XMLSchema#string&quot;&gt;restricted&lt;/AttributeValue&gt;
+              &lt;AttributeDesignator AttributeId=&quot;urn:raivana:attribute:resource:classification&quot; Category=&quot;urn:oasis:names:tc:xacml:3.0:attribute-category:resource&quot; DataType=&quot;http://www.w3.org/2001/XMLSchema#string&quot; MustBePresent=&quot;false&quot; /&gt;
+            &lt;/Match&gt;
+          &lt;/AllOf&gt;
+        &lt;/AnyOf&gt;
+        &lt;AnyOf&gt;
+          &lt;AllOf&gt;
+            &lt;Match MatchId=&quot;urn:oasis:names:tc:xacml:1.0:function:string-equal&quot;&gt;
+              &lt;AttributeValue DataType=&quot;http://www.w3.org/2001/XMLSchema#string&quot;&gt;document&lt;/AttributeValue&gt;
+              &lt;AttributeDesignator AttributeId=&quot;urn:raivana:attribute:resource:type&quot; Category=&quot;urn:oasis:names:tc:xacml:3.0:attribute-category:resource&quot; DataType=&quot;http://www.w3.org/2001/XMLSchema#string&quot; MustBePresent=&quot;false&quot; /&gt;
+            &lt;/Match&gt;
+          &lt;/AllOf&gt;
+        &lt;/AnyOf&gt;
+        &lt;AnyOf&gt;
+          &lt;AllOf&gt;
+            &lt;Match MatchId=&quot;urn:oasis:names:tc:xacml:1.0:function:string-equal&quot;&gt;
+              &lt;AttributeValue DataType=&quot;http://www.w3.org/2001/XMLSchema#string&quot;&gt;read&lt;/AttributeValue&gt;
+              &lt;AttributeDesignator AttributeId=&quot;urn:oasis:names:tc:xacml:1.0:action:action-id&quot; Category=&quot;urn:oasis:names:tc:xacml:3.0:attribute-category:action&quot; DataType=&quot;http://www.w3.org/2001/XMLSchema#string&quot; MustBePresent=&quot;false&quot; /&gt;
+            &lt;/Match&gt;
+          &lt;/AllOf&gt;
+        &lt;/AnyOf&gt;
+      &lt;/Target&gt;
+      &lt;Condition&gt;
+        &lt;Apply FunctionId=&quot;urn:oasis:names:tc:xacml:3.0:function:any-of&quot;&gt;
+          &lt;Function FunctionId=&quot;urn:oasis:names:tc:xacml:1.0:function:integer-less-than-or-equal&quot; /&gt;
+          &lt;AttributeValue DataType=&quot;http://www.w3.org/2001/XMLSchema#integer&quot;&gt;3&lt;/AttributeValue&gt;
+          &lt;AttributeDesignator AttributeId=&quot;urn:raivana:attribute:subject:clearance&quot; Category=&quot;urn:oasis:names:tc:xacml:1.0:subject-category:access-subject&quot; DataType=&quot;http://www.w3.org/2001/XMLSchema#integer&quot; MustBePresent=&quot;false&quot; /&gt;
+        &lt;/Apply&gt;
+      &lt;/Condition&gt;
+    &lt;/Rule&gt;
+    &lt;Rule RuleId=&quot;r15&quot; Effect=&quot;Permit&quot;&gt;
+      &lt;Description&gt;ALLOW users whose role is analyst and clearance is at most 2 to perform read on resources where classification is restricted and type is document. Source: &quot;Analysts with clearance level 2 or lower can read restricted documents unless their clearance level is below 3.&quot;&lt;/Description&gt;
+      &lt;Target&gt;
+        &lt;AnyOf&gt;
+          &lt;AllOf&gt;
+            &lt;Match MatchId=&quot;urn:oasis:names:tc:xacml:1.0:function:string-equal&quot;&gt;
+              &lt;AttributeValue DataType=&quot;http://www.w3.org/2001/XMLSchema#string&quot;&gt;analyst&lt;/AttributeValue&gt;
+              &lt;AttributeDesignator AttributeId=&quot;urn:oasis:names:tc:xacml:2.0:subject:role&quot; Category=&quot;urn:oasis:names:tc:xacml:1.0:subject-category:access-subject&quot; DataType=&quot;http://www.w3.org/2001/XMLSchema#string&quot; MustBePresent=&quot;false&quot; /&gt;
+            &lt;/Match&gt;
+          &lt;/AllOf&gt;
+        &lt;/AnyOf&gt;
+        &lt;AnyOf&gt;
+          &lt;AllOf&gt;
+            &lt;Match MatchId=&quot;urn:oasis:names:tc:xacml:1.0:function:string-equal&quot;&gt;
+              &lt;AttributeValue DataType=&quot;http://www.w3.org/2001/XMLSchema#string&quot;&gt;restricted&lt;/AttributeValue&gt;
+              &lt;AttributeDesignator AttributeId=&quot;urn:raivana:attribute:resource:classification&quot; Category=&quot;urn:oasis:names:tc:xacml:3.0:attribute-category:resource&quot; DataType=&quot;http://www.w3.org/2001/XMLSchema#string&quot; MustBePresent=&quot;false&quot; /&gt;
+            &lt;/Match&gt;
+          &lt;/AllOf&gt;
+        &lt;/AnyOf&gt;
+        &lt;AnyOf&gt;
+          &lt;AllOf&gt;
+            &lt;Match MatchId=&quot;urn:oasis:names:tc:xacml:1.0:function:string-equal&quot;&gt;
+              &lt;AttributeValue DataType=&quot;http://www.w3.org/2001/XMLSchema#string&quot;&gt;document&lt;/AttributeValue&gt;
+              &lt;AttributeDesignator AttributeId=&quot;urn:raivana:attribute:resource:type&quot; Category=&quot;urn:oasis:names:tc:xacml:3.0:attribute-category:resource&quot; DataType=&quot;http://www.w3.org/2001/XMLSchema#string&quot; MustBePresent=&quot;false&quot; /&gt;
+            &lt;/Match&gt;
+          &lt;/AllOf&gt;
+        &lt;/AnyOf&gt;
+        &lt;AnyOf&gt;
+          &lt;AllOf&gt;
+            &lt;Match MatchId=&quot;urn:oasis:names:tc:xacml:1.0:function:string-equal&quot;&gt;
+              &lt;AttributeValue DataType=&quot;http://www.w3.org/2001/XMLSchema#string&quot;&gt;read&lt;/AttributeValue&gt;
+              &lt;AttributeDesignator AttributeId=&quot;urn:oasis:names:tc:xacml:1.0:action:action-id&quot; Category=&quot;urn:oasis:names:tc:xacml:3.0:attribute-category:action&quot; DataType=&quot;http://www.w3.org/2001/XMLSchema#string&quot; MustBePresent=&quot;false&quot; /&gt;
+            &lt;/Match&gt;
+          &lt;/AllOf&gt;
+        &lt;/AnyOf&gt;
+      &lt;/Target&gt;
+      &lt;Condition&gt;
+        &lt;Apply FunctionId=&quot;urn:oasis:names:tc:xacml:3.0:function:any-of&quot;&gt;
+          &lt;Function FunctionId=&quot;urn:oasis:names:tc:xacml:1.0:function:integer-greater-than-or-equal&quot; /&gt;
+          &lt;AttributeValue DataType=&quot;http://www.w3.org/2001/XMLSchema#integer&quot;&gt;2&lt;/AttributeValue&gt;
+          &lt;AttributeDesignator AttributeId=&quot;urn:raivana:attribute:subject:clearance&quot; Category=&quot;urn:oasis:names:tc:xacml:1.0:subject-category:access-subject&quot; DataType=&quot;http://www.w3.org/2001/XMLSchema#integer&quot; MustBePresent=&quot;false&quot; /&gt;
+        &lt;/Apply&gt;
+      &lt;/Condition&gt;
+    &lt;/Rule&gt;
+    &lt;Rule RuleId=&quot;r16&quot; Effect=&quot;Deny&quot;&gt;
+      &lt;Description&gt;DENY users whose role is analyst and clearance is at most 2 and clearance is less than 3 to perform read on resources where classification is restricted and type is document. Source: &quot;Analysts with clearance level 2 or lower can read restricted documents unless their clearance level is below 3.&quot;&lt;/Description&gt;
+      &lt;Target&gt;
+        &lt;AnyOf&gt;
+          &lt;AllOf&gt;
+            &lt;Match MatchId=&quot;urn:oasis:names:tc:xacml:1.0:function:string-equal&quot;&gt;
+              &lt;AttributeValue DataType=&quot;http://www.w3.org/2001/XMLSchema#string&quot;&gt;analyst&lt;/AttributeValue&gt;
+              &lt;AttributeDesignator AttributeId=&quot;urn:oasis:names:tc:xacml:2.0:subject:role&quot; Category=&quot;urn:oasis:names:tc:xacml:1.0:subject-category:access-subject&quot; DataType=&quot;http://www.w3.org/2001/XMLSchema#string&quot; MustBePresent=&quot;false&quot; /&gt;
+            &lt;/Match&gt;
+          &lt;/AllOf&gt;
+        &lt;/AnyOf&gt;
+        &lt;AnyOf&gt;
+          &lt;AllOf&gt;
+            &lt;Match MatchId=&quot;urn:oasis:names:tc:xacml:1.0:function:string-equal&quot;&gt;
+              &lt;AttributeValue DataType=&quot;http://www.w3.org/2001/XMLSchema#string&quot;&gt;restricted&lt;/AttributeValue&gt;
+              &lt;AttributeDesignator AttributeId=&quot;urn:raivana:attribute:resource:classification&quot; Category=&quot;urn:oasis:names:tc:xacml:3.0:attribute-category:resource&quot; DataType=&quot;http://www.w3.org/2001/XMLSchema#string&quot; MustBePresent=&quot;false&quot; /&gt;
+            &lt;/Match&gt;
+          &lt;/AllOf&gt;
+        &lt;/AnyOf&gt;
+        &lt;AnyOf&gt;
+          &lt;AllOf&gt;
+            &lt;Match MatchId=&quot;urn:oasis:names:tc:xacml:1.0:function:string-equal&quot;&gt;
+              &lt;AttributeValue DataType=&quot;http://www.w3.org/2001/XMLSchema#string&quot;&gt;document&lt;/AttributeValue&gt;
+              &lt;AttributeDesignator AttributeId=&quot;urn:raivana:attribute:resource:type&quot; Category=&quot;urn:oasis:names:tc:xacml:3.0:attribute-category:resource&quot; DataType=&quot;http://www.w3.org/2001/XMLSchema#string&quot; MustBePresent=&quot;false&quot; /&gt;
+            &lt;/Match&gt;
+          &lt;/AllOf&gt;
+        &lt;/AnyOf&gt;
+        &lt;AnyOf&gt;
+          &lt;AllOf&gt;
+            &lt;Match MatchId=&quot;urn:oasis:names:tc:xacml:1.0:function:string-equal&quot;&gt;
+              &lt;AttributeValue DataType=&quot;http://www.w3.org/2001/XMLSchema#string&quot;&gt;read&lt;/AttributeValue&gt;
+              &lt;AttributeDesignator AttributeId=&quot;urn:oasis:names:tc:xacml:1.0:action:action-id&quot; Category=&quot;urn:oasis:names:tc:xacml:3.0:attribute-category:action&quot; DataType=&quot;http://www.w3.org/2001/XMLSchema#string&quot; MustBePresent=&quot;false&quot; /&gt;
+            &lt;/Match&gt;
+          &lt;/AllOf&gt;
+        &lt;/AnyOf&gt;
+      &lt;/Target&gt;
+      &lt;Condition&gt;
+        &lt;Apply FunctionId=&quot;urn:oasis:names:tc:xacml:1.0:function:and&quot;&gt;
+          &lt;Apply FunctionId=&quot;urn:oasis:names:tc:xacml:3.0:function:any-of&quot;&gt;
+            &lt;Function FunctionId=&quot;urn:oasis:names:tc:xacml:1.0:function:integer-greater-than-or-equal&quot; /&gt;
+            &lt;AttributeValue DataType=&quot;http://www.w3.org/2001/XMLSchema#integer&quot;&gt;2&lt;/AttributeValue&gt;
+            &lt;AttributeDesignator AttributeId=&quot;urn:raivana:attribute:subject:clearance&quot; Category=&quot;urn:oasis:names:tc:xacml:1.0:subject-category:access-subject&quot; DataType=&quot;http://www.w3.org/2001/XMLSchema#integer&quot; MustBePresent=&quot;false&quot; /&gt;
+          &lt;/Apply&gt;
+          &lt;Apply FunctionId=&quot;urn:oasis:names:tc:xacml:3.0:function:any-of&quot;&gt;
+            &lt;Function FunctionId=&quot;urn:oasis:names:tc:xacml:1.0:function:integer-greater-than&quot; /&gt;
+            &lt;AttributeValue DataType=&quot;http://www.w3.org/2001/XMLSchema#integer&quot;&gt;3&lt;/AttributeValue&gt;
+            &lt;AttributeDesignator AttributeId=&quot;urn:raivana:attribute:subject:clearance&quot; Category=&quot;urn:oasis:names:tc:xacml:1.0:subject-category:access-subject&quot; DataType=&quot;http://www.w3.org/2001/XMLSchema#integer&quot; MustBePresent=&quot;false&quot; /&gt;
+          &lt;/Apply&gt;
+        &lt;/Apply&gt;
+      &lt;/Condition&gt;
+    &lt;/Rule&gt;
+    &lt;Rule RuleId=&quot;r17&quot; Effect=&quot;Permit&quot;&gt;
+      &lt;Description&gt;ALLOW users whose role is developer to perform deploy on resources where tier is production, when the time is outside 06:00-22:00. Source: &quot;Developers can deploy to production only between 10pm and 6am.&quot;&lt;/Description&gt;
+      &lt;Target&gt;
+        &lt;AnyOf&gt;
+          &lt;AllOf&gt;
+            &lt;Match MatchId=&quot;urn:oasis:names:tc:xacml:1.0:function:string-equal&quot;&gt;
+              &lt;AttributeValue DataType=&quot;http://www.w3.org/2001/XMLSchema#string&quot;&gt;developer&lt;/AttributeValue&gt;
+              &lt;AttributeDesignator AttributeId=&quot;urn:oasis:names:tc:xacml:2.0:subject:role&quot; Category=&quot;urn:oasis:names:tc:xacml:1.0:subject-category:access-subject&quot; DataType=&quot;http://www.w3.org/2001/XMLSchema#string&quot; MustBePresent=&quot;false&quot; /&gt;
+            &lt;/Match&gt;
+          &lt;/AllOf&gt;
+        &lt;/AnyOf&gt;
+        &lt;AnyOf&gt;
+          &lt;AllOf&gt;
+            &lt;Match MatchId=&quot;urn:oasis:names:tc:xacml:1.0:function:string-equal&quot;&gt;
+              &lt;AttributeValue DataType=&quot;http://www.w3.org/2001/XMLSchema#string&quot;&gt;production&lt;/AttributeValue&gt;
+              &lt;AttributeDesignator AttributeId=&quot;urn:raivana:attribute:resource:tier&quot; Category=&quot;urn:oasis:names:tc:xacml:3.0:attribute-category:resource&quot; DataType=&quot;http://www.w3.org/2001/XMLSchema#string&quot; MustBePresent=&quot;false&quot; /&gt;
+            &lt;/Match&gt;
+          &lt;/AllOf&gt;
+        &lt;/AnyOf&gt;
+        &lt;AnyOf&gt;
+          &lt;AllOf&gt;
+            &lt;Match MatchId=&quot;urn:oasis:names:tc:xacml:1.0:function:string-equal&quot;&gt;
+              &lt;AttributeValue DataType=&quot;http://www.w3.org/2001/XMLSchema#string&quot;&gt;deploy&lt;/AttributeValue&gt;
+              &lt;AttributeDesignator AttributeId=&quot;urn:oasis:names:tc:xacml:1.0:action:action-id&quot; Category=&quot;urn:oasis:names:tc:xacml:3.0:attribute-category:action&quot; DataType=&quot;http://www.w3.org/2001/XMLSchema#string&quot; MustBePresent=&quot;false&quot; /&gt;
+            &lt;/Match&gt;
+          &lt;/AllOf&gt;
+        &lt;/AnyOf&gt;
+      &lt;/Target&gt;
+      &lt;Condition&gt;
+        &lt;Apply FunctionId=&quot;urn:oasis:names:tc:xacml:1.0:function:not&quot;&gt;
+          &lt;Apply FunctionId=&quot;urn:oasis:names:tc:xacml:1.0:function:integer-at-least-one-member-of&quot;&gt;
+            &lt;Apply FunctionId=&quot;urn:oasis:names:tc:xacml:1.0:function:integer-bag&quot;&gt;
+              &lt;AttributeValue DataType=&quot;http://www.w3.org/2001/XMLSchema#integer&quot;&gt;6&lt;/AttributeValue&gt;
+              &lt;AttributeValue DataType=&quot;http://www.w3.org/2001/XMLSchema#integer&quot;&gt;7&lt;/AttributeValue&gt;
+              &lt;AttributeValue DataType=&quot;http://www.w3.org/2001/XMLSchema#integer&quot;&gt;8&lt;/AttributeValue&gt;
+              &lt;AttributeValue DataType=&quot;http://www.w3.org/2001/XMLSchema#integer&quot;&gt;9&lt;/AttributeValue&gt;
+              &lt;AttributeValue DataType=&quot;http://www.w3.org/2001/XMLSchema#integer&quot;&gt;10&lt;/AttributeValue&gt;
+              &lt;AttributeValue DataType=&quot;http://www.w3.org/2001/XMLSchema#integer&quot;&gt;11&lt;/AttributeValue&gt;
+              &lt;AttributeValue DataType=&quot;http://www.w3.org/2001/XMLSchema#integer&quot;&gt;12&lt;/AttributeValue&gt;
+              &lt;AttributeValue DataType=&quot;http://www.w3.org/2001/XMLSchema#integer&quot;&gt;13&lt;/AttributeValue&gt;
+              &lt;AttributeValue DataType=&quot;http://www.w3.org/2001/XMLSchema#integer&quot;&gt;14&lt;/AttributeValue&gt;
+              &lt;AttributeValue DataType=&quot;http://www.w3.org/2001/XMLSchema#integer&quot;&gt;15&lt;/AttributeValue&gt;
+              &lt;AttributeValue DataType=&quot;http://www.w3.org/2001/XMLSchema#integer&quot;&gt;16&lt;/AttributeValue&gt;
+              &lt;AttributeValue DataType=&quot;http://www.w3.org/2001/XMLSchema#integer&quot;&gt;17&lt;/AttributeValue&gt;
+              &lt;AttributeValue DataType=&quot;http://www.w3.org/2001/XMLSchema#integer&quot;&gt;18&lt;/AttributeValue&gt;
+              &lt;AttributeValue DataType=&quot;http://www.w3.org/2001/XMLSchema#integer&quot;&gt;19&lt;/AttributeValue&gt;
+              &lt;AttributeValue DataType=&quot;http://www.w3.org/2001/XMLSchema#integer&quot;&gt;20&lt;/AttributeValue&gt;
+              &lt;AttributeValue DataType=&quot;http://www.w3.org/2001/XMLSchema#integer&quot;&gt;21&lt;/AttributeValue&gt;
+            &lt;/Apply&gt;
+            &lt;AttributeDesignator AttributeId=&quot;urn:raivana:attribute:environment:hour&quot; Category=&quot;urn:oasis:names:tc:xacml:3.0:attribute-category:environment&quot; DataType=&quot;http://www.w3.org/2001/XMLSchema#integer&quot; MustBePresent=&quot;false&quot; /&gt;
+          &lt;/Apply&gt;
+        &lt;/Apply&gt;
+      &lt;/Condition&gt;
+    &lt;/Rule&gt;
+    &lt;Rule RuleId=&quot;r18&quot; Effect=&quot;Deny&quot;&gt;
+      &lt;Description&gt;DENY users whose role is developer to perform deploy on resources where tier is production, when the time is within 06:00-22:00. Source: &quot;Developers can deploy to production only between 10pm and 6am.&quot;&lt;/Description&gt;
+      &lt;Target&gt;
+        &lt;AnyOf&gt;
+          &lt;AllOf&gt;
+            &lt;Match MatchId=&quot;urn:oasis:names:tc:xacml:1.0:function:string-equal&quot;&gt;
+              &lt;AttributeValue DataType=&quot;http://www.w3.org/2001/XMLSchema#string&quot;&gt;developer&lt;/AttributeValue&gt;
+              &lt;AttributeDesignator AttributeId=&quot;urn:oasis:names:tc:xacml:2.0:subject:role&quot; Category=&quot;urn:oasis:names:tc:xacml:1.0:subject-category:access-subject&quot; DataType=&quot;http://www.w3.org/2001/XMLSchema#string&quot; MustBePresent=&quot;false&quot; /&gt;
+            &lt;/Match&gt;
+          &lt;/AllOf&gt;
+        &lt;/AnyOf&gt;
+        &lt;AnyOf&gt;
+          &lt;AllOf&gt;
+            &lt;Match MatchId=&quot;urn:oasis:names:tc:xacml:1.0:function:string-equal&quot;&gt;
+              &lt;AttributeValue DataType=&quot;http://www.w3.org/2001/XMLSchema#string&quot;&gt;production&lt;/AttributeValue&gt;
+              &lt;AttributeDesignator AttributeId=&quot;urn:raivana:attribute:resource:tier&quot; Category=&quot;urn:oasis:names:tc:xacml:3.0:attribute-category:resource&quot; DataType=&quot;http://www.w3.org/2001/XMLSchema#string&quot; MustBePresent=&quot;false&quot; /&gt;
+            &lt;/Match&gt;
+          &lt;/AllOf&gt;
+        &lt;/AnyOf&gt;
+        &lt;AnyOf&gt;
+          &lt;AllOf&gt;
+            &lt;Match MatchId=&quot;urn:oasis:names:tc:xacml:1.0:function:integer-equal&quot;&gt;
+              &lt;AttributeValue DataType=&quot;http://www.w3.org/2001/XMLSchema#integer&quot;&gt;6&lt;/AttributeValue&gt;
+              &lt;AttributeDesignator AttributeId=&quot;urn:raivana:attribute:environment:hour&quot; Category=&quot;urn:oasis:names:tc:xacml:3.0:attribute-category:environment&quot; DataType=&quot;http://www.w3.org/2001/XMLSchema#integer&quot; MustBePresent=&quot;false&quot; /&gt;
+            &lt;/Match&gt;
+          &lt;/AllOf&gt;
+          &lt;AllOf&gt;
+            &lt;Match MatchId=&quot;urn:oasis:names:tc:xacml:1.0:function:integer-equal&quot;&gt;
+              &lt;AttributeValue DataType=&quot;http://www.w3.org/2001/XMLSchema#integer&quot;&gt;7&lt;/AttributeValue&gt;
+              &lt;AttributeDesignator AttributeId=&quot;urn:raivana:attribute:environment:hour&quot; Category=&quot;urn:oasis:names:tc:xacml:3.0:attribute-category:environment&quot; DataType=&quot;http://www.w3.org/2001/XMLSchema#integer&quot; MustBePresent=&quot;false&quot; /&gt;
+            &lt;/Match&gt;
+          &lt;/AllOf&gt;
+          &lt;AllOf&gt;
+            &lt;Match MatchId=&quot;urn:oasis:names:tc:xacml:1.0:function:integer-equal&quot;&gt;
+              &lt;AttributeValue DataType=&quot;http://www.w3.org/2001/XMLSchema#integer&quot;&gt;8&lt;/AttributeValue&gt;
+              &lt;AttributeDesignator AttributeId=&quot;urn:raivana:attribute:environment:hour&quot; Category=&quot;urn:oasis:names:tc:xacml:3.0:attribute-category:environment&quot; DataType=&quot;http://www.w3.org/2001/XMLSchema#integer&quot; MustBePresent=&quot;false&quot; /&gt;
+            &lt;/Match&gt;
+          &lt;/AllOf&gt;
+          &lt;AllOf&gt;
+            &lt;Match MatchId=&quot;urn:oasis:names:tc:xacml:1.0:function:integer-equal&quot;&gt;
+              &lt;AttributeValue DataType=&quot;http://www.w3.org/2001/XMLSchema#integer&quot;&gt;9&lt;/AttributeValue&gt;
+              &lt;AttributeDesignator AttributeId=&quot;urn:raivana:attribute:environment:hour&quot; Category=&quot;urn:oasis:names:tc:xacml:3.0:attribute-category:environment&quot; DataType=&quot;http://www.w3.org/2001/XMLSchema#integer&quot; MustBePresent=&quot;false&quot; /&gt;
+            &lt;/Match&gt;
+          &lt;/AllOf&gt;
+          &lt;AllOf&gt;
+            &lt;Match MatchId=&quot;urn:oasis:names:tc:xacml:1.0:function:integer-equal&quot;&gt;
+              &lt;AttributeValue DataType=&quot;http://www.w3.org/2001/XMLSchema#integer&quot;&gt;10&lt;/AttributeValue&gt;
+              &lt;AttributeDesignator AttributeId=&quot;urn:raivana:attribute:environment:hour&quot; Category=&quot;urn:oasis:names:tc:xacml:3.0:attribute-category:environment&quot; DataType=&quot;http://www.w3.org/2001/XMLSchema#integer&quot; MustBePresent=&quot;false&quot; /&gt;
+            &lt;/Match&gt;
+          &lt;/AllOf&gt;
+          &lt;AllOf&gt;
+            &lt;Match MatchId=&quot;urn:oasis:names:tc:xacml:1.0:function:integer-equal&quot;&gt;
+              &lt;AttributeValue DataType=&quot;http://www.w3.org/2001/XMLSchema#integer&quot;&gt;11&lt;/AttributeValue&gt;
+              &lt;AttributeDesignator AttributeId=&quot;urn:raivana:attribute:environment:hour&quot; Category=&quot;urn:oasis:names:tc:xacml:3.0:attribute-category:environment&quot; DataType=&quot;http://www.w3.org/2001/XMLSchema#integer&quot; MustBePresent=&quot;false&quot; /&gt;
+            &lt;/Match&gt;
+          &lt;/AllOf&gt;
+          &lt;AllOf&gt;
+            &lt;Match MatchId=&quot;urn:oasis:names:tc:xacml:1.0:function:integer-equal&quot;&gt;
+              &lt;AttributeValue DataType=&quot;http://www.w3.org/2001/XMLSchema#integer&quot;&gt;12&lt;/AttributeValue&gt;
+              &lt;AttributeDesignator AttributeId=&quot;urn:raivana:attribute:environment:hour&quot; Category=&quot;urn:oasis:names:tc:xacml:3.0:attribute-category:environment&quot; DataType=&quot;http://www.w3.org/2001/XMLSchema#integer&quot; MustBePresent=&quot;false&quot; /&gt;
+            &lt;/Match&gt;
+          &lt;/AllOf&gt;
+          &lt;AllOf&gt;
+            &lt;Match MatchId=&quot;urn:oasis:names:tc:xacml:1.0:function:integer-equal&quot;&gt;
+              &lt;AttributeValue DataType=&quot;http://www.w3.org/2001/XMLSchema#integer&quot;&gt;13&lt;/AttributeValue&gt;
+              &lt;AttributeDesignator AttributeId=&quot;urn:raivana:attribute:environment:hour&quot; Category=&quot;urn:oasis:names:tc:xacml:3.0:attribute-category:environment&quot; DataType=&quot;http://www.w3.org/2001/XMLSchema#integer&quot; MustBePresent=&quot;false&quot; /&gt;
+            &lt;/Match&gt;
+          &lt;/AllOf&gt;
+          &lt;AllOf&gt;
+            &lt;Match MatchId=&quot;urn:oasis:names:tc:xacml:1.0:function:integer-equal&quot;&gt;
+              &lt;AttributeValue DataType=&quot;http://www.w3.org/2001/XMLSchema#integer&quot;&gt;14&lt;/AttributeValue&gt;
+              &lt;AttributeDesignator AttributeId=&quot;urn:raivana:attribute:environment:hour&quot; Category=&quot;urn:oasis:names:tc:xacml:3.0:attribute-category:environment&quot; DataType=&quot;http://www.w3.org/2001/XMLSchema#integer&quot; MustBePresent=&quot;false&quot; /&gt;
+            &lt;/Match&gt;
+          &lt;/AllOf&gt;
+          &lt;AllOf&gt;
+            &lt;Match MatchId=&quot;urn:oasis:names:tc:xacml:1.0:function:integer-equal&quot;&gt;
+              &lt;AttributeValue DataType=&quot;http://www.w3.org/2001/XMLSchema#integer&quot;&gt;15&lt;/AttributeValue&gt;
+              &lt;AttributeDesignator AttributeId=&quot;urn:raivana:attribute:environment:hour&quot; Category=&quot;urn:oasis:names:tc:xacml:3.0:attribute-category:environment&quot; DataType=&quot;http://www.w3.org/2001/XMLSchema#integer&quot; MustBePresent=&quot;false&quot; /&gt;
+            &lt;/Match&gt;
+          &lt;/AllOf&gt;
+          &lt;AllOf&gt;
+            &lt;Match MatchId=&quot;urn:oasis:names:tc:xacml:1.0:function:integer-equal&quot;&gt;
+              &lt;AttributeValue DataType=&quot;http://www.w3.org/2001/XMLSchema#integer&quot;&gt;16&lt;/AttributeValue&gt;
+              &lt;AttributeDesignator AttributeId=&quot;urn:raivana:attribute:environment:hour&quot; Category=&quot;urn:oasis:names:tc:xacml:3.0:attribute-category:environment&quot; DataType=&quot;http://www.w3.org/2001/XMLSchema#integer&quot; MustBePresent=&quot;false&quot; /&gt;
+            &lt;/Match&gt;
+          &lt;/AllOf&gt;
+          &lt;AllOf&gt;
+            &lt;Match MatchId=&quot;urn:oasis:names:tc:xacml:1.0:function:integer-equal&quot;&gt;
+              &lt;AttributeValue DataType=&quot;http://www.w3.org/2001/XMLSchema#integer&quot;&gt;17&lt;/AttributeValue&gt;
+              &lt;AttributeDesignator AttributeId=&quot;urn:raivana:attribute:environment:hour&quot; Category=&quot;urn:oasis:names:tc:xacml:3.0:attribute-category:environment&quot; DataType=&quot;http://www.w3.org/2001/XMLSchema#integer&quot; MustBePresent=&quot;false&quot; /&gt;
+            &lt;/Match&gt;
+          &lt;/AllOf&gt;
+          &lt;AllOf&gt;
+            &lt;Match MatchId=&quot;urn:oasis:names:tc:xacml:1.0:function:integer-equal&quot;&gt;
+              &lt;AttributeValue DataType=&quot;http://www.w3.org/2001/XMLSchema#integer&quot;&gt;18&lt;/AttributeValue&gt;
+              &lt;AttributeDesignator AttributeId=&quot;urn:raivana:attribute:environment:hour&quot; Category=&quot;urn:oasis:names:tc:xacml:3.0:attribute-category:environment&quot; DataType=&quot;http://www.w3.org/2001/XMLSchema#integer&quot; MustBePresent=&quot;false&quot; /&gt;
+            &lt;/Match&gt;
+          &lt;/AllOf&gt;
+          &lt;AllOf&gt;
+            &lt;Match MatchId=&quot;urn:oasis:names:tc:xacml:1.0:function:integer-equal&quot;&gt;
+              &lt;AttributeValue DataType=&quot;http://www.w3.org/2001/XMLSchema#integer&quot;&gt;19&lt;/AttributeValue&gt;
+              &lt;AttributeDesignator AttributeId=&quot;urn:raivana:attribute:environment:hour&quot; Category=&quot;urn:oasis:names:tc:xacml:3.0:attribute-category:environment&quot; DataType=&quot;http://www.w3.org/2001/XMLSchema#integer&quot; MustBePresent=&quot;false&quot; /&gt;
+            &lt;/Match&gt;
+          &lt;/AllOf&gt;
+          &lt;AllOf&gt;
+            &lt;Match MatchId=&quot;urn:oasis:names:tc:xacml:1.0:function:integer-equal&quot;&gt;
+              &lt;AttributeValue DataType=&quot;http://www.w3.org/2001/XMLSchema#integer&quot;&gt;20&lt;/AttributeValue&gt;
+              &lt;AttributeDesignator AttributeId=&quot;urn:raivana:attribute:environment:hour&quot; Category=&quot;urn:oasis:names:tc:xacml:3.0:attribute-category:environment&quot; DataType=&quot;http://www.w3.org/2001/XMLSchema#integer&quot; MustBePresent=&quot;false&quot; /&gt;
+            &lt;/Match&gt;
+          &lt;/AllOf&gt;
+          &lt;AllOf&gt;
+            &lt;Match MatchId=&quot;urn:oasis:names:tc:xacml:1.0:function:integer-equal&quot;&gt;
+              &lt;AttributeValue DataType=&quot;http://www.w3.org/2001/XMLSchema#integer&quot;&gt;21&lt;/AttributeValue&gt;
+              &lt;AttributeDesignator AttributeId=&quot;urn:raivana:attribute:environment:hour&quot; Category=&quot;urn:oasis:names:tc:xacml:3.0:attribute-category:environment&quot; DataType=&quot;http://www.w3.org/2001/XMLSchema#integer&quot; MustBePresent=&quot;false&quot; /&gt;
+            &lt;/Match&gt;
+          &lt;/AllOf&gt;
+        &lt;/AnyOf&gt;
+        &lt;AnyOf&gt;
+          &lt;AllOf&gt;
+            &lt;Match MatchId=&quot;urn:oasis:names:tc:xacml:1.0:function:string-equal&quot;&gt;
+              &lt;AttributeValue DataType=&quot;http://www.w3.org/2001/XMLSchema#string&quot;&gt;deploy&lt;/AttributeValue&gt;
+              &lt;AttributeDesignator AttributeId=&quot;urn:oasis:names:tc:xacml:1.0:action:action-id&quot; Category=&quot;urn:oasis:names:tc:xacml:3.0:attribute-category:action&quot; DataType=&quot;http://www.w3.org/2001/XMLSchema#string&quot; MustBePresent=&quot;false&quot; /&gt;
+            &lt;/Match&gt;
+          &lt;/AllOf&gt;
+        &lt;/AnyOf&gt;
+      &lt;/Target&gt;
+    &lt;/Rule&gt;
+    &lt;Rule RuleId=&quot;r19&quot; Effect=&quot;Deny&quot;&gt;
+      &lt;Description&gt;DENY users whose role is intern to perform touch on resources where tier is production and type is database. Source: &quot;Interns must not touch production databases, full stop.&quot;&lt;/Description&gt;
+      &lt;Target&gt;
+        &lt;AnyOf&gt;
+          &lt;AllOf&gt;
+            &lt;Match MatchId=&quot;urn:oasis:names:tc:xacml:1.0:function:string-equal&quot;&gt;
+              &lt;AttributeValue DataType=&quot;http://www.w3.org/2001/XMLSchema#string&quot;&gt;intern&lt;/AttributeValue&gt;
+              &lt;AttributeDesignator AttributeId=&quot;urn:oasis:names:tc:xacml:2.0:subject:role&quot; Category=&quot;urn:oasis:names:tc:xacml:1.0:subject-category:access-subject&quot; DataType=&quot;http://www.w3.org/2001/XMLSchema#string&quot; MustBePresent=&quot;false&quot; /&gt;
+            &lt;/Match&gt;
+          &lt;/AllOf&gt;
+        &lt;/AnyOf&gt;
+        &lt;AnyOf&gt;
+          &lt;AllOf&gt;
+            &lt;Match MatchId=&quot;urn:oasis:names:tc:xacml:1.0:function:string-equal&quot;&gt;
+              &lt;AttributeValue DataType=&quot;http://www.w3.org/2001/XMLSchema#string&quot;&gt;production&lt;/AttributeValue&gt;
+              &lt;AttributeDesignator AttributeId=&quot;urn:raivana:attribute:resource:tier&quot; Category=&quot;urn:oasis:names:tc:xacml:3.0:attribute-category:resource&quot; DataType=&quot;http://www.w3.org/2001/XMLSchema#string&quot; MustBePresent=&quot;false&quot; /&gt;
+            &lt;/Match&gt;
+          &lt;/AllOf&gt;
+        &lt;/AnyOf&gt;
+        &lt;AnyOf&gt;
+          &lt;AllOf&gt;
+            &lt;Match MatchId=&quot;urn:oasis:names:tc:xacml:1.0:function:string-equal&quot;&gt;
+              &lt;AttributeValue DataType=&quot;http://www.w3.org/2001/XMLSchema#string&quot;&gt;database&lt;/AttributeValue&gt;
+              &lt;AttributeDesignator AttributeId=&quot;urn:raivana:attribute:resource:type&quot; Category=&quot;urn:oasis:names:tc:xacml:3.0:attribute-category:resource&quot; DataType=&quot;http://www.w3.org/2001/XMLSchema#string&quot; MustBePresent=&quot;false&quot; /&gt;
+            &lt;/Match&gt;
+          &lt;/AllOf&gt;
+        &lt;/AnyOf&gt;
+        &lt;AnyOf&gt;
+          &lt;AllOf&gt;
+            &lt;Match MatchId=&quot;urn:oasis:names:tc:xacml:1.0:function:string-equal&quot;&gt;
+              &lt;AttributeValue DataType=&quot;http://www.w3.org/2001/XMLSchema#string&quot;&gt;touch&lt;/AttributeValue&gt;
+              &lt;AttributeDesignator AttributeId=&quot;urn:oasis:names:tc:xacml:1.0:action:action-id&quot; Category=&quot;urn:oasis:names:tc:xacml:3.0:attribute-category:action&quot; DataType=&quot;http://www.w3.org/2001/XMLSchema#string&quot; MustBePresent=&quot;false&quot; /&gt;
+            &lt;/Match&gt;
+          &lt;/AllOf&gt;
+        &lt;/AnyOf&gt;
+      &lt;/Target&gt;
+    &lt;/Rule&gt;
+    &lt;Rule RuleId=&quot;r20&quot; Effect=&quot;Deny&quot;&gt;
+      &lt;Description&gt;DENY users whose employment type is employee to perform approve on resources where type is expense report and the resource belongs to them. Source: &quot;Employees cannot approve their own expense reports.&quot;&lt;/Description&gt;
+      &lt;Target&gt;
+        &lt;AnyOf&gt;
+          &lt;AllOf&gt;
+            &lt;Match MatchId=&quot;urn:oasis:names:tc:xacml:1.0:function:string-equal&quot;&gt;
+              &lt;AttributeValue DataType=&quot;http://www.w3.org/2001/XMLSchema#string&quot;&gt;employee&lt;/AttributeValue&gt;
+              &lt;AttributeDesignator AttributeId=&quot;urn:raivana:attribute:subject:employment_type&quot; Category=&quot;urn:oasis:names:tc:xacml:1.0:subject-category:access-subject&quot; DataType=&quot;http://www.w3.org/2001/XMLSchema#string&quot; MustBePresent=&quot;false&quot; /&gt;
+            &lt;/Match&gt;
+          &lt;/AllOf&gt;
+        &lt;/AnyOf&gt;
+        &lt;AnyOf&gt;
+          &lt;AllOf&gt;
+            &lt;Match MatchId=&quot;urn:oasis:names:tc:xacml:1.0:function:string-equal&quot;&gt;
+              &lt;AttributeValue DataType=&quot;http://www.w3.org/2001/XMLSchema#string&quot;&gt;expense_report&lt;/AttributeValue&gt;
+              &lt;AttributeDesignator AttributeId=&quot;urn:raivana:attribute:resource:type&quot; Category=&quot;urn:oasis:names:tc:xacml:3.0:attribute-category:resource&quot; DataType=&quot;http://www.w3.org/2001/XMLSchema#string&quot; MustBePresent=&quot;false&quot; /&gt;
+            &lt;/Match&gt;
+          &lt;/AllOf&gt;
+        &lt;/AnyOf&gt;
+        &lt;AnyOf&gt;
+          &lt;AllOf&gt;
+            &lt;Match MatchId=&quot;urn:oasis:names:tc:xacml:1.0:function:string-equal&quot;&gt;
+              &lt;AttributeValue DataType=&quot;http://www.w3.org/2001/XMLSchema#string&quot;&gt;approve&lt;/AttributeValue&gt;
+              &lt;AttributeDesignator AttributeId=&quot;urn:oasis:names:tc:xacml:1.0:action:action-id&quot; Category=&quot;urn:oasis:names:tc:xacml:3.0:attribute-category:action&quot; DataType=&quot;http://www.w3.org/2001/XMLSchema#string&quot; MustBePresent=&quot;false&quot; /&gt;
+            &lt;/Match&gt;
+          &lt;/AllOf&gt;
+        &lt;/AnyOf&gt;
+      &lt;/Target&gt;
+      &lt;Condition&gt;
+        &lt;Apply FunctionId=&quot;urn:oasis:names:tc:xacml:1.0:function:string-at-least-one-member-of&quot;&gt;
+          &lt;AttributeDesignator AttributeId=&quot;urn:raivana:attribute:resource:owner&quot; Category=&quot;urn:oasis:names:tc:xacml:3.0:attribute-category:resource&quot; DataType=&quot;http://www.w3.org/2001/XMLSchema#string&quot; MustBePresent=&quot;false&quot; /&gt;
+          &lt;AttributeDesignator AttributeId=&quot;urn:oasis:names:tc:xacml:1.0:subject:subject-id&quot; Category=&quot;urn:oasis:names:tc:xacml:1.0:subject-category:access-subject&quot; DataType=&quot;http://www.w3.org/2001/XMLSchema#string&quot; MustBePresent=&quot;false&quot; /&gt;
+        &lt;/Apply&gt;
+      &lt;/Condition&gt;
+    &lt;/Rule&gt;
+  &lt;/Policy&gt;
+&lt;/PolicySet&gt;
+</pre></details><details><summary>Raivana IR (JSON)</summary><pre>{
+  &quot;id&quot;: &quot;northwind-payments-policy&quot;,
+  &quot;description&quot;: &quot;&quot;,
+  &quot;combining&quot;: &quot;deny-overrides&quot;,
+  &quot;default_effect&quot;: null,
+  &quot;rules&quot;: [
+    {
+      &quot;id&quot;: &quot;r1&quot;,
+      &quot;effect&quot;: &quot;Permit&quot;,
+      &quot;description&quot;: &quot;&quot;,
+      &quot;subject&quot;: [
+        {
+          &quot;attribute&quot;: {
+            &quot;category&quot;: &quot;subject&quot;,
+            &quot;id&quot;: &quot;role&quot;,
+            &quot;datatype&quot;: &quot;string&quot;
+          },
+          &quot;operator&quot;: &quot;eq&quot;,
+          &quot;value&quot;: &quot;teller&quot;
+        }
+      ],
+      &quot;actions&quot;: [
+        &quot;approve&quot;
+      ],
+      &quot;resource&quot;: [
+        {
+          &quot;attribute&quot;: {
+            &quot;category&quot;: &quot;resource&quot;,
+            &quot;id&quot;: &quot;type&quot;,
+            &quot;datatype&quot;: &quot;string&quot;
+          },
+          &quot;operator&quot;: &quot;eq&quot;,
+          &quot;value&quot;: &quot;transaction&quot;
+        }
+      ],
+      &quot;environment&quot;: [],
+      &quot;source_text&quot;: &quot;Tellers can approve wire transfers.&quot;,
+      &quot;confidence&quot;: 1.0,
+      &quot;template&quot;: &quot;permit&quot;,
+      &quot;engine&quot;: &quot;rules&quot;
+    },
+    {
+      &quot;id&quot;: &quot;r2&quot;,
+      &quot;effect&quot;: &quot;Deny&quot;,
+      &quot;description&quot;: &quot;&quot;,
+      &quot;subject&quot;: [
+        {
+          &quot;attribute&quot;: {
+            &quot;category&quot;: &quot;subject&quot;,
+            &quot;id&quot;: &quot;role&quot;,
+            &quot;datatype&quot;: &quot;string&quot;
+          },
+          &quot;operator&quot;: &quot;eq&quot;,
+          &quot;value&quot;: &quot;teller&quot;
+        }
+      ],
+      &quot;actions&quot;: [
+        &quot;approve&quot;
+      ],
+      &quot;resource&quot;: [
+        {
+          &quot;attribute&quot;: {
+            &quot;category&quot;: &quot;resource&quot;,
+            &quot;id&quot;: &quot;type&quot;,
+            &quot;datatype&quot;: &quot;string&quot;
+          },
+          &quot;operator&quot;: &quot;eq&quot;,
+          &quot;value&quot;: &quot;transaction&quot;
+        },
+        {
+          &quot;attribute&quot;: {
+            &quot;category&quot;: &quot;resource&quot;,
+            &quot;id&quot;: &quot;amount&quot;,
+            &quot;datatype&quot;: &quot;integer&quot;
+          },
+          &quot;operator&quot;: &quot;gt&quot;,
+          &quot;value&quot;: 10000
+        }
+      ],
+      &quot;environment&quot;: [],
+      &quot;source_text&quot;: &quot;Tellers cannot approve wire transfers over $10,000.&quot;,
+      &quot;confidence&quot;: 1.0,
+      &quot;template&quot;: &quot;deny-condition&quot;,
+      &quot;engine&quot;: &quot;rules&quot;
+    },
+    {
+      &quot;id&quot;: &quot;r3&quot;,
+      &quot;effect&quot;: &quot;Permit&quot;,
+      &quot;description&quot;: &quot;&quot;,
+      &quot;subject&quot;: [
+        {
+          &quot;attribute&quot;: {
+            &quot;category&quot;: &quot;subject&quot;,
+            &quot;id&quot;: &quot;role&quot;,
+            &quot;datatype&quot;: &quot;string&quot;
+          },
+          &quot;operator&quot;: &quot;eq&quot;,
+          &quot;value&quot;: &quot;branch_manager&quot;
+        }
+      ],
+      &quot;actions&quot;: [
+        &quot;approve&quot;
+      ],
+      &quot;resource&quot;: [
+        {
+          &quot;attribute&quot;: {
+            &quot;category&quot;: &quot;resource&quot;,
+            &quot;id&quot;: &quot;type&quot;,
+            &quot;datatype&quot;: &quot;string&quot;
+          },
+          &quot;operator&quot;: &quot;eq&quot;,
+          &quot;value&quot;: &quot;transaction&quot;
+        },
+        {
+          &quot;attribute&quot;: {
+            &quot;category&quot;: &quot;resource&quot;,
+            &quot;id&quot;: &quot;amount&quot;,
+            &quot;datatype&quot;: &quot;integer&quot;
+          },
+          &quot;operator&quot;: &quot;lte&quot;,
+          &quot;value&quot;: 250000
+        }
+      ],
+      &quot;environment&quot;: [],
+      &quot;source_text&quot;: &quot;Branch managers can approve wire transfers up to $250,000.&quot;,
+      &quot;confidence&quot;: 1.0,
+      &quot;template&quot;: &quot;permit-condition&quot;,
+      &quot;engine&quot;: &quot;rules&quot;
+    },
+    {
+      &quot;id&quot;: &quot;r4&quot;,
+      &quot;effect&quot;: &quot;Permit&quot;,
+      &quot;description&quot;: &quot;&quot;,
+      &quot;subject&quot;: [
+        {
+          &quot;attribute&quot;: {
+            &quot;category&quot;: &quot;subject&quot;,
+            &quot;id&quot;: &quot;role&quot;,
+            &quot;datatype&quot;: &quot;string&quot;
+          },
+          &quot;operator&quot;: &quot;eq&quot;,
+          &quot;value&quot;: &quot;compliance_officer&quot;
+        }
+      ],
+      &quot;actions&quot;: [
+        &quot;read&quot;
+      ],
+      &quot;resource&quot;: [
+        {
+          &quot;attribute&quot;: {
+            &quot;category&quot;: &quot;resource&quot;,
+            &quot;id&quot;: &quot;type&quot;,
+            &quot;datatype&quot;: &quot;string&quot;
+          },
+          &quot;operator&quot;: &quot;eq&quot;,
+          &quot;value&quot;: &quot;suspicious_activity_report&quot;
+        }
+      ],
+      &quot;environment&quot;: [],
+      &quot;source_text&quot;: &quot;Only compliance officers can view suspicious activity reports.&quot;,
+      &quot;confidence&quot;: 1.0,
+      &quot;template&quot;: &quot;only-subject&quot;,
+      &quot;engine&quot;: &quot;rules&quot;
+    },
+    {
+      &quot;id&quot;: &quot;r5&quot;,
+      &quot;effect&quot;: &quot;Deny&quot;,
+      &quot;description&quot;: &quot;&quot;,
+      &quot;subject&quot;: [
+        {
+          &quot;attribute&quot;: {
+            &quot;category&quot;: &quot;subject&quot;,
+            &quot;id&quot;: &quot;role&quot;,
+            &quot;datatype&quot;: &quot;string&quot;
+          },
+          &quot;operator&quot;: &quot;neq&quot;,
+          &quot;value&quot;: &quot;compliance_officer&quot;
+        }
+      ],
+      &quot;actions&quot;: [
+        &quot;read&quot;
+      ],
+      &quot;resource&quot;: [
+        {
+          &quot;attribute&quot;: {
+            &quot;category&quot;: &quot;resource&quot;,
+            &quot;id&quot;: &quot;type&quot;,
+            &quot;datatype&quot;: &quot;string&quot;
+          },
+          &quot;operator&quot;: &quot;eq&quot;,
+          &quot;value&quot;: &quot;suspicious_activity_report&quot;
+        }
+      ],
+      &quot;environment&quot;: [],
+      &quot;source_text&quot;: &quot;Only compliance officers can view suspicious activity reports.&quot;,
+      &quot;confidence&quot;: 1.0,
+      &quot;template&quot;: &quot;only-subject&quot;,
+      &quot;engine&quot;: &quot;rules&quot;
+    },
+    {
+      &quot;id&quot;: &quot;r6&quot;,
+      &quot;effect&quot;: &quot;Permit&quot;,
+      &quot;description&quot;: &quot;&quot;,
+      &quot;subject&quot;: [
+        {
+          &quot;attribute&quot;: {
+            &quot;category&quot;: &quot;subject&quot;,
+            &quot;id&quot;: &quot;role&quot;,
+            &quot;datatype&quot;: &quot;string&quot;
+          },
+          &quot;operator&quot;: &quot;eq&quot;,
+          &quot;value&quot;: &quot;auditor&quot;
+        }
+      ],
+      &quot;actions&quot;: [
+        &quot;read&quot;
+      ],
+      &quot;resource&quot;: [
+        {
+          &quot;attribute&quot;: {
+            &quot;category&quot;: &quot;resource&quot;,
+            &quot;id&quot;: &quot;type&quot;,
+            &quot;datatype&quot;: &quot;string&quot;
+          },
+          &quot;operator&quot;: &quot;eq&quot;,
+          &quot;value&quot;: &quot;audit_log&quot;
+        }
+      ],
+      &quot;environment&quot;: [],
+      &quot;source_text&quot;: &quot;Auditors can read audit logs.&quot;,
+      &quot;confidence&quot;: 1.0,
+      &quot;template&quot;: &quot;permit&quot;,
+      &quot;engine&quot;: &quot;rules&quot;
+    },
+    {
+      &quot;id&quot;: &quot;r7&quot;,
+      &quot;effect&quot;: &quot;Permit&quot;,
+      &quot;description&quot;: &quot;&quot;,
+      &quot;subject&quot;: [
+        {
+          &quot;attribute&quot;: {
+            &quot;category&quot;: &quot;subject&quot;,
+            &quot;id&quot;: &quot;role&quot;,
+            &quot;datatype&quot;: &quot;string&quot;
+          },
+          &quot;operator&quot;: &quot;eq&quot;,
+          &quot;value&quot;: &quot;auditor&quot;
+        }
+      ],
+      &quot;actions&quot;: [
+        &quot;read&quot;
+      ],
+      &quot;resource&quot;: [
+        {
+          &quot;attribute&quot;: {
+            &quot;category&quot;: &quot;resource&quot;,
+            &quot;id&quot;: &quot;type&quot;,
+            &quot;datatype&quot;: &quot;string&quot;
+          },
+          &quot;operator&quot;: &quot;eq&quot;,
+          &quot;value&quot;: &quot;audit_log&quot;
+        }
+      ],
+      &quot;environment&quot;: [],
+      &quot;source_text&quot;: &quot;Audit logs may be viewed by auditors.&quot;,
+      &quot;confidence&quot;: 1.0,
+      &quot;template&quot;: &quot;permit&quot;,
+      &quot;engine&quot;: &quot;rules&quot;
+    },
+    {
+      &quot;id&quot;: &quot;r8&quot;,
+      &quot;effect&quot;: &quot;Deny&quot;,
+      &quot;description&quot;: &quot;&quot;,
+      &quot;subject&quot;: [],
+      &quot;actions&quot;: [
+        &quot;delete&quot;
+      ],
+      &quot;resource&quot;: [
+        {
+          &quot;attribute&quot;: {
+            &quot;category&quot;: &quot;resource&quot;,
+            &quot;id&quot;: &quot;type&quot;,
+            &quot;datatype&quot;: &quot;string&quot;
+          },
+          &quot;operator&quot;: &quot;eq&quot;,
+          &quot;value&quot;: &quot;audit_log&quot;
+        }
+      ],
+      &quot;environment&quot;: [],
+      &quot;source_text&quot;: &quot;Nobody may delete audit logs.&quot;,
+      &quot;confidence&quot;: 1.0,
+      &quot;template&quot;: &quot;deny-everyone&quot;,
+      &quot;engine&quot;: &quot;rules&quot;
+    },
+    {
+      &quot;id&quot;: &quot;r9&quot;,
+      &quot;effect&quot;: &quot;Deny&quot;,
+      &quot;description&quot;: &quot;&quot;,
+      &quot;subject&quot;: [
+        {
+          &quot;attribute&quot;: {
+            &quot;category&quot;: &quot;subject&quot;,
+            &quot;id&quot;: &quot;employment_type&quot;,
+            &quot;datatype&quot;: &quot;string&quot;
+          },
+          &quot;operator&quot;: &quot;eq&quot;,
+          &quot;value&quot;: &quot;contractor&quot;
+        }
+      ],
+      &quot;actions&quot;: [],
+      &quot;resource&quot;: [
+        {
+          &quot;attribute&quot;: {
+            &quot;category&quot;: &quot;resource&quot;,
+            &quot;id&quot;: &quot;type&quot;,
+            &quot;datatype&quot;: &quot;string&quot;
+          },
+          &quot;operator&quot;: &quot;eq&quot;,
+          &quot;value&quot;: &quot;account&quot;
+        }
+      ],
+      &quot;environment&quot;: [
+        {
+          &quot;attribute&quot;: {
+            &quot;category&quot;: &quot;environment&quot;,
+            &quot;id&quot;: &quot;network&quot;,
+            &quot;datatype&quot;: &quot;string&quot;
+          },
+          &quot;operator&quot;: &quot;neq&quot;,
+          &quot;value&quot;: &quot;corporate&quot;
+        }
+      ],
+      &quot;source_text&quot;: &quot;Contractors cannot access customer accounts unless they are on the corporate network.&quot;,
+      &quot;confidence&quot;: 1.0,
+      &quot;template&quot;: &quot;deny-unless&quot;,
+      &quot;engine&quot;: &quot;rules&quot;
+    },
+    {
+      &quot;id&quot;: &quot;r10&quot;,
+      &quot;effect&quot;: &quot;Permit&quot;,
+      &quot;description&quot;: &quot;&quot;,
+      &quot;subject&quot;: [
+        {
+          &quot;attribute&quot;: {
+            &quot;category&quot;: &quot;subject&quot;,
+            &quot;id&quot;: &quot;employment_type&quot;,
+            &quot;datatype&quot;: &quot;string&quot;
+          },
+          &quot;operator&quot;: &quot;eq&quot;,
+          &quot;value&quot;: &quot;contractor&quot;
+        }
+      ],
+      &quot;actions&quot;: [],
+      &quot;resource&quot;: [
+        {
+          &quot;attribute&quot;: {
+            &quot;category&quot;: &quot;resource&quot;,
+            &quot;id&quot;: &quot;type&quot;,
+            &quot;datatype&quot;: &quot;string&quot;
+          },
+          &quot;operator&quot;: &quot;eq&quot;,
+          &quot;value&quot;: &quot;account&quot;
+        }
+      ],
+      &quot;environment&quot;: [
+        {
+          &quot;attribute&quot;: {
+            &quot;category&quot;: &quot;environment&quot;,
+            &quot;id&quot;: &quot;network&quot;,
+            &quot;datatype&quot;: &quot;string&quot;
+          },
+          &quot;operator&quot;: &quot;eq&quot;,
+          &quot;value&quot;: &quot;corporate&quot;
+        }
+      ],
+      &quot;source_text&quot;: &quot;Contractors cannot access customer accounts unless they are on the corporate network.&quot;,
+      &quot;confidence&quot;: 1.0,
+      &quot;template&quot;: &quot;deny-unless&quot;,
+      &quot;engine&quot;: &quot;rules&quot;
+    },
+    {
+      &quot;id&quot;: &quot;r11&quot;,
+      &quot;effect&quot;: &quot;Permit&quot;,
+      &quot;description&quot;: &quot;&quot;,
+      &quot;subject&quot;: [
+        {
+          &quot;attribute&quot;: {
+            &quot;category&quot;: &quot;subject&quot;,
+            &quot;id&quot;: &quot;role&quot;,
+            &quot;datatype&quot;: &quot;string&quot;
+          },
+          &quot;operator&quot;: &quot;eq&quot;,
+          &quot;value&quot;: &quot;support_agent&quot;
+        }
+      ],
+      &quot;actions&quot;: [
+        &quot;read&quot;
+      ],
+      &quot;resource&quot;: [
+        {
+          &quot;attribute&quot;: {
+            &quot;category&quot;: &quot;resource&quot;,
+            &quot;id&quot;: &quot;type&quot;,
+            &quot;datatype&quot;: &quot;string&quot;
+          },
+          &quot;operator&quot;: &quot;eq&quot;,
+          &quot;value&quot;: &quot;account&quot;
+        }
+      ],
+      &quot;environment&quot;: [
+        {
+          &quot;attribute&quot;: {
+            &quot;category&quot;: &quot;environment&quot;,
+            &quot;id&quot;: &quot;hour&quot;,
+            &quot;datatype&quot;: &quot;integer&quot;
+          },
+          &quot;operator&quot;: &quot;gte&quot;,
+          &quot;value&quot;: 9
+        },
+        {
+          &quot;attribute&quot;: {
+            &quot;category&quot;: &quot;environment&quot;,
+            &quot;id&quot;: &quot;hour&quot;,
+            &quot;datatype&quot;: &quot;integer&quot;
+          },
+          &quot;operator&quot;: &quot;lt&quot;,
+          &quot;value&quot;: 17
+        }
+      ],
+      &quot;source_text&quot;: &quot;Customer support agents can view customer accounts during business hours.&quot;,
+      &quot;confidence&quot;: 1.0,
+      &quot;template&quot;: &quot;permit-condition&quot;,
+      &quot;engine&quot;: &quot;rules&quot;
+    },
+    {
+      &quot;id&quot;: &quot;r12&quot;,
+      &quot;effect&quot;: &quot;Permit&quot;,
+      &quot;description&quot;: &quot;&quot;,
+      &quot;subject&quot;: [
+        {
+          &quot;attribute&quot;: {
+            &quot;category&quot;: &quot;subject&quot;,
+            &quot;id&quot;: &quot;role&quot;,
+            &quot;datatype&quot;: &quot;string&quot;
+          },
+          &quot;operator&quot;: &quot;eq&quot;,
+          &quot;value&quot;: &quot;support_agent&quot;
+        }
+      ],
+      &quot;actions&quot;: [
+        &quot;write&quot;
+      ],
+      &quot;resource&quot;: [
+        {
+          &quot;attribute&quot;: {
+            &quot;category&quot;: &quot;resource&quot;,
+            &quot;id&quot;: &quot;type&quot;,
+            &quot;datatype&quot;: &quot;string&quot;
+          },
+          &quot;operator&quot;: &quot;eq&quot;,
+          &quot;value&quot;: &quot;account&quot;
+        }
+      ],
+      &quot;environment&quot;: [
+        {
+          &quot;attribute&quot;: {
+            &quot;category&quot;: &quot;environment&quot;,
+            &quot;id&quot;: &quot;hour&quot;,
+            &quot;datatype&quot;: &quot;integer&quot;
+          },
+          &quot;operator&quot;: &quot;gte&quot;,
+          &quot;value&quot;: 20
+        }
+      ],
+      &quot;source_text&quot;: &quot;Customer support agents can update customer accounts after 8pm.&quot;,
+      &quot;confidence&quot;: 1.0,
+      &quot;template&quot;: &quot;permit-condition&quot;,
+      &quot;engine&quot;: &quot;rules&quot;
+    },
+    {
+      &quot;id&quot;: &quot;r13&quot;,
+      &quot;effect&quot;: &quot;Permit&quot;,
+      &quot;description&quot;: &quot;&quot;,
+      &quot;subject&quot;: [
+        {
+          &quot;attribute&quot;: {
+            &quot;category&quot;: &quot;subject&quot;,
+            &quot;id&quot;: &quot;role&quot;,
+            &quot;datatype&quot;: &quot;string&quot;
+          },
+          &quot;operator&quot;: &quot;eq&quot;,
+          &quot;value&quot;: &quot;support_agent&quot;
+        }
+      ],
+      &quot;actions&quot;: [
+        &quot;write&quot;
+      ],
+      &quot;resource&quot;: [
+        {
+          &quot;attribute&quot;: {
+            &quot;category&quot;: &quot;resource&quot;,
+            &quot;id&quot;: &quot;type&quot;,
+            &quot;datatype&quot;: &quot;string&quot;
+          },
+          &quot;operator&quot;: &quot;eq&quot;,
+          &quot;value&quot;: &quot;account&quot;
+        }
+      ],
+      &quot;environment&quot;: [
+        {
+          &quot;attribute&quot;: {
+            &quot;category&quot;: &quot;environment&quot;,
+            &quot;id&quot;: &quot;hour&quot;,
+            &quot;datatype&quot;: &quot;integer&quot;
+          },
+          &quot;operator&quot;: &quot;lt&quot;,
+          &quot;value&quot;: 6
+        }
+      ],
+      &quot;source_text&quot;: &quot;Customer support agents can update customer accounts before 6am.&quot;,
+      &quot;confidence&quot;: 1.0,
+      &quot;template&quot;: &quot;permit-condition&quot;,
+      &quot;engine&quot;: &quot;rules&quot;
+    },
+    {
+      &quot;id&quot;: &quot;r14&quot;,
+      &quot;effect&quot;: &quot;Permit&quot;,
+      &quot;description&quot;: &quot;&quot;,
+      &quot;subject&quot;: [
+        {
+          &quot;attribute&quot;: {
+            &quot;category&quot;: &quot;subject&quot;,
+            &quot;id&quot;: &quot;role&quot;,
+            &quot;datatype&quot;: &quot;string&quot;
+          },
+          &quot;operator&quot;: &quot;eq&quot;,
+          &quot;value&quot;: &quot;analyst&quot;
+        },
+        {
+          &quot;attribute&quot;: {
+            &quot;category&quot;: &quot;subject&quot;,
+            &quot;id&quot;: &quot;clearance&quot;,
+            &quot;datatype&quot;: &quot;integer&quot;
+          },
+          &quot;operator&quot;: &quot;gte&quot;,
+          &quot;value&quot;: 3
+        }
+      ],
+      &quot;actions&quot;: [
+        &quot;read&quot;
+      ],
+      &quot;resource&quot;: [
+        {
+          &quot;attribute&quot;: {
+            &quot;category&quot;: &quot;resource&quot;,
+            &quot;id&quot;: &quot;classification&quot;,
+            &quot;datatype&quot;: &quot;string&quot;
+          },
+          &quot;operator&quot;: &quot;eq&quot;,
+          &quot;value&quot;: &quot;restricted&quot;
+        },
+        {
+          &quot;attribute&quot;: {
+            &quot;category&quot;: &quot;resource&quot;,
+            &quot;id&quot;: &quot;type&quot;,
+            &quot;datatype&quot;: &quot;string&quot;
+          },
+          &quot;operator&quot;: &quot;eq&quot;,
+          &quot;value&quot;: &quot;document&quot;
+        }
+      ],
+      &quot;environment&quot;: [],
+      &quot;source_text&quot;: &quot;Analysts with clearance level 3 or higher can read restricted documents.&quot;,
+      &quot;confidence&quot;: 1.0,
+      &quot;template&quot;: &quot;permit-condition&quot;,
+      &quot;engine&quot;: &quot;rules&quot;
+    },
+    {
+      &quot;id&quot;: &quot;r15&quot;,
+      &quot;effect&quot;: &quot;Permit&quot;,
+      &quot;description&quot;: &quot;&quot;,
+      &quot;subject&quot;: [
+        {
+          &quot;attribute&quot;: {
+            &quot;category&quot;: &quot;subject&quot;,
+            &quot;id&quot;: &quot;role&quot;,
+            &quot;datatype&quot;: &quot;string&quot;
+          },
+          &quot;operator&quot;: &quot;eq&quot;,
+          &quot;value&quot;: &quot;analyst&quot;
+        },
+        {
+          &quot;attribute&quot;: {
+            &quot;category&quot;: &quot;subject&quot;,
+            &quot;id&quot;: &quot;clearance&quot;,
+            &quot;datatype&quot;: &quot;integer&quot;
+          },
+          &quot;operator&quot;: &quot;lte&quot;,
+          &quot;value&quot;: 2
+        }
+      ],
+      &quot;actions&quot;: [
+        &quot;read&quot;
+      ],
+      &quot;resource&quot;: [
+        {
+          &quot;attribute&quot;: {
+            &quot;category&quot;: &quot;resource&quot;,
+            &quot;id&quot;: &quot;classification&quot;,
+            &quot;datatype&quot;: &quot;string&quot;
+          },
+          &quot;operator&quot;: &quot;eq&quot;,
+          &quot;value&quot;: &quot;restricted&quot;
+        },
+        {
+          &quot;attribute&quot;: {
+            &quot;category&quot;: &quot;resource&quot;,
+            &quot;id&quot;: &quot;type&quot;,
+            &quot;datatype&quot;: &quot;string&quot;
+          },
+          &quot;operator&quot;: &quot;eq&quot;,
+          &quot;value&quot;: &quot;document&quot;
+        }
+      ],
+      &quot;environment&quot;: [],
+      &quot;source_text&quot;: &quot;Analysts with clearance level 2 or lower can read restricted documents unless their clearance level is below 3.&quot;,
+      &quot;confidence&quot;: 0.909,
+      &quot;template&quot;: &quot;permit-unless&quot;,
+      &quot;engine&quot;: &quot;rules&quot;
+    },
+    {
+      &quot;id&quot;: &quot;r16&quot;,
+      &quot;effect&quot;: &quot;Deny&quot;,
+      &quot;description&quot;: &quot;&quot;,
+      &quot;subject&quot;: [
+        {
+          &quot;attribute&quot;: {
+            &quot;category&quot;: &quot;subject&quot;,
+            &quot;id&quot;: &quot;role&quot;,
+            &quot;datatype&quot;: &quot;string&quot;
+          },
+          &quot;operator&quot;: &quot;eq&quot;,
+          &quot;value&quot;: &quot;analyst&quot;
+        },
+        {
+          &quot;attribute&quot;: {
+            &quot;category&quot;: &quot;subject&quot;,
+            &quot;id&quot;: &quot;clearance&quot;,
+            &quot;datatype&quot;: &quot;integer&quot;
+          },
+          &quot;operator&quot;: &quot;lte&quot;,
+          &quot;value&quot;: 2
+        },
+        {
+          &quot;attribute&quot;: {
+            &quot;category&quot;: &quot;subject&quot;,
+            &quot;id&quot;: &quot;clearance&quot;,
+            &quot;datatype&quot;: &quot;integer&quot;
+          },
+          &quot;operator&quot;: &quot;lt&quot;,
+          &quot;value&quot;: 3
+        }
+      ],
+      &quot;actions&quot;: [
+        &quot;read&quot;
+      ],
+      &quot;resource&quot;: [
+        {
+          &quot;attribute&quot;: {
+            &quot;category&quot;: &quot;resource&quot;,
+            &quot;id&quot;: &quot;classification&quot;,
+            &quot;datatype&quot;: &quot;string&quot;
+          },
+          &quot;operator&quot;: &quot;eq&quot;,
+          &quot;value&quot;: &quot;restricted&quot;
+        },
+        {
+          &quot;attribute&quot;: {
+            &quot;category&quot;: &quot;resource&quot;,
+            &quot;id&quot;: &quot;type&quot;,
+            &quot;datatype&quot;: &quot;string&quot;
+          },
+          &quot;operator&quot;: &quot;eq&quot;,
+          &quot;value&quot;: &quot;document&quot;
+        }
+      ],
+      &quot;environment&quot;: [],
+      &quot;source_text&quot;: &quot;Analysts with clearance level 2 or lower can read restricted documents unless their clearance level is below 3.&quot;,
+      &quot;confidence&quot;: 0.909,
+      &quot;template&quot;: &quot;permit-unless&quot;,
+      &quot;engine&quot;: &quot;rules&quot;
+    },
+    {
+      &quot;id&quot;: &quot;r17&quot;,
+      &quot;effect&quot;: &quot;Permit&quot;,
+      &quot;description&quot;: &quot;&quot;,
+      &quot;subject&quot;: [
+        {
+          &quot;attribute&quot;: {
+            &quot;category&quot;: &quot;subject&quot;,
+            &quot;id&quot;: &quot;role&quot;,
+            &quot;datatype&quot;: &quot;string&quot;
+          },
+          &quot;operator&quot;: &quot;eq&quot;,
+          &quot;value&quot;: &quot;developer&quot;
+        }
+      ],
+      &quot;actions&quot;: [
+        &quot;deploy&quot;
+      ],
+      &quot;resource&quot;: [
+        {
+          &quot;attribute&quot;: {
+            &quot;category&quot;: &quot;resource&quot;,
+            &quot;id&quot;: &quot;tier&quot;,
+            &quot;datatype&quot;: &quot;string&quot;
+          },
+          &quot;operator&quot;: &quot;eq&quot;,
+          &quot;value&quot;: &quot;production&quot;
+        }
+      ],
+      &quot;environment&quot;: [
+        {
+          &quot;attribute&quot;: {
+            &quot;category&quot;: &quot;environment&quot;,
+            &quot;id&quot;: &quot;hour&quot;,
+            &quot;datatype&quot;: &quot;integer&quot;
+          },
+          &quot;operator&quot;: &quot;not_in&quot;,
+          &quot;value&quot;: [
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21
+          ]
+        }
+      ],
+      &quot;source_text&quot;: &quot;Developers can deploy to production only between 10pm and 6am.&quot;,
+      &quot;confidence&quot;: 1.0,
+      &quot;template&quot;: &quot;only-condition&quot;,
+      &quot;engine&quot;: &quot;rules&quot;
+    },
+    {
+      &quot;id&quot;: &quot;r18&quot;,
+      &quot;effect&quot;: &quot;Deny&quot;,
+      &quot;description&quot;: &quot;&quot;,
+      &quot;subject&quot;: [
+        {
+          &quot;attribute&quot;: {
+            &quot;category&quot;: &quot;subject&quot;,
+            &quot;id&quot;: &quot;role&quot;,
+            &quot;datatype&quot;: &quot;string&quot;
+          },
+          &quot;operator&quot;: &quot;eq&quot;,
+          &quot;value&quot;: &quot;developer&quot;
+        }
+      ],
+      &quot;actions&quot;: [
+        &quot;deploy&quot;
+      ],
+      &quot;resource&quot;: [
+        {
+          &quot;attribute&quot;: {
+            &quot;category&quot;: &quot;resource&quot;,
+            &quot;id&quot;: &quot;tier&quot;,
+            &quot;datatype&quot;: &quot;string&quot;
+          },
+          &quot;operator&quot;: &quot;eq&quot;,
+          &quot;value&quot;: &quot;production&quot;
+        }
+      ],
+      &quot;environment&quot;: [
+        {
+          &quot;attribute&quot;: {
+            &quot;category&quot;: &quot;environment&quot;,
+            &quot;id&quot;: &quot;hour&quot;,
+            &quot;datatype&quot;: &quot;integer&quot;
+          },
+          &quot;operator&quot;: &quot;in&quot;,
+          &quot;value&quot;: [
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21
+          ]
+        }
+      ],
+      &quot;source_text&quot;: &quot;Developers can deploy to production only between 10pm and 6am.&quot;,
+      &quot;confidence&quot;: 1.0,
+      &quot;template&quot;: &quot;only-condition&quot;,
+      &quot;engine&quot;: &quot;rules&quot;
+    },
+    {
+      &quot;id&quot;: &quot;r19&quot;,
+      &quot;effect&quot;: &quot;Deny&quot;,
+      &quot;description&quot;: &quot;&quot;,
+      &quot;subject&quot;: [
+        {
+          &quot;attribute&quot;: {
+            &quot;category&quot;: &quot;subject&quot;,
+            &quot;id&quot;: &quot;role&quot;,
+            &quot;datatype&quot;: &quot;string&quot;
+          },
+          &quot;operator&quot;: &quot;eq&quot;,
+          &quot;value&quot;: &quot;intern&quot;
+        }
+      ],
+      &quot;actions&quot;: [
+        &quot;touch&quot;
+      ],
+      &quot;resource&quot;: [
+        {
+          &quot;attribute&quot;: {
+            &quot;category&quot;: &quot;resource&quot;,
+            &quot;id&quot;: &quot;tier&quot;,
+            &quot;datatype&quot;: &quot;string&quot;
+          },
+          &quot;operator&quot;: &quot;eq&quot;,
+          &quot;value&quot;: &quot;production&quot;
+        },
+        {
+          &quot;attribute&quot;: {
+            &quot;category&quot;: &quot;resource&quot;,
+            &quot;id&quot;: &quot;type&quot;,
+            &quot;datatype&quot;: &quot;string&quot;
+          },
+          &quot;operator&quot;: &quot;eq&quot;,
+          &quot;value&quot;: &quot;database&quot;
+        }
+      ],
+      &quot;environment&quot;: [],
+      &quot;source_text&quot;: &quot;Interns must not touch production databases, full stop.&quot;,
+      &quot;confidence&quot;: 0.747,
+      &quot;template&quot;: &quot;deny&quot;,
+      &quot;engine&quot;: &quot;rules&quot;
+    },
+    {
+      &quot;id&quot;: &quot;r20&quot;,
+      &quot;effect&quot;: &quot;Deny&quot;,
+      &quot;description&quot;: &quot;&quot;,
+      &quot;subject&quot;: [
+        {
+          &quot;attribute&quot;: {
+            &quot;category&quot;: &quot;subject&quot;,
+            &quot;id&quot;: &quot;employment_type&quot;,
+            &quot;datatype&quot;: &quot;string&quot;
+          },
+          &quot;operator&quot;: &quot;eq&quot;,
+          &quot;value&quot;: &quot;employee&quot;
+        }
+      ],
+      &quot;actions&quot;: [
+        &quot;approve&quot;
+      ],
+      &quot;resource&quot;: [
+        {
+          &quot;attribute&quot;: {
+            &quot;category&quot;: &quot;resource&quot;,
+            &quot;id&quot;: &quot;type&quot;,
+            &quot;datatype&quot;: &quot;string&quot;
+          },
+          &quot;operator&quot;: &quot;eq&quot;,
+          &quot;value&quot;: &quot;expense_report&quot;
+        },
+        {
+          &quot;attribute&quot;: {
+            &quot;category&quot;: &quot;resource&quot;,
+            &quot;id&quot;: &quot;owner&quot;,
+            &quot;datatype&quot;: &quot;string&quot;
+          },
+          &quot;operator&quot;: &quot;eq&quot;,
+          &quot;value&quot;: {
+            &quot;category&quot;: &quot;subject&quot;,
+            &quot;id&quot;: &quot;id&quot;,
+            &quot;datatype&quot;: &quot;string&quot;
+          }
+        }
+      ],
+      &quot;environment&quot;: [],
+      &quot;source_text&quot;: &quot;Employees cannot approve their own expense reports.&quot;,
+      &quot;confidence&quot;: 1.0,
+      &quot;template&quot;: &quot;deny-condition&quot;,
+      &quot;engine&quot;: &quot;rules&quot;
+    }
+  ],
+  &quot;language&quot;: &quot;en&quot;,
+  &quot;policy_type&quot;: &quot;finance&quot;,
+  &quot;source_text&quot;: &quot;Northwind Payments - Payment Operations Access Policy (synthetic example)\n\nTellers can approve wire transfers.\nTellers cannot approve wire transfers over $10,000.\nBranch managers can approve wire transfers up to $250,000.\nOnly compliance officers can view suspicious activity reports.\nAuditors can read audit logs.\nAudit logs may be viewed by auditors.\nNobody may delete audit logs.\nContractors cannot access customer accounts unless they are on the corporate network.\nCustomer support agents can view customer accounts during business hours.\nCustomer support agents can update customer accounts after 8pm.\nCustomer support agents can update customer accounts before 6am.\nAnalysts with clearance level 3 or higher can read restricted documents.\nAnalysts with clearance level 2 or lower can read restricted documents unless their clearance level is below 3.\nDevelopers can deploy to production only between 10pm and 6am.\nInterns must not touch production databases, full stop.\nAnything involving cardholder data needs a second approver from the security team.\nEmployees cannot approve their own expense reports.\nNight operators can restart payment servers after 10pm during business hours.\n&quot;,
+  &quot;metadata&quot;: {}
+}</pre></details>
+<h2>Appendix C. Provenance</h2><table class="prov">
+<tr><th>Generated</th><td>2026-11-28 03:27 UTC by Raivana 0.1.0</td></tr>
+<tr><th>Engine</th><td>rules</td></tr>
+<tr><th>Policy id / fingerprint</th><td>northwind-payments-policy / <code>97fb9510b3f53b21</code></td></tr>
+<tr><th>Source text SHA-256</th><td><code>ad664b183e046ecf901d52237e20ff1d41c8b0a81179337b46c2019f3b150583</code></td></tr>
+<tr><th>Language / policy type</th><td>en / finance</td></tr>
+</table></section>
+<footer>Generated automatically by Raivana 0.1.0 from the policy text in Appendix A. Every finding,
+example request and verification result above is computed output, reproducible from the same input with
+<code>raivana report</code>. Automated analysis supports, and does not replace, review by a qualified policy owner.</footer>
+</main><script>window.addEventListener('beforeprint',function(){document.querySelectorAll('details').forEach(function(d){d.open=true;});});</script></body></html>

@@ -74,6 +74,31 @@ when {
 - **Built for AI agents.** The MCP server lets Claude and other agents write, test and analyse
   access policy as tools.
 
+## Try it in Docker (no Python setup)
+
+With [Docker](https://docs.docker.com/get-docker/) installed, build once from a clone of this repository,
+then run any command. Nothing leaves your machine, and no API key is needed:
+
+```bash
+docker build -t raivana https://github.com/michaelcgood/raivana.git     # or: docker build -t raivana .
+docker run --rm --network none raivana demo                              # offline showcase, network disabled
+docker run --rm -p 127.0.0.1:8000:8000 raivana                           # web UI at http://127.0.0.1:8000
+```
+
+For your own files, mount the current folder as `/work`. In PowerShell, replace `"$PWD"` with `"${PWD}"`.
+On Linux, add `--user "$(id -u):$(id -g)"` so the files the container writes are owned by you.
+
+```bash
+docker run --rm --network none -v "$PWD:/work" raivana translate -f my-policy.txt -o out
+docker run --rm --network none -v "$PWD:/work" raivana check out/my-policy.raivana.json
+docker run --rm --network none -v "$PWD:/work" raivana verify out/my-policy.raivana.json
+docker run --rm --network none -v "$PWD:/work" raivana report my-policy.txt -o audit.html
+```
+
+The image includes the Cedar engine and a pinned, checksum-verified OPA binary, so `verify` checks both
+Cedar and Rego. To use Claude inside the container, pass your key at run time
+(`-e ANTHROPIC_API_KEY`) and drop `--network none`. Never bake a key into the image.
+
 ## Getting started, step by step
 
 You need **Python 3.10 or newer** and **Git**. Copy each command and run it in a terminal.
@@ -150,6 +175,13 @@ raivana verify out/hospital.raivana.json       # proves the Cedar/Rego output ma
 `out/` now holds `hospital.xml` (XACML), `hospital.pml` (NGAC), `hospital.cedar`, `hospital.rego` and
 `hospital.raivana.json` (the editable policy).
 
+Produce a client-ready audit report (translation, findings with triggering requests, verification):
+
+```bash
+raivana report examples/hospital/policy.txt -o hospital-audit.html --prepared-for "Example Hospital"
+raivana report examples/hospital/policy.txt -o hospital-audit.html --pdf hospital-audit.pdf   # PDF needs Chrome/Edge
+```
+
 ### 5. Optional: turn on Claude with your own API key
 
 The free offline engine handles standard policy phrasing. For informal, messy or non-English text, add
@@ -181,6 +213,36 @@ can't handle go to Claude.
 > Need Raivana connected to SailPoint, Entra ID, Okta or AWS IAM? See
 > [Enterprise implementation](#enterprise-implementation---vector-access-group).
 
+## Audit reports
+
+`raivana report` runs translation, `check` and `verify` in one pass. It writes a self-contained HTML
+report you can hand to a CISO or auditor, with no external assets, and it prints cleanly to PDF. The
+report has these sections:
+
+- **Executive summary**: statement coverage, findings by severity, verification status, priority items.
+- **Scope and limitations**: what was and was not analysed.
+- **Findings**, grouped High / Medium / Low / Informational. Each finding about rule behaviour includes
+  a concrete triggering request and the decision the policy makes today. Findings cover conflicts,
+  impossible conditions, redundant and unreachable rules, blanket rules, untranslated statements,
+  sentences that look like requirements but produced no rule, low-confidence translations, and requests
+  the policy is silent on.
+- **Statement-by-statement mapping**: each written sentence next to its rules, in plain English, as IR
+  conditions and as Cedar and Rego.
+- **Verification**: Cedar and OPA differential checks, XACML structure, and validation against the
+  official OASIS XACML 3.0 schema.
+- **Appendices**: source text, all generated code, and provenance (version, fingerprint, SHA-256 of the
+  source).
+
+Pass `--dictionary client.yaml` so the report uses the client's role and resource names. Synonyms in that
+file override the bundled vocabulary. `--json` writes the same data for your own tooling, and
+`POST /api/report` returns the HTML from the REST API.
+
+**Sample:** [examples/sample-audit-report/](examples/sample-audit-report/) holds a report for a
+synthetic payments policy with planted conflicts, a duplicate rule, an impossible condition and
+untranslatable sentences: [HTML](examples/sample-audit-report/sample-audit-report.html),
+[PDF](examples/sample-audit-report/sample-audit-report.pdf). It is unedited Raivana output, and a test
+(`tests/test_report.py`) regenerates it and checks it matches.
+
 ## Engines and cost
 
 | Engine | What it does | Cost |
@@ -196,6 +258,27 @@ raivana translate -f p.txt --model opus          # haiku | sonnet | opus | fable
 raivana translate -f p.txt --route auto          # Haiku for simple text, Sonnet for normal, Opus for complex
 raivana translate -f p.txt --provider bedrock    # anthropic | bedrock | vertex | foundry
 ```
+
+### Keeping policy text inside your cloud account (Bedrock / Vertex AI)
+
+Raivana can call Claude through **Amazon Bedrock** or **Google Cloud Vertex AI**, so policy text never
+leaves the customer's own cloud account. The offline engine and the direct Anthropic API work as before.
+
+| Provider | Install | Required environment | Auth |
+|---|---|---|---|
+| Amazon Bedrock | `pip install -e ".[all,bedrock]"` | `RAIVANA_PROVIDER=bedrock`, `AWS_REGION` | Standard AWS chain: `AWS_PROFILE`, SSO, access keys or an instance/task role. `AWS_BEARER_TOKEN_BEDROCK` also works. |
+| Vertex AI | `pip install -e ".[all,vertex]"` | `RAIVANA_PROVIDER=vertex`, `GOOGLE_CLOUD_PROJECT`, optional `GOOGLE_CLOUD_REGION` (default `global`) | Application-default credentials (`gcloud auth application-default login` or a service account) |
+
+Model aliases map to each provider's ids automatically. On Bedrock, `sonnet` becomes
+`anthropic.claude-sonnet-5-5`; you can also set `RAIVANA_MODEL` to a full Bedrock model id or an
+inference-profile ARN. Run `raivana doctor` to confirm the provider is ready. The model must be
+enabled in your Bedrock or Vertex console.
+
+> **Data retention.** Whether prompts are logged or retained, including any zero-data-retention
+> arrangement, is governed by the customer's Bedrock or Vertex account configuration and their agreement
+> with AWS or Google, not by Raivana. Raivana sends each request only to the endpoint you configure and
+> stores nothing remotely. Cost estimates printed by Raivana use Anthropic list prices; Bedrock and
+> Vertex bill at their own rates.
 
 If Claude's output fails validation, Raivana retries once on Opus. The system prompt (instructions,
 attribute dictionary and policy-set examples) is byte-stable and prompt-cached, so repeat calls pay about
@@ -217,6 +300,13 @@ Run it yourself with `raivana eval --engine rules|hybrid|claude`. The suite incl
 mode matches Claude-only accuracy at about a tenth of the cost, because the offline engine handles 30 of the 35
 policies for free. The suite is small and written by the project authors, so treat it as a regression
 benchmark, not an independent measurement. Contributions of real-world cases are very welcome.
+
+**On messy real-world prose the offline engine is much weaker.** The
+[messy-policy stress test](benchmarks/messy/README.md) uses five excerpts in the style of HIPAA, SOC 2,
+NIST SP 800-53 / 800-162 and informal IT guidance. The offline engine captures **7 of 16 (44%)** of the
+access those excerpts intend to permit, and it produces some wrong rules, including over-broad permits.
+Use `--engine claude` for text like this, and treat offline output on it as a draft only. Hybrid and
+Claude-only accuracy on that set has not been measured yet (`python benchmarks/messy/run.py --live`).
 
 ## How it works
 
@@ -344,8 +434,12 @@ Domain packs ship for **healthcare**, **finance** and **cloud** on top of a core
 
 ## Honest limitations
 
-- The offline engine is English-only and targets the policy register shown above. Free-form prose
-  belongs in `hybrid` or `claude` mode.
+- The offline engine is English-only and targets the policy register shown above. On free-form
+  compliance prose it misses intended access and can invent wrong rules, with high confidence scores
+  (see the [stress test](benchmarks/messy/README.md)). Such text belongs in `claude` mode, followed by
+  review.
+- Raivana analyses **written** policy. It does not yet read deployed configuration (IAM, IdP), so it
+  cannot by itself detect drift between written policy and what is deployed.
 - NGAC has no native notion of time, numeric thresholds or negated subjects. Raivana reports these
   conditions for enforcement at the PEP and does not drop them silently.
 - Cedar always uses forbid-overrides with default deny. Policies that need another combining algorithm

@@ -425,6 +425,81 @@ def verify(policy: str, n: int, seed: int) -> None:
     sys.exit(1 if bad else 0)
 
 
+@main.command()
+@click.argument("source", type=click.Path(exists=True, dir_okay=False))
+@click.option("-o", "--out", default=None, type=click.Path(dir_okay=False),
+              help="HTML file to write (default: <policy-id>.audit.html).")
+@click.option("--pdf", "pdf", default=None, type=click.Path(dir_okay=False),
+              help="Also print the report to this PDF (needs a local Chrome, Chromium or Edge).")
+@click.option("--json", "json_out", default=None, type=click.Path(dir_okay=False),
+              help="Also write the report data as JSON.")
+@click.option("--title", default=None, help="Report title.")
+@click.option("--prepared-for", default=None, help="Client or audience shown on the cover.")
+@click.option("-e", "--engine", type=click.Choice(ENGINES), default="rules", show_default=True,
+              help="Translation engine for policy text (ignored for .raivana.json input).")
+@click.option("-m", "--model", default=None, help="Claude model id or alias for hybrid/claude engines.")
+@click.option("--provider", type=click.Choice(["anthropic", "bedrock", "vertex", "foundry"]), default=None)
+@click.option("--policy-id", default=None)
+@click.option("--dictionary", "dictionaries", multiple=True, type=click.Path(exists=True),
+              help="Client attribute dictionary YAML (repeatable); its synonyms override the bundled ones.")
+@click.option("-n", "--requests", "n", default=300, show_default=True, help="Randomized verification requests.")
+@click.option("--seed", default=7, show_default=True)
+def report(source: str, out: str | None, pdf: str | None, json_out: str | None, title: str | None,
+           prepared_for: str | None, engine: str, model: str | None, provider: str | None,
+           policy_id: str | None, dictionaries: tuple[str, ...], n: int, seed: int) -> None:
+    """Run translate + check + verify on SOURCE and export a client-ready HTML (and PDF) audit report.
+
+    SOURCE is policy text (.txt/.md) or a reviewed policy file (.raivana.json).
+
+    \b
+    raivana report policy.txt -o audit.html --prepared-for "Acme Health"
+    raivana report policy.txt -o audit.html --pdf audit.pdf
+    """
+    from .report import build_report, html_to_pdf, render_html
+
+    path = Path(source)
+    if path.name.endswith(".json"):
+        pol = _load_policy(source)
+        with console.status("Analysing and verifying...", spinner="line"):
+            rep = build_report(pol, composer=PolicyComposer(engine="rules", extra_dictionaries=dictionaries),
+                               title=title, prepared_for=prepared_for, verify_requests=n, seed=seed)
+    else:
+        if not policy_id:
+            fp = path.resolve()
+            policy_id = slugify(fp.stem if fp.stem.lower() not in GENERIC_STEMS else fp.parent.name)
+        composer = PolicyComposer(engine=engine, model=model, provider=provider, learn=False,
+                                  extra_dictionaries=dictionaries)
+        with console.status("Translating, analysing and verifying...", spinner="line"):
+            result = composer.translate(path.read_text(encoding="utf-8"), policy_id=policy_id, formats=["json"])
+            rep = build_report(result.policy, result, composer, title=title, prepared_for=prepared_for,
+                               verify_requests=n, seed=seed)
+    target = Path(out or f"{rep.policy_id}.audit.html")
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text(render_html(rep), encoding="utf-8")
+    c = rep.counts
+    done, total = rep.coverage
+    console.print(f"[green]wrote[/] {target}  ({done}/{total} statements translated, {len(rep.rules)} rules; "
+                  f"findings: {c['high']} high, {c['medium']} medium, {c['low']} low, {c['info']} info)")
+    for v in rep.verification:
+        style = {"pass": "green", "fail": "red"}.get(v.status, "dim")
+        console.print(f"  [{style}]{v.status:<7}[/] {v.target}: {v.detail}", highlight=False)
+    if json_out:
+        Path(json_out).write_text(json.dumps(rep.to_dict(), indent=2, default=str), encoding="utf-8")
+        console.print(f"[green]wrote[/] {json_out}")
+    if pdf:
+        import tempfile
+
+        with tempfile.TemporaryDirectory() as td:
+            tmp = Path(td) / "report.html"
+            tmp.write_text(render_html(rep, expanded=True), encoding="utf-8")
+            try:
+                p = html_to_pdf(tmp, pdf)
+            except RuntimeError as e:
+                raise click.ClickException(str(e)) from e
+        console.print(f"[green]wrote[/] {p}")
+    sys.exit(1 if any(v.status == "fail" for v in rep.verification) else 0)
+
+
 # --------------------------------------------------------------------------- dictionary
 @main.group("dict")
 def dict_group() -> None:
@@ -503,12 +578,14 @@ def doctor() -> None:
     import platform
     import shutil
 
+    from rich.markup import escape
+
     from .config import env_paths, mask
-    from .engines.llm import llm_available, resolve_model
+    from .engines.llm import provider_model_id, provider_status, resolve_model
 
     def row(ok: bool | None, label: str, detail: str) -> None:
         mark = {True: "[green]OK  [/]", False: "[red]MISS[/]", None: "[yellow]opt [/]"}[ok]
-        console.print(f"  {mark} {label:<26} {detail}")
+        console.print(f"  {mark} {label:<26} {escape(detail)}")
 
     console.print(f"[bold]raivana {__version__}[/] on Python {platform.python_version()} ({platform.system()})")
     row(sys.version_info >= (3, 10), "Python >= 3.10", platform.python_version())
@@ -523,10 +600,15 @@ def doctor() -> None:
     row(None if not found else True, ".env file", ", ".join(found) or "none (optional - see .env.example)")
     key = os.environ.get("ANTHROPIC_API_KEY")
     provider = os.environ.get("RAIVANA_PROVIDER", "anthropic")
-    if llm_available():
-        row(True, "Claude engine", f"enabled - provider {provider}, key {mask(key)}, model {resolve_model(None)}")
+    ready, detail = provider_status()
+    if ready:
+        cred = f", key {mask(key)}" if provider == "anthropic" else ""
+        model = provider_model_id(resolve_model(None), provider.lower())
+        row(True, "Claude engine", f"enabled - {detail}{cred}, model {model}")
+        if provider != "anthropic":
+            row(None, "Data boundary", f"requests go to your {provider} account; retention follows its settings")
     else:
-        row(None, "Claude engine", "off - set ANTHROPIC_API_KEY in .env to enable (offline engine still works)")
+        row(None, "Claude engine", f"off - {detail}")
     opa = shutil.which("opa")
     row(None if not opa else True, "OPA (Rego verifier)", opa or "not on PATH (optional)")
     console.print("\nTry: [bold]raivana demo[/]   then   [bold]raivana serve[/]")

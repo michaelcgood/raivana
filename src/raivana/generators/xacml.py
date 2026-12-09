@@ -257,3 +257,31 @@ def validate_xacml(xml_text: str, xsd_path: str | None = None) -> list[str]:
             if not schema.validate(doc):
                 errors.extend(str(e) for e in schema.error_log)
     return errors
+
+
+_SCHEMA: Any = None
+
+
+def xacml_xsd_path() -> str:
+    """Path of the bundled OASIS XACML 3.0 core schema (imports resolve locally; no network)."""
+    from importlib import resources
+
+    return str(resources.files("raivana") / "data" / "schemas" / "xacml-core-v3-schema-wd-17.xsd")
+
+
+def validate_xacml_xsd(xml_text: str) -> tuple[bool, list[str]]:
+    """Validate against the official OASIS XACML 3.0 XSD. Returns (ran, errors); ran is False without lxml."""
+    global _SCHEMA
+    try:
+        from lxml import etree  # type: ignore[import-not-found]
+    except ImportError:
+        return False, ["lxml is not installed; XSD validation skipped (pip install \"raivana[verify]\")"]
+    if _SCHEMA is None:
+        _SCHEMA = etree.XMLSchema(etree.parse(xacml_xsd_path()))
+    try:
+        doc = etree.fromstring(xml_text.encode("utf-8"))
+    except etree.XMLSyntaxError as e:
+        return True, [f"XML is not well-formed: {e}"]
+    if _SCHEMA.validate(doc):
+        return True, []
+    return True, [f"line {e.line}: {e.message}" for e in _SCHEMA.error_log]

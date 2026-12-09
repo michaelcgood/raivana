@@ -33,9 +33,11 @@ dependencies = [
 
 [project.optional-dependencies]
 llm = ["anthropic>=1.0"]
+bedrock = ["anthropic[bedrock]>=1.0"]
+vertex = ["anthropic[vertex]>=1.0"]
 server = ["fastapi>=0.110", "uvicorn>=0.27"]
 mcp = ["mcp>=2.0"]
-verify = ["cedarpy>=4.0"]
+verify = ["cedarpy>=4.0", "lxml>=5.0"]
 all = ["raivana[llm,server,mcp,verify]"]
 dev = ["raivana[all]", "pytest>=8", "httpx>=0.27", "ruff>=0.5"]
 
