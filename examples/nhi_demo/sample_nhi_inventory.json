@@ -1,0 +1,1436 @@
+{
+  "schema_version": "1.0",
+  "generated_at": "2026-12-01T15:00:00Z",
+  "generator": "raivana 0.1.0 (demo fixture)",
+  "organization": "Quillfeather Financial",
+  "host_label": "dana-mbp (engineering laptop)",
+  "collectors": [
+    {
+      "collector": "aws",
+      "status": "ok",
+      "entities": 9,
+      "detail": ""
+    },
+    {
+      "collector": "github",
+      "status": "partial",
+      "entities": 7,
+      "detail": "fine-grained PAT listing needs a GitHub App token; used SSO credential authorizations instead"
+    },
+    {
+      "collector": "okta",
+      "status": "ok",
+      "entities": 4,
+      "detail": ""
+    },
+    {
+      "collector": "entra",
+      "status": "partial",
+      "entities": 4,
+      "detail": "sign-in activity requires Entra ID P1; last-used dates partial"
+    },
+    {
+      "collector": "mcp",
+      "status": "ok",
+      "entities": 6,
+      "detail": ""
+    }
+  ],
+  "entities": [
+    {
+      "id": "arn:aws:iam::210987654321:user/prod-deploy-admin",
+      "name": "prod-deploy-admin",
+      "source": "aws",
+      "type": "iam_user",
+      "role": "service_account",
+      "owner": null,
+      "created_at": "2024-03-11T09:10:00Z",
+      "last_used": "2026-11-30T22:41:00Z",
+      "expires_at": null,
+      "permissions": [
+        {
+          "action": "admin",
+          "resource_type": "any",
+          "resource": "*",
+          "tier": "production",
+          "scope": "AdministratorAccess",
+          "wildcard": true
+        }
+      ],
+      "credentials": [
+        {
+          "kind": "access_key",
+          "id_hint": "AKIA...7QXM",
+          "status": "active",
+          "created_at": "2024-03-11T09:12:00Z",
+          "last_used": "2026-11-30T22:41:00Z",
+          "expires_at": null
+        }
+      ],
+      "has_plaintext_secret": false,
+      "secrets": [],
+      "metadata": {
+        "account_id": "210987654321",
+        "policies": [
+          "AdministratorAccess"
+        ],
+        "environment": "production",
+        "tags": {},
+        "active_access_keys": 1
+      }
+    },
+    {
+      "id": "arn:aws:iam::210987654321:user/svc-ledger-etl",
+      "name": "svc-ledger-etl",
+      "source": "aws",
+      "type": "iam_user",
+      "role": "service_account",
+      "owner": "data-eng@quillfeather.example",
+      "created_at": "2026-06-01T13:55:00Z",
+      "last_used": "2026-12-01T03:00:00Z",
+      "expires_at": null,
+      "permissions": [
+        {
+          "action": "read",
+          "resource_type": "bucket",
+          "resource": "arn:aws:s3:::qf-prod-ledger/*",
+          "tier": "production",
+          "scope": "ledger-etl: s3:GetObject",
+          "wildcard": false
+        },
+        {
+          "action": "write",
+          "resource_type": "bucket",
+          "resource": "arn:aws:s3:::qf-prod-ledger/*",
+          "tier": "production",
+          "scope": "ledger-etl: s3:PutObject",
+          "wildcard": false
+        }
+      ],
+      "credentials": [
+        {
+          "kind": "access_key",
+          "id_hint": "AKIA...2LDK",
+          "status": "active",
+          "created_at": "2026-06-01T14:00:00Z",
+          "last_used": "2026-12-01T03:00:00Z",
+          "expires_at": null
+        }
+      ],
+      "has_plaintext_secret": false,
+      "secrets": [],
+      "metadata": {
+        "account_id": "210987654321",
+        "policies": [
+          "ledger-etl (inline)"
+        ],
+        "environment": "production",
+        "tags": {
+          "Owner": "data-eng@quillfeather.example"
+        },
+        "active_access_keys": 1
+      }
+    },
+    {
+      "id": "arn:aws:iam::210987654321:user/ci-terraform",
+      "name": "ci-terraform",
+      "source": "aws",
+      "type": "iam_user",
+      "role": "service_account",
+      "owner": "platform@quillfeather.example",
+      "created_at": "2025-10-02T09:58:00Z",
+      "last_used": "2026-11-29T18:20:00Z",
+      "expires_at": null,
+      "permissions": [
+        {
+          "action": "admin",
+          "resource_type": "any",
+          "resource": "*",
+          "tier": "production",
+          "scope": "PowerUserAccess",
+          "wildcard": true
+        }
+      ],
+      "credentials": [
+        {
+          "kind": "access_key",
+          "id_hint": "AKIA...9TFA",
+          "status": "active",
+          "created_at": "2025-10-02T10:00:00Z",
+          "last_used": "2026-11-29T18:20:00Z",
+          "expires_at": null
+        }
+      ],
+      "has_plaintext_secret": false,
+      "secrets": [],
+      "metadata": {
+        "account_id": "210987654321",
+        "policies": [
+          "PowerUserAccess"
+        ],
+        "environment": "production",
+        "tags": {
+          "Owner": "platform@quillfeather.example"
+        },
+        "active_access_keys": 1
+      }
+    },
+    {
+      "id": "arn:aws:iam::210987654321:user/legacy-reporting",
+      "name": "legacy-reporting",
+      "source": "aws",
+      "type": "iam_user",
+      "role": "service_account",
+      "owner": null,
+      "created_at": "2023-08-20T16:25:00Z",
+      "last_used": "2025-02-14T07:45:00Z",
+      "expires_at": null,
+      "permissions": [
+        {
+          "action": "read",
+          "resource_type": "bucket",
+          "resource": "arn:aws:s3:::qf-reports/*",
+          "tier": null,
+          "scope": "reporting: s3:GetObject",
+          "wildcard": false
+        },
+        {
+          "action": "read",
+          "resource_type": "database",
+          "resource": "arn:aws:rds:us-east-1:210987654321:db:qf-analytics",
+          "tier": null,
+          "scope": "reporting: rds:DescribeDBInstances",
+          "wildcard": false
+        }
+      ],
+      "credentials": [
+        {
+          "kind": "access_key",
+          "id_hint": "AKIA...4RPT",
+          "status": "active",
+          "created_at": "2023-08-20T16:30:00Z",
+          "last_used": "2025-02-14T07:45:00Z",
+          "expires_at": null
+        },
+        {
+          "kind": "access_key",
+          "id_hint": "AKIA...8RPT",
+          "status": "active",
+          "created_at": "2024-01-05T12:00:00Z",
+          "last_used": null,
+          "expires_at": null
+        }
+      ],
+      "has_plaintext_secret": false,
+      "secrets": [],
+      "metadata": {
+        "account_id": "210987654321",
+        "policies": [
+          "reporting (inline)"
+        ],
+        "environment": null,
+        "tags": {},
+        "active_access_keys": 2
+      }
+    },
+    {
+      "id": "arn:aws:iam::210987654321:user/ai-support-bot",
+      "name": "ai-support-bot",
+      "source": "aws",
+      "type": "iam_user",
+      "role": "ai_agent",
+      "owner": "cx-eng@quillfeather.example",
+      "created_at": "2026-09-15T10:58:00Z",
+      "last_used": "2026-12-01T14:58:00Z",
+      "expires_at": null,
+      "permissions": [
+        {
+          "action": "read",
+          "resource_type": "ai_model",
+          "resource": "arn:aws:bedrock:us-east-1::foundation-model/*",
+          "tier": null,
+          "scope": "support-bot: bedrock:InvokeModel",
+          "wildcard": false
+        },
+        {
+          "action": "write",
+          "resource_type": "database",
+          "resource": "arn:aws:dynamodb:us-east-1:210987654321:table/prod-support-tickets",
+          "tier": "production",
+          "scope": "support-bot: dynamodb:*",
+          "wildcard": true
+        },
+        {
+          "action": "delete",
+          "resource_type": "database",
+          "resource": "arn:aws:dynamodb:us-east-1:210987654321:table/prod-support-tickets",
+          "tier": "production",
+          "scope": "support-bot: dynamodb:*",
+          "wildcard": true
+        }
+      ],
+      "credentials": [
+        {
+          "kind": "access_key",
+          "id_hint": "AKIA...1BOT",
+          "status": "active",
+          "created_at": "2026-09-15T11:00:00Z",
+          "last_used": "2026-12-01T14:58:00Z",
+          "expires_at": null
+        }
+      ],
+      "has_plaintext_secret": false,
+      "secrets": [],
+      "metadata": {
+        "account_id": "210987654321",
+        "policies": [
+          "support-bot (inline)"
+        ],
+        "environment": "production",
+        "tags": {
+          "Owner": "cx-eng@quillfeather.example"
+        },
+        "active_access_keys": 1
+      }
+    },
+    {
+      "id": "arn:aws:iam::210987654321:role/bedrock-agent-claims-triage",
+      "name": "bedrock-agent-claims-triage",
+      "source": "aws",
+      "type": "iam_role",
+      "role": "ai_agent",
+      "owner": "claims-ai@quillfeather.example",
+      "created_at": "2026-04-02T08:00:00Z",
+      "last_used": "2026-12-01T12:10:00Z",
+      "expires_at": null,
+      "permissions": [
+        {
+          "action": "write",
+          "resource_type": "bucket",
+          "resource": "arn:aws:s3:::qf-prod-claims*",
+          "tier": "production",
+          "scope": "claims-agent: s3:*",
+          "wildcard": true
+        },
+        {
+          "action": "delete",
+          "resource_type": "bucket",
+          "resource": "arn:aws:s3:::qf-prod-claims*",
+          "tier": "production",
+          "scope": "claims-agent: s3:*",
+          "wildcard": true
+        },
+        {
+          "action": "read",
+          "resource_type": "ai_model",
+          "resource": "*",
+          "tier": null,
+          "scope": "claims-agent: bedrock:InvokeModel",
+          "wildcard": false
+        }
+      ],
+      "credentials": [],
+      "has_plaintext_secret": false,
+      "secrets": [],
+      "metadata": {
+        "account_id": "210987654321",
+        "policies": [
+          "claims-agent (inline)"
+        ],
+        "trusted_services": [
+          "bedrock.amazonaws.com"
+        ],
+        "environment": "production",
+        "tags": {
+          "Owner": "claims-ai@quillfeather.example"
+        }
+      }
+    },
+    {
+      "id": "arn:aws:iam::210987654321:role/github-actions-deploy",
+      "name": "github-actions-deploy",
+      "source": "aws",
+      "type": "iam_role",
+      "role": "service_account",
+      "owner": "platform@quillfeather.example",
+      "created_at": "2025-11-20T09:00:00Z",
+      "last_used": "2026-12-01T13:30:00Z",
+      "expires_at": null,
+      "permissions": [
+        {
+          "action": "write",
+          "resource_type": "cluster",
+          "resource": "arn:aws:ecs:us-east-1:210987654321:service/prod/*",
+          "tier": "production",
+          "scope": "deploy: ecs:UpdateService",
+          "wildcard": false
+        },
+        {
+          "action": "read",
+          "resource_type": "cluster",
+          "resource": "*",
+          "tier": null,
+          "scope": "deploy: ecs:DescribeServices",
+          "wildcard": false
+        }
+      ],
+      "credentials": [],
+      "has_plaintext_secret": false,
+      "secrets": [],
+      "metadata": {
+        "account_id": "210987654321",
+        "policies": [
+          "deploy (inline)"
+        ],
+        "trusted_services": [
+          "token.actions.githubusercontent.com"
+        ],
+        "environment": "production",
+        "tags": {
+          "Owner": "platform@quillfeather.example"
+        }
+      }
+    },
+    {
+      "id": "arn:aws:iam::210987654321:role/lambda-fraud-scoring",
+      "name": "lambda-fraud-scoring",
+      "source": "aws",
+      "type": "iam_role",
+      "role": "service_account",
+      "owner": "risk-eng@quillfeather.example",
+      "created_at": "2026-02-10T09:00:00Z",
+      "last_used": "2026-12-01T14:59:00Z",
+      "expires_at": null,
+      "permissions": [
+        {
+          "action": "read",
+          "resource_type": "database",
+          "resource": "arn:aws:dynamodb:us-east-1:210987654321:table/prod-fraud-features",
+          "tier": "production",
+          "scope": "fraud-scoring: dynamodb:GetItem",
+          "wildcard": false
+        }
+      ],
+      "credentials": [],
+      "has_plaintext_secret": false,
+      "secrets": [],
+      "metadata": {
+        "account_id": "210987654321",
+        "policies": [
+          "fraud-scoring (inline)"
+        ],
+        "trusted_services": [
+          "lambda.amazonaws.com"
+        ],
+        "environment": "production",
+        "tags": {
+          "Owner": "risk-eng@quillfeather.example"
+        }
+      }
+    },
+    {
+      "id": "arn:aws:iam::210987654321:role/sagemaker-notebook-exec",
+      "name": "sagemaker-notebook-exec",
+      "source": "aws",
+      "type": "iam_role",
+      "role": "ai_agent",
+      "owner": null,
+      "created_at": "2025-05-14T15:00:00Z",
+      "last_used": "2026-07-30T10:00:00Z",
+      "expires_at": null,
+      "permissions": [
+        {
+          "action": "write",
+          "resource_type": "ai_model",
+          "resource": "*",
+          "tier": null,
+          "scope": "AmazonSageMakerFullAccess: sagemaker:*",
+          "wildcard": true
+        },
+        {
+          "action": "delete",
+          "resource_type": "ai_model",
+          "resource": "*",
+          "tier": null,
+          "scope": "AmazonSageMakerFullAccess: sagemaker:*",
+          "wildcard": true
+        },
+        {
+          "action": "read",
+          "resource_type": "bucket",
+          "resource": "*",
+          "tier": null,
+          "scope": "AmazonSageMakerFullAccess: s3:GetObject",
+          "wildcard": true
+        }
+      ],
+      "credentials": [],
+      "has_plaintext_secret": false,
+      "secrets": [],
+      "metadata": {
+        "account_id": "210987654321",
+        "policies": [
+          "AmazonSageMakerFullAccess"
+        ],
+        "trusted_services": [
+          "sagemaker.amazonaws.com"
+        ],
+        "environment": null,
+        "tags": {}
+      }
+    },
+    {
+      "id": "github:quillfeather:app:qf-ai-pr-reviewer",
+      "name": "qf-ai-pr-reviewer",
+      "source": "github",
+      "type": "github_app",
+      "role": "ai_agent",
+      "owner": null,
+      "created_at": "2026-03-03T10:00:00Z",
+      "last_used": null,
+      "expires_at": null,
+      "permissions": [
+        {
+          "action": "write",
+          "resource_type": "repository",
+          "resource": "quillfeather/*",
+          "tier": null,
+          "scope": "contents:write",
+          "wildcard": true
+        },
+        {
+          "action": "write",
+          "resource_type": "repository",
+          "resource": "quillfeather/*",
+          "tier": null,
+          "scope": "pull_requests:write",
+          "wildcard": true
+        },
+        {
+          "action": "read",
+          "resource_type": "repository",
+          "resource": "quillfeather/*",
+          "tier": null,
+          "scope": "metadata:read",
+          "wildcard": true
+        }
+      ],
+      "credentials": [],
+      "has_plaintext_secret": false,
+      "secrets": [],
+      "metadata": {
+        "org": "quillfeather",
+        "repository_selection": "all"
+      }
+    },
+    {
+      "id": "github:quillfeather:app:qf-release-bot",
+      "name": "qf-release-bot",
+      "source": "github",
+      "type": "github_app",
+      "role": "integration",
+      "owner": null,
+      "created_at": "2023-02-17T10:00:00Z",
+      "last_used": null,
+      "expires_at": null,
+      "permissions": [
+        {
+          "action": "admin",
+          "resource_type": "repository",
+          "resource": "quillfeather/*",
+          "tier": null,
+          "scope": "administration:write",
+          "wildcard": true
+        },
+        {
+          "action": "write",
+          "resource_type": "repository",
+          "resource": "quillfeather/*",
+          "tier": null,
+          "scope": "contents:write",
+          "wildcard": true
+        }
+      ],
+      "credentials": [],
+      "has_plaintext_secret": false,
+      "secrets": [],
+      "metadata": {
+        "org": "quillfeather",
+        "repository_selection": "all"
+      }
+    },
+    {
+      "id": "github:quillfeather/payments-api:deploy_key:70114",
+      "name": "quillfeather/payments-api: prod-deploy-2022",
+      "source": "github",
+      "type": "deploy_key",
+      "role": "service_account",
+      "owner": null,
+      "created_at": "2022-05-04T12:00:00Z",
+      "last_used": "2026-11-28T06:00:00Z",
+      "expires_at": null,
+      "permissions": [
+        {
+          "action": "write",
+          "resource_type": "repository",
+          "resource": "quillfeather/payments-api",
+          "tier": "production",
+          "scope": "deploy key (write)",
+          "wildcard": false
+        }
+      ],
+      "credentials": [
+        {
+          "kind": "deploy_key",
+          "id_hint": "70114",
+          "status": "active",
+          "created_at": "2022-05-04T12:00:00Z",
+          "last_used": "2026-11-28T06:00:00Z",
+          "expires_at": null
+        }
+      ],
+      "has_plaintext_secret": false,
+      "secrets": [],
+      "metadata": {
+        "repo": "quillfeather/payments-api",
+        "read_only": false
+      }
+    },
+    {
+      "id": "github:quillfeather/docs-site:deploy_key:88120",
+      "name": "quillfeather/docs-site: static-host",
+      "source": "github",
+      "type": "deploy_key",
+      "role": "service_account",
+      "owner": "web-team@quillfeather.example",
+      "created_at": "2026-08-01T12:00:00Z",
+      "last_used": "2026-11-30T09:00:00Z",
+      "expires_at": null,
+      "permissions": [
+        {
+          "action": "read",
+          "resource_type": "repository",
+          "resource": "quillfeather/docs-site",
+          "tier": null,
+          "scope": "deploy key (read)",
+          "wildcard": false
+        }
+      ],
+      "credentials": [
+        {
+          "kind": "deploy_key",
+          "id_hint": "88120",
+          "status": "active",
+          "created_at": "2026-08-01T12:00:00Z",
+          "last_used": "2026-11-30T09:00:00Z",
+          "expires_at": null
+        }
+      ],
+      "has_plaintext_secret": false,
+      "secrets": [],
+      "metadata": {
+        "repo": "quillfeather/docs-site",
+        "read_only": true
+      }
+    },
+    {
+      "id": "github:quillfeather:pat:5521",
+      "name": "cursor-agent-token",
+      "source": "github",
+      "type": "personal_access_token",
+      "role": "ai_agent",
+      "owner": "mchen",
+      "created_at": "2026-07-19T10:00:00Z",
+      "last_used": "2026-12-01T11:00:00Z",
+      "expires_at": null,
+      "permissions": [
+        {
+          "action": "write",
+          "resource_type": "repository",
+          "resource": "quillfeather/*",
+          "tier": null,
+          "scope": "contents:write",
+          "wildcard": true
+        }
+      ],
+      "credentials": [
+        {
+          "kind": "fine_grained_pat",
+          "id_hint": "5521",
+          "status": "active",
+          "created_at": "2026-07-19T10:00:00Z",
+          "last_used": "2026-12-01T11:00:00Z",
+          "expires_at": null
+        }
+      ],
+      "has_plaintext_secret": false,
+      "secrets": [],
+      "metadata": {
+        "org": "quillfeather",
+        "repository_selection": "all"
+      }
+    },
+    {
+      "id": "github:quillfeather:cred:31877",
+      "name": "jenkins-legacy",
+      "source": "github",
+      "type": "personal_access_token",
+      "role": "service_account",
+      "owner": "qf-build-svc",
+      "created_at": "2023-06-12T10:00:00Z",
+      "last_used": "2026-11-30T02:00:00Z",
+      "expires_at": null,
+      "permissions": [
+        {
+          "action": "admin",
+          "resource_type": "organization",
+          "resource": "quillfeather",
+          "tier": null,
+          "scope": "admin:org",
+          "wildcard": true
+        },
+        {
+          "action": "write",
+          "resource_type": "repository",
+          "resource": "quillfeather/*",
+          "tier": null,
+          "scope": "repo",
+          "wildcard": true
+        }
+      ],
+      "credentials": [
+        {
+          "kind": "classic_pat",
+          "id_hint": "...b7e2",
+          "status": "active",
+          "created_at": "2023-06-12T10:00:00Z",
+          "last_used": "2026-11-30T02:00:00Z",
+          "expires_at": null
+        }
+      ],
+      "has_plaintext_secret": false,
+      "secrets": [],
+      "metadata": {
+        "org": "quillfeather",
+        "scopes": [
+          "repo",
+          "admin:org"
+        ],
+        "broad_scopes": [
+          "admin:org",
+          "repo"
+        ]
+      }
+    },
+    {
+      "id": "github:quillfeather:cred:40212",
+      "name": "wiki-sync (OAuth)",
+      "source": "github",
+      "type": "oauth_app",
+      "role": "integration",
+      "owner": "akumar",
+      "created_at": "2024-10-02T10:00:00Z",
+      "last_used": "2025-06-20T10:00:00Z",
+      "expires_at": null,
+      "permissions": [
+        {
+          "action": "write",
+          "resource_type": "repository",
+          "resource": "quillfeather/*",
+          "tier": null,
+          "scope": "repo",
+          "wildcard": true
+        },
+        {
+          "action": "read",
+          "resource_type": "repository",
+          "resource": "quillfeather",
+          "tier": null,
+          "scope": "read:org",
+          "wildcard": false
+        }
+      ],
+      "credentials": [
+        {
+          "kind": "oauth_token",
+          "id_hint": "...91ac",
+          "status": "active",
+          "created_at": "2024-10-02T10:00:00Z",
+          "last_used": "2025-06-20T10:00:00Z",
+          "expires_at": null
+        }
+      ],
+      "has_plaintext_secret": false,
+      "secrets": [],
+      "metadata": {
+        "org": "quillfeather",
+        "scopes": [
+          "repo",
+          "read:org"
+        ],
+        "broad_scopes": [
+          "repo"
+        ]
+      }
+    },
+    {
+      "id": "okta:api_token:00T1scim",
+      "name": "scim-provisioning",
+      "source": "okta",
+      "type": "okta_api_token",
+      "role": "service_account",
+      "owner": "it-admin@quillfeather.example",
+      "created_at": "2025-01-10T10:00:00Z",
+      "last_used": "2026-12-01T06:00:00Z",
+      "expires_at": "2026-12-31T06:00:00Z",
+      "permissions": [
+        {
+          "action": "admin",
+          "resource_type": "directory",
+          "resource": "okta",
+          "tier": "production",
+          "scope": "inherits creator's admin roles",
+          "wildcard": true
+        }
+      ],
+      "credentials": [
+        {
+          "kind": "api_token",
+          "id_hint": "00T1...scim",
+          "status": "active",
+          "created_at": "2025-01-10T10:00:00Z",
+          "last_used": null,
+          "expires_at": "2026-12-31T06:00:00Z"
+        }
+      ],
+      "has_plaintext_secret": false,
+      "secrets": [],
+      "metadata": {
+        "owner_is_creator": true
+      }
+    },
+    {
+      "id": "okta:api_token:00T9help",
+      "name": "ai-helpdesk-agent",
+      "source": "okta",
+      "type": "okta_api_token",
+      "role": "ai_agent",
+      "owner": "svc.helpdesk@quillfeather.example",
+      "created_at": "2026-05-05T10:00:00Z",
+      "last_used": "2026-12-01T14:00:00Z",
+      "expires_at": "2026-12-30T10:00:00Z",
+      "permissions": [
+        {
+          "action": "admin",
+          "resource_type": "directory",
+          "resource": "okta",
+          "tier": "production",
+          "scope": "inherits creator's admin roles",
+          "wildcard": true
+        }
+      ],
+      "credentials": [
+        {
+          "kind": "api_token",
+          "id_hint": "00T9...help",
+          "status": "active",
+          "created_at": "2026-05-05T10:00:00Z",
+          "last_used": null,
+          "expires_at": "2026-12-30T10:00:00Z"
+        }
+      ],
+      "has_plaintext_secret": false,
+      "secrets": [],
+      "metadata": {
+        "owner_is_creator": true,
+        "note": "created by a shared helpdesk admin account"
+      }
+    },
+    {
+      "id": "okta:app:0oa1hrsync",
+      "name": "hr-sync-service",
+      "source": "okta",
+      "type": "okta_service_app",
+      "role": "service_account",
+      "owner": null,
+      "created_at": "2024-09-09T10:00:00Z",
+      "last_used": null,
+      "expires_at": null,
+      "permissions": [
+        {
+          "action": "admin",
+          "resource_type": "users",
+          "resource": "okta",
+          "tier": "production",
+          "scope": "okta.users.manage",
+          "wildcard": false
+        },
+        {
+          "action": "admin",
+          "resource_type": "groups",
+          "resource": "okta",
+          "tier": "production",
+          "scope": "okta.groups.manage",
+          "wildcard": false
+        }
+      ],
+      "credentials": [
+        {
+          "kind": "client_secret",
+          "id_hint": "0oa1...cs01",
+          "status": "active",
+          "created_at": "2024-09-09T10:00:00Z",
+          "last_used": null,
+          "expires_at": null
+        }
+      ],
+      "has_plaintext_secret": false,
+      "secrets": [],
+      "metadata": {
+        "scopes": [
+          "okta.users.manage",
+          "okta.groups.manage"
+        ],
+        "admin_roles": []
+      }
+    },
+    {
+      "id": "okta:app:0oa7review",
+      "name": "access-review-reporter",
+      "source": "okta",
+      "type": "okta_service_app",
+      "role": "service_account",
+      "owner": "grc@quillfeather.example",
+      "created_at": "2026-10-01T10:00:00Z",
+      "last_used": null,
+      "expires_at": null,
+      "permissions": [
+        {
+          "action": "read",
+          "resource_type": "users",
+          "resource": "okta",
+          "tier": "production",
+          "scope": "okta.users.read",
+          "wildcard": false
+        }
+      ],
+      "credentials": [
+        {
+          "kind": "public_key",
+          "id_hint": "kid...7a2f",
+          "status": "active",
+          "created_at": "2026-10-01T10:00:00Z",
+          "last_used": null,
+          "expires_at": null
+        }
+      ],
+      "has_plaintext_secret": false,
+      "secrets": [],
+      "metadata": {
+        "scopes": [
+          "okta.users.read"
+        ]
+      }
+    },
+    {
+      "id": "entra:app:6b0e3f2a-0001-4a1c-9b7e-finance-ai",
+      "name": "finance-ai-assistant",
+      "source": "entra",
+      "type": "entra_app_registration",
+      "role": "ai_agent",
+      "owner": null,
+      "created_at": "2025-02-01T10:00:00Z",
+      "last_used": null,
+      "expires_at": "2027-02-01T10:00:00Z",
+      "permissions": [
+        {
+          "action": "write",
+          "resource_type": "mail",
+          "resource": "Microsoft Graph",
+          "tier": "production",
+          "scope": "Mail.ReadWrite",
+          "wildcard": true
+        },
+        {
+          "action": "write",
+          "resource_type": "files",
+          "resource": "Microsoft Graph",
+          "tier": "production",
+          "scope": "Files.ReadWrite.All",
+          "wildcard": true
+        }
+      ],
+      "credentials": [
+        {
+          "kind": "client_secret",
+          "id_hint": "Q~f8...",
+          "status": "active",
+          "created_at": "2025-02-01T10:00:00Z",
+          "last_used": null,
+          "expires_at": "2027-02-01T10:00:00Z"
+        }
+      ],
+      "has_plaintext_secret": false,
+      "secrets": [],
+      "metadata": {
+        "requested_graph_roles": [
+          "Mail.ReadWrite",
+          "Files.ReadWrite.All"
+        ]
+      }
+    },
+    {
+      "id": "entra:sp:6b0e3f2a-0002-4a1c-9b7e-bigateway",
+      "name": "bi-gateway-sync",
+      "source": "entra",
+      "type": "service_principal",
+      "role": "service_account",
+      "owner": "bi-team@quillfeather.example",
+      "created_at": "2025-09-30T10:00:00Z",
+      "last_used": "2026-12-01T05:00:00Z",
+      "expires_at": "2026-09-30T10:00:00Z",
+      "permissions": [
+        {
+          "action": "read",
+          "resource_type": "sites",
+          "resource": "Microsoft Graph",
+          "tier": "production",
+          "scope": "Sites.Read.All",
+          "wildcard": false
+        }
+      ],
+      "credentials": [
+        {
+          "kind": "client_secret",
+          "id_hint": "x7P...",
+          "status": "expired",
+          "created_at": "2025-09-30T10:00:00Z",
+          "last_used": null,
+          "expires_at": "2026-09-30T10:00:00Z"
+        },
+        {
+          "kind": "client_secret",
+          "id_hint": "k2Q...",
+          "status": "active",
+          "created_at": "2026-09-20T10:00:00Z",
+          "last_used": null,
+          "expires_at": "2027-03-19T10:00:00Z"
+        }
+      ],
+      "has_plaintext_secret": false,
+      "secrets": [],
+      "metadata": {
+        "granted_graph_roles": [
+          "Sites.Read.All"
+        ]
+      }
+    },
+    {
+      "id": "entra:sp:6b0e3f2a-0003-4a1c-9b7e-intuneauto",
+      "name": "endpoint-automation",
+      "source": "entra",
+      "type": "service_principal",
+      "role": "service_account",
+      "owner": null,
+      "created_at": "2024-04-15T10:00:00Z",
+      "last_used": "2026-11-30T23:00:00Z",
+      "expires_at": null,
+      "permissions": [
+        {
+          "action": "admin",
+          "resource_type": "directory",
+          "resource": "Entra ID",
+          "tier": "production",
+          "scope": "directory role: Intune Administrator",
+          "wildcard": false
+        }
+      ],
+      "credentials": [
+        {
+          "kind": "certificate",
+          "id_hint": "c3f1...",
+          "status": "active",
+          "created_at": "2024-04-15T10:00:00Z",
+          "last_used": null,
+          "expires_at": "2027-04-15T10:00:00Z"
+        }
+      ],
+      "has_plaintext_secret": false,
+      "secrets": [],
+      "metadata": {
+        "directory_roles": [
+          "Intune Administrator"
+        ]
+      }
+    },
+    {
+      "id": "entra:sp:6b0e3f2a-0004-4a1c-9b7e-salesagent",
+      "name": "sales-email-agent",
+      "source": "entra",
+      "type": "service_principal",
+      "role": "ai_agent",
+      "owner": null,
+      "created_at": "2026-08-12T10:00:00Z",
+      "last_used": "2026-12-01T13:00:00Z",
+      "expires_at": "2028-08-12T10:00:00Z",
+      "permissions": [
+        {
+          "action": "write",
+          "resource_type": "mail",
+          "resource": "Microsoft Graph",
+          "tier": "production",
+          "scope": "Mail.Send",
+          "wildcard": true
+        }
+      ],
+      "credentials": [
+        {
+          "kind": "client_secret",
+          "id_hint": "Zr1...",
+          "status": "active",
+          "created_at": "2026-08-12T10:00:00Z",
+          "last_used": null,
+          "expires_at": "2028-08-12T10:00:00Z"
+        }
+      ],
+      "has_plaintext_secret": false,
+      "secrets": [],
+      "metadata": {
+        "granted_graph_roles": [
+          "Mail.Send"
+        ]
+      }
+    },
+    {
+      "id": "mcp:claude_desktop:user:stripe",
+      "name": "stripe",
+      "source": "mcp",
+      "type": "mcp_server",
+      "role": "ai_agent",
+      "owner": null,
+      "created_at": null,
+      "last_used": null,
+      "expires_at": null,
+      "permissions": [
+        {
+          "action": "write",
+          "resource_type": "payments",
+          "resource": "payments",
+          "tier": null,
+          "scope": "payments",
+          "wildcard": false
+        }
+      ],
+      "credentials": [],
+      "has_plaintext_secret": true,
+      "secrets": [
+        {
+          "location": "env.STRIPE_SECRET_KEY",
+          "kind": "stripe_live_key",
+          "length": 39,
+          "fingerprint": "b076025cd4d6"
+        }
+      ],
+      "metadata": {
+        "client": "claude_desktop",
+        "config_path": "~/Library/Application Support/Claude/claude_desktop_config.json",
+        "config_scope": "user",
+        "transport": "stdio",
+        "command": "npx",
+        "args": [
+          "-y",
+          "@stripe/mcp",
+          "--tools=all"
+        ],
+        "url": "",
+        "runner": "npx",
+        "package": "@stripe/mcp",
+        "pinned": false,
+        "env_var_names": [
+          "STRIPE_SECRET_KEY"
+        ],
+        "header_names": [],
+        "env": {
+          "STRIPE_SECRET_KEY": "<redacted:stripe_live_key:b076025cd4d6>"
+        },
+        "disabled": false,
+        "flags": [
+          "plaintext_secret",
+          "unpinned_package",
+          "write_capable"
+        ],
+        "host_label": "dana-mbp (engineering laptop)"
+      }
+    },
+    {
+      "id": "mcp:claude_desktop:user:ledger-postgres",
+      "name": "ledger-postgres",
+      "source": "mcp",
+      "type": "mcp_server",
+      "role": "ai_agent",
+      "owner": null,
+      "created_at": null,
+      "last_used": null,
+      "expires_at": null,
+      "permissions": [
+        {
+          "action": "write",
+          "resource_type": "database",
+          "resource": "postgresql://prod-ledger.cluster-c9x1.us-east-1.rds.amazonaws.com:5432/ledger",
+          "tier": "production",
+          "scope": "database",
+          "wildcard": false
+        },
+        {
+          "action": "delete",
+          "resource_type": "database",
+          "resource": "postgresql://prod-ledger.cluster-c9x1.us-east-1.rds.amazonaws.com:5432/ledger",
+          "tier": "production",
+          "scope": "database (DDL/DML)",
+          "wildcard": false
+        }
+      ],
+      "credentials": [],
+      "has_plaintext_secret": true,
+      "secrets": [
+        {
+          "location": "args[2]",
+          "kind": "postgresql_url_password",
+          "length": 16,
+          "fingerprint": "ff44cff33e5c"
+        }
+      ],
+      "metadata": {
+        "client": "claude_desktop",
+        "config_path": "~/Library/Application Support/Claude/claude_desktop_config.json",
+        "config_scope": "user",
+        "transport": "stdio",
+        "command": "npx",
+        "args": [
+          "-y",
+          "postgres-mcp-server",
+          "postgresql://ledger_admin:<redacted:postgresql_url_password:ff44cff33e5c>@prod-ledger.cluster-c9x1.us-east-1.rds.amazonaws.com:5432/ledger"
+        ],
+        "url": "",
+        "runner": "npx",
+        "package": "postgres-mcp-server",
+        "pinned": false,
+        "env_var_names": [],
+        "header_names": [],
+        "env": {},
+        "disabled": false,
+        "flags": [
+          "database_access",
+          "plaintext_secret",
+          "unpinned_package",
+          "write_capable"
+        ],
+        "host_label": "dana-mbp (engineering laptop)"
+      }
+    },
+    {
+      "id": "mcp:claude_desktop:user:filesystem",
+      "name": "filesystem",
+      "source": "mcp",
+      "type": "mcp_server",
+      "role": "ai_agent",
+      "owner": null,
+      "created_at": null,
+      "last_used": null,
+      "expires_at": null,
+      "permissions": [
+        {
+          "action": "write",
+          "resource_type": "filesystem",
+          "resource": "~",
+          "tier": null,
+          "scope": "filesystem write on ~",
+          "wildcard": true
+        }
+      ],
+      "credentials": [],
+      "has_plaintext_secret": false,
+      "secrets": [],
+      "metadata": {
+        "client": "claude_desktop",
+        "config_path": "~/Library/Application Support/Claude/claude_desktop_config.json",
+        "config_scope": "user",
+        "transport": "stdio",
+        "command": "npx",
+        "args": [
+          "-y",
+          "@modelcontextprotocol/server-filesystem",
+          "/var/folders/14/1zpcgc310ln0kndtv990vnq80000gn/T/raivana-demo-8yipq48z/home"
+        ],
+        "url": "",
+        "runner": "npx",
+        "package": "@modelcontextprotocol/server-filesystem",
+        "pinned": false,
+        "env_var_names": [],
+        "header_names": [],
+        "env": {},
+        "disabled": false,
+        "flags": [
+          "broad_filesystem",
+          "unpinned_package",
+          "write_capable"
+        ],
+        "filesystem_roots": [
+          "~"
+        ],
+        "host_label": "dana-mbp (engineering laptop)"
+      }
+    },
+    {
+      "id": "mcp:claude_code:project:sentry",
+      "name": "sentry",
+      "source": "mcp",
+      "type": "mcp_server",
+      "role": "ai_agent",
+      "owner": null,
+      "created_at": null,
+      "last_used": null,
+      "expires_at": null,
+      "permissions": [
+        {
+          "action": "read",
+          "resource_type": "observability",
+          "resource": "mcp.sentry.dev",
+          "tier": null,
+          "scope": "observability",
+          "wildcard": false
+        }
+      ],
+      "credentials": [],
+      "has_plaintext_secret": false,
+      "secrets": [],
+      "metadata": {
+        "client": "claude_code",
+        "config_path": "~/src/payments-api/.mcp.json",
+        "config_scope": "project",
+        "transport": "http",
+        "command": "",
+        "args": [],
+        "url": "https://mcp.sentry.dev/mcp",
+        "runner": null,
+        "package": null,
+        "pinned": null,
+        "env_var_names": [],
+        "header_names": [
+          "Authorization"
+        ],
+        "env": {},
+        "disabled": false,
+        "flags": [],
+        "host_label": "dana-mbp (engineering laptop)"
+      }
+    },
+    {
+      "id": "mcp:cursor:project:github",
+      "name": "github",
+      "source": "mcp",
+      "type": "mcp_server",
+      "role": "ai_agent",
+      "owner": null,
+      "created_at": null,
+      "last_used": null,
+      "expires_at": null,
+      "permissions": [
+        {
+          "action": "write",
+          "resource_type": "repository",
+          "resource": "repository",
+          "tier": null,
+          "scope": "repository",
+          "wildcard": false
+        }
+      ],
+      "credentials": [],
+      "has_plaintext_secret": true,
+      "secrets": [
+        {
+          "location": "env.GITHUB_PERSONAL_ACCESS_TOKEN",
+          "kind": "github_token",
+          "length": 40,
+          "fingerprint": "7d17d5f5c4e6"
+        }
+      ],
+      "metadata": {
+        "client": "cursor",
+        "config_path": "~/src/payments-api/.cursor/mcp.json",
+        "config_scope": "project",
+        "transport": "stdio",
+        "command": "npx",
+        "args": [
+          "-y",
+          "@modelcontextprotocol/server-github"
+        ],
+        "url": "",
+        "runner": "npx",
+        "package": "@modelcontextprotocol/server-github",
+        "pinned": false,
+        "env_var_names": [
+          "GITHUB_PERSONAL_ACCESS_TOKEN"
+        ],
+        "header_names": [],
+        "env": {
+          "GITHUB_PERSONAL_ACCESS_TOKEN": "<redacted:github_token:7d17d5f5c4e6>"
+        },
+        "disabled": false,
+        "flags": [
+          "plaintext_secret",
+          "unpinned_package",
+          "write_capable"
+        ],
+        "host_label": "dana-mbp (engineering laptop)"
+      }
+    },
+    {
+      "id": "mcp:vscode:project:shell-runner",
+      "name": "shell-runner",
+      "source": "mcp",
+      "type": "mcp_server",
+      "role": "ai_agent",
+      "owner": null,
+      "created_at": null,
+      "last_used": null,
+      "expires_at": null,
+      "permissions": [
+        {
+          "action": "execute",
+          "resource_type": "host",
+          "resource": "host",
+          "tier": null,
+          "scope": "host",
+          "wildcard": false
+        }
+      ],
+      "credentials": [],
+      "has_plaintext_secret": false,
+      "secrets": [],
+      "metadata": {
+        "client": "vscode",
+        "config_path": "~/src/payments-api/.vscode/mcp.json",
+        "config_scope": "project",
+        "transport": "stdio",
+        "command": "uvx",
+        "args": [
+          "mcp-shell-server==1.0.3"
+        ],
+        "url": "",
+        "runner": "uvx",
+        "package": "mcp-shell-server==1.0.3",
+        "pinned": true,
+        "env_var_names": [],
+        "header_names": [],
+        "env": {},
+        "disabled": false,
+        "flags": [
+          "arbitrary_execution",
+          "write_capable"
+        ],
+        "host_label": "dana-mbp (engineering laptop)"
+      }
+    }
+  ]
+}

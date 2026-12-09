@@ -14,7 +14,7 @@ authors = [
   { name = "Michael Good", email = "michael@vectoraccessgroup.com" },
   { name = "Benjamin Coffinberger" },
 ]
-keywords = ["access control", "iam", "abac", "xacml", "ngac", "cedar", "opa", "rego", "policy", "nlp", "llm", "claude", "mcp"]
+keywords = ["access control", "iam", "nhi", "non-human identity", "ai agents", "abac", "xacml", "ngac", "cedar", "opa", "rego", "policy", "nlp", "llm", "claude", "mcp"]
 classifiers = [
   "Development Status :: 4 - Beta",
   "Intended Audience :: Developers",
@@ -38,7 +38,8 @@ vertex = ["anthropic[vertex]>=1.0"]
 server = ["fastapi>=0.110", "uvicorn>=0.27"]
 mcp = ["mcp>=2.0"]
 verify = ["cedarpy>=4.0", "lxml>=5.0"]
-all = ["raivana[llm,server,mcp,verify]"]
+aws = ["boto3>=1.34"]
+all = ["raivana[llm,server,mcp,verify,aws]"]
 dev = ["raivana[all]", "pytest>=8", "httpx>=0.27", "ruff>=0.5"]
 
 [project.scripts]

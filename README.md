@@ -243,6 +243,73 @@ untranslatable sentences: [HTML](examples/sample-audit-report/sample-audit-repor
 [PDF](examples/sample-audit-report/sample-audit-report.pdf). It is unedited Raivana output, and a test
 (`tests/test_report.py`) regenerates it and checks it matches.
 
+## AI agent & non-human identity (NHI) access audit
+
+A separate workflow checks what your **machine identities can actually do** against what your written
+AI-use / NHI policy says they may do: service accounts, access keys, OAuth grants, GitHub Apps, deploy keys,
+Okta and Entra ID apps, and the MCP servers wired into local AI clients (Claude Desktop, Claude Code,
+Cursor, VS Code / Copilot).
+
+```bash
+# 1. Discover (read-only, on your machine). Writes a sanitized inventory with no secret values in it.
+raivana scan --mcp --project-dir ~/src/payments-api
+raivana scan --all --github-org acme --owners owners.yaml --org "Acme Corp" --out nhi_inventory.json
+
+# 2. Check it against your written policy plus the built-in baseline (offline, no LLM calls).
+raivana audit --policy ai_access_policy.md --inventory nhi_inventory.json --out audit_findings.json
+
+# 3. Executive report: self-contained HTML (print to PDF), or Markdown.
+raivana report --findings audit_findings.json --out audit_report.html
+raivana report --findings audit_findings.json --format md --out audit_report.md
+
+# Or see the whole thing on a fictional 300-person fintech in about a second:
+raivana demo-audit                 # writes ./raivana-nhi-demo/ and opens the report
+raivana demo-audit --no-open       # CI / headless
+```
+
+**Security model.** The scan is designed to be run by the customer:
+
+- **Read-only.** Cloud collectors go through wrappers that allow only `List*`/`Get*` SDK calls and HTTP
+  `GET`. The one exception is the OAuth token request Entra needs when you use client credentials. Anything
+  else raises before a request is sent. Minimum roles: AWS `SecurityAudit`, a GitHub token with `read:org`
+  and repo read, an Okta read-only admin token, and Entra `Application.Read.All` + `Directory.Read.All`.
+- **No secret leaves the machine.** Values in MCP `env`, `headers`, arguments and URLs are checked
+  against known token formats (AWS, GitHub, Stripe, Slack, OpenAI, Anthropic, JWTs, private keys,
+  database URLs with passwords) and an entropy check. Any secret found is replaced with
+  `<redacted:kind:fingerprint>`. The fingerprint is an HMAC with a per-machine salt in
+  `~/.raivana/nhi_salt`, so repeated scans on the same machine match, but nobody without that salt can
+  brute-force it. References such as `${env:X}` and `op://...` are recognized and kept.
+- **Guarded output.** `nhi_inventory.json`, `audit_findings.json` and the report are re-scanned
+  before they are written. If anything still looks like a credential, nothing is written.
+
+| Collector | What it finds |
+|---|---|
+| `--mcp` | Servers in every known client config (`~/.claude.json`, `.mcp.json`, `.cursor/mcp.json`, `.vscode/mcp.json`, Claude Desktop on macOS/Linux/Windows, Copilot CLI, Windsurf): plaintext secrets, unpinned `npx`/`uvx`/`docker` packages, broad filesystem roots, database and shell access |
+| `--aws` | IAM users with access keys (age, last use, owner tags, admin/wildcard policies) and roles trusted by Lambda, ECS, Bedrock, SageMaker or CI OIDC. Needs `pip install "raivana[aws]"` |
+| `--github` | GitHub App installations, fine-grained PATs and SSO-authorized tokens where the token can read them, and deploy keys with write access |
+| `--okta` | API tokens (which inherit their creator's admin roles) and OAuth service apps with `*.manage` scopes |
+| `--entra` | App registrations and service principals: owners, client secret lifetimes, high-privilege Graph roles and directory roles |
+
+**Policy checking.** `raivana audit` maps every sentence of the written policy to one of three outcomes,
+and the report appendix lists each one:
+
+- **Hygiene clauses** become parameterized checks. For example, "rotate every 90 days" sets the maximum
+  key age to 90 days.
+- **Access clauses** are translated by Raivana's existing engine and evaluated against every grant each
+  identity holds. For example, "AI agents must only have read-only access to production data" becomes a
+  Deny rule for non-read actions on production.
+- **Anything else** is listed as *not checkable* rather than dropped.
+
+The baseline rules (`NHI-B01`..`B09`: unowned identities, admin or wildcard grants, credentials older
+than 90 days, unused credentials, non-expiring credentials, plaintext MCP secrets, write scope on MCP
+servers and deploy keys, unpinned MCP packages, expired credentials left in place) run even without a
+written policy. Every finding records its severity (CRITICAL/HIGH/MEDIUM/LOW), the exact clause it
+violates, the evidence and a specific remediation. Use `--fail-on high` to gate CI.
+
+**Demo data:** [examples/nhi_demo/](examples/nhi_demo/) holds the fictional Quillfeather Financial policy
+and a 30-identity inventory across AWS, GitHub, Okta, Entra ID and local MCP configs.
+`build_demo_inventory.py` regenerates it by running the real MCP collector over throwaway configs.
+
 ## Engines and cost
 
 | Engine | What it does | Cost |
@@ -438,8 +505,11 @@ Domain packs ship for **healthcare**, **finance** and **cloud** on top of a core
   compliance prose it misses intended access and can invent wrong rules, with high confidence scores
   (see the [stress test](benchmarks/messy/README.md)). Such text belongs in `claude` mode, followed by
   review.
-- Raivana analyses **written** policy. It does not yet read deployed configuration (IAM, IdP), so it
-  cannot by itself detect drift between written policy and what is deployed.
+- The translation workflow analyses **written** policy only. Drift between written policy and deployed
+  configuration is covered for machine identities by the NHI audit (`raivana scan` / `audit`). That audit
+  sees what the collectors can read: AWS users and roles but not resource policies or SCPs; GitHub
+  fine-grained PATs only with a GitHub App token; Entra last-used dates only with Entra ID P1/P2.
+  Capabilities of unknown MCP servers are inferred from their names and arguments.
 - NGAC has no native notion of time, numeric thresholds or negated subjects. Raivana reports these
   conditions for enforcement at the PEP and does not drop them silently.
 - Cedar always uses forbid-overrides with default deny. Policies that need another combining algorithm

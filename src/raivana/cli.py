@@ -426,9 +426,13 @@ def verify(policy: str, n: int, seed: int) -> None:
 
 
 @main.command()
-@click.argument("source", type=click.Path(exists=True, dir_okay=False))
+@click.argument("source", required=False, type=click.Path(exists=True, dir_okay=False))
+@click.option("--findings", "findings_file", default=None, type=click.Path(exists=True, dir_okay=False),
+              help="Render the AI agent & NHI access audit report from this audit_findings.json instead.")
+@click.option("--format", "out_format", type=click.Choice(["html", "md"]), default="html", show_default=True,
+              help="Output format for --findings reports.")
 @click.option("-o", "--out", default=None, type=click.Path(dir_okay=False),
-              help="HTML file to write (default: <policy-id>.audit.html).")
+              help="HTML file to write (default: <policy-id>.audit.html, or audit_report.html with --findings).")
 @click.option("--pdf", "pdf", default=None, type=click.Path(dir_okay=False),
               help="Also print the report to this PDF (needs a local Chrome, Chromium or Edge).")
 @click.option("--json", "json_out", default=None, type=click.Path(dir_okay=False),
@@ -444,17 +448,36 @@ def verify(policy: str, n: int, seed: int) -> None:
               help="Client attribute dictionary YAML (repeatable); its synonyms override the bundled ones.")
 @click.option("-n", "--requests", "n", default=300, show_default=True, help="Randomized verification requests.")
 @click.option("--seed", default=7, show_default=True)
-def report(source: str, out: str | None, pdf: str | None, json_out: str | None, title: str | None,
-           prepared_for: str | None, engine: str, model: str | None, provider: str | None,
-           policy_id: str | None, dictionaries: tuple[str, ...], n: int, seed: int) -> None:
+def report(source: str | None, findings_file: str | None, out_format: str, out: str | None, pdf: str | None,
+           json_out: str | None, title: str | None, prepared_for: str | None, engine: str, model: str | None,
+           provider: str | None, policy_id: str | None, dictionaries: tuple[str, ...], n: int, seed: int) -> None:
     """Run translate + check + verify on SOURCE and export a client-ready HTML (and PDF) audit report.
 
-    SOURCE is policy text (.txt/.md) or a reviewed policy file (.raivana.json).
+    SOURCE is policy text (.txt/.md) or a reviewed policy file (.raivana.json). With --findings, render the
+    AI agent & NHI access audit report from `raivana audit` output instead (SOURCE is not used).
 
     \b
     raivana report policy.txt -o audit.html --prepared-for "Acme Health"
     raivana report policy.txt -o audit.html --pdf audit.pdf
+    raivana report --findings audit_findings.json --out audit_report.html
+    raivana report --findings audit_findings.json --format md --out audit_report.md
     """
+    if findings_file:
+        if source:
+            raise click.UsageError("pass either SOURCE (policy audit) or --findings (NHI audit), not both")
+        target = _nhi_report(findings_file, out, out_format, prepared_for)
+        if pdf:
+            from .report import html_to_pdf
+
+            if out_format != "html":
+                raise click.UsageError("--pdf needs --format html")
+            try:
+                console.print(f"[green]wrote[/] {html_to_pdf(target, pdf)}")
+            except RuntimeError as e:
+                raise click.ClickException(str(e)) from e
+        return
+    if not source:
+        raise click.UsageError("missing SOURCE (a policy file), or pass --findings audit_findings.json")
     from .report import build_report, html_to_pdf, render_html
 
     path = Path(source)
@@ -697,6 +720,214 @@ def demo(example: str, engine: str) -> None:
         console.print(f"[dim]verification skipped: {e}[/]")
     console.print("\n[dim]Deploying this to SailPoint, Entra ID, Okta or AWS IAM? "
                   "Vector Access Group - https://vectoraccessgroup.com[/]")
+
+
+# =========================================================================== AI agent & NHI access audit
+SEV_STYLE = {"CRITICAL": "bold white on red", "HIGH": "bold red", "MEDIUM": "yellow", "LOW": "cyan"}
+COLLECTOR_FLAGS = ("mcp", "aws", "github", "okta", "entra")
+
+
+def _nhi_report(findings_file: str, out: str | None, fmt: str, prepared_for: str | None) -> Path:
+    from .nhi.models import AuditResult
+    from .nhi.redact import MARKER_RE, find_secrets
+    from .nhi.report import render_html, render_markdown
+
+    result = AuditResult.load(findings_file)
+    text = render_html(result, prepared_for) if fmt == "html" else render_markdown(result, prepared_for)
+    if find_secrets(MARKER_RE.sub("", text)):
+        raise click.ClickException("Refusing to write the report: it appears to contain an unredacted secret. "
+                                   "Nothing was written. Please report this as a Raivana bug.")
+    target = Path(out or f"audit_report.{fmt}")
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text(text, encoding="utf-8")
+    console.print(f"[green]wrote[/] {target}  ({len(result.findings)} findings, {len(result.entities)} identities)")
+    return target
+
+
+def _print_audit_summary(result: Any) -> None:
+    from collections import Counter
+
+    from .nhi.evaluator import blast_band, blast_radius
+    from .nhi.report import rank_entities
+
+    counts = Counter(f.severity.value for f in result.findings)
+    score = blast_radius(result)
+    sev = "  ".join(f"[{SEV_STYLE[s]}] {s} [/] {counts.get(s, 0)}" for s in ("CRITICAL", "HIGH", "MEDIUM", "LOW"))
+    console.print(Panel(Text.from_markup(
+        f"[bold]{len(result.entities)}[/] identities  |  [bold]{len(result.findings)}[/] findings  |  "
+        f"blast radius [bold]{score}[/] ({blast_band(score)})\n{sev}"), title="NHI access audit", border_style="cyan"))
+    if result.clauses:
+        cc = Counter(c.status for c in result.clauses)
+        console.print(f"  written policy: {cc.get('checked', 0)} hygiene checks, {cc.get('access_rule', 0)} access "
+                      f"rules, {cc.get('not_checkable', 0)} not checkable (see report appendix)")
+    t = Table(box=None, padding=(0, 1), header_style="bold")
+    for col in ("Risk", "Source", "Identity", "Top finding"):
+        t.add_column(col)
+    for er in rank_entities(result)[:5]:
+        f = er.findings[0]
+        t.add_row(f"[{SEV_STYLE[er.worst.value]}]{er.score:>3}[/]", er.entity.source, er.entity.name,
+                  f"{f.rule_id} {f.rule_title}")
+    if result.findings:
+        console.print(t)
+
+
+@main.command()
+@click.option("--mcp", "c_mcp", is_flag=True, help="Local MCP client configs (Claude Desktop/Code, Cursor, VS Code).")
+@click.option("--aws", "c_aws", is_flag=True, help="AWS IAM users with access keys and automation/agent roles.")
+@click.option("--github", "c_github", is_flag=True, help="GitHub Apps, tokens, OAuth apps and deploy keys of an org.")
+@click.option("--okta", "c_okta", is_flag=True, help="Okta API tokens and OAuth service apps.")
+@click.option("--entra", "c_entra", is_flag=True, help="Entra ID app registrations and service principals.")
+@click.option("--all", "c_all", is_flag=True, help="Run every collector (those without credentials are skipped).")
+@click.option("--project-dir", "project_dirs", multiple=True, type=click.Path(exists=True, file_okay=False),
+              help="Repository to check for project-scoped MCP configs (repeatable).")
+@click.option("--no-home", is_flag=True, help="With --mcp: skip user-level configs, scan only --project-dir.")
+@click.option("--github-org", default=None, help="GitHub organization (default: $RAIVANA_GITHUB_ORG).")
+@click.option("--aws-profile", default=None, help="AWS named profile (default: the standard credential chain).")
+@click.option("--owners", "owners_file", default=None, type=click.Path(exists=True, dir_okay=False),
+              help="YAML map of identity name/id glob -> owner, for owners not recorded in the source system.")
+@click.option("--org", "organization", default=None, help="Organization name recorded in the inventory.")
+@click.option("--host-label", default=None, help="Label for this machine in the inventory (hostname is never recorded).")
+@click.option("-o", "--out", default="nhi_inventory.json", show_default=True, type=click.Path(dir_okay=False))
+def scan(c_mcp: bool, c_aws: bool, c_github: bool, c_okta: bool, c_entra: bool, c_all: bool,
+         project_dirs: tuple[str, ...], no_home: bool, github_org: str | None, aws_profile: str | None,
+         owners_file: str | None, organization: str | None, host_label: str | None, out: str) -> None:
+    """Discover non-human identities, read-only, and write a sanitized inventory you can share.
+
+    Collectors only call List/Get APIs and read local config files. Secret values are detected and
+    redacted before anything is written or printed; the output is re-scanned and refused if anything
+    still looks like a credential.
+
+    \b
+    raivana scan --mcp --project-dir ~/src/payments-api
+    raivana scan --aws --github --github-org acme --okta --entra
+    raivana scan --all --owners owners.yaml --org "Acme Corp" --out nhi_inventory.json
+    """
+    from .nhi.evaluator import write_json
+    from .nhi.redact import SecretLeakError
+    from .nhi.scan import run_scan
+
+    flags = {"mcp": c_mcp, "aws": c_aws, "github": c_github, "okta": c_okta, "entra": c_entra}
+    selected = list(COLLECTOR_FLAGS) if c_all else [k for k in COLLECTOR_FLAGS if flags[k]]
+    if not selected:
+        raise click.UsageError("choose at least one collector: --mcp, --aws, --github, --okta, --entra or --all")
+    with console.status("Scanning (read-only)...", spinner="line") as status:
+        inv, results = run_scan(selected, {"project_dirs": project_dirs, "no_home": no_home, "github_org": github_org,
+                                           "aws_profile": aws_profile},
+                                organization=organization, owners_file=owners_file, host_label=host_label,
+                                progress=lambda name: status.update(f"Scanning {name} (read-only)..."))
+    for r in results:
+        st = r.status()
+        style = {"ok": "green", "partial": "yellow", "skipped": "dim", "error": "red"}[st.status]
+        console.print(f"  [{style}]{st.status:<8}[/] {st.collector:<7} {st.entities:>4} identities"
+                      + (f"  [dim]{st.detail}[/]" if st.detail else ""), highlight=False)
+    secrets = sum(len(e.secrets) for e in inv.entities)
+    if secrets:
+        console.print(f"  [bold red]{secrets}[/] plaintext secret(s) found and redacted in "
+                      f"{sum(e.has_plaintext_secret for e in inv.entities)} config entr(ies); values were not stored.")
+    try:
+        path = write_json(inv, out, "inventory")
+    except SecretLeakError as e:
+        raise click.ClickException(str(e)) from e
+    console.print(f"[green]wrote[/] {path}  ({len(inv.entities)} identities). Contains no secret values; safe to "
+                  "share for the audit.")
+    sys.exit(1 if results and all(r.error for r in results) else 0)
+
+
+@main.command()
+@click.option("--policy", "policy_file", default=None, type=click.Path(exists=True, dir_okay=False),
+              help="Written AI-use / NHI access policy (.md or .txt). Omit for baseline rules only.")
+@click.option("--inventory", "inventory_file", required=True, type=click.Path(exists=True, dir_okay=False),
+              help="nhi_inventory.json from `raivana scan`.")
+@click.option("-o", "--out", default="audit_findings.json", show_default=True, type=click.Path(dir_okay=False))
+@click.option("-e", "--engine", type=click.Choice(ENGINES), default="rules", show_default=True,
+              help="Translation engine for access clauses; rules = offline, no LLM calls.")
+@click.option("-m", "--model", default=None, help="Claude model for hybrid/claude engines.")
+@click.option("--provider", type=click.Choice(["anthropic", "bedrock", "vertex", "foundry"]), default=None)
+@click.option("--dictionary", "dictionaries", multiple=True, type=click.Path(exists=True),
+              help="Client attribute dictionary YAML for policy vocabulary (repeatable).")
+@click.option("--no-baseline", is_flag=True, help="Check only the written policy, not the default baseline rules.")
+@click.option("--as-of", default=None, help="Evaluate ages against this date (YYYY-MM-DD) instead of today.")
+@click.option("--fail-on", type=click.Choice(["none", "critical", "high", "medium"]), default="none",
+              show_default=True, help="Exit 1 if any finding is at or above this severity (for CI).")
+def audit(policy_file: str | None, inventory_file: str, out: str, engine: str, model: str | None,
+          provider: str | None, dictionaries: tuple[str, ...], no_baseline: bool, as_of: str | None,
+          fail_on: str) -> None:
+    """Check an NHI inventory against a written AI/NHI policy plus the baseline ruleset.
+
+    \b
+    raivana audit --policy ai_access_policy.md --inventory nhi_inventory.json --out audit_findings.json
+    """
+    import datetime as _dt
+
+    from .nhi.evaluator import audit as run_audit
+    from .nhi.evaluator import write_json
+    from .nhi.models import Inventory
+    from .nhi.policy import nhi_dictionary_path, parse_policy
+
+    if no_baseline and not policy_file:
+        raise click.UsageError("--no-baseline needs --policy (otherwise there is nothing to check)")
+    inv = Inventory.load(inventory_file)
+    parsed = None
+    if policy_file:
+        composer = PolicyComposer(engine=engine, model=model, provider=provider, learn=False,
+                                  extra_dictionaries=(nhi_dictionary_path(), *dictionaries))
+        with console.status("Reading the written policy...", spinner="line"):
+            parsed = parse_policy(Path(policy_file).read_text(encoding="utf-8"), composer=composer)
+    when = None
+    if as_of:
+        try:
+            when = _dt.datetime.fromisoformat(as_of).replace(tzinfo=_dt.timezone.utc)
+        except ValueError as e:
+            raise click.BadParameter("use YYYY-MM-DD", param_hint="--as-of") from e
+    result = run_audit(inv, parsed, baseline=not no_baseline, as_of=when, policy_file=policy_file)
+    _print_audit_summary(result)
+    path = write_json(result, out, "audit findings")
+    console.print(f"[green]wrote[/] {path}. Next: raivana report --findings {path} --out audit_report.html")
+    rank = {"critical": 4, "high": 3, "medium": 2}.get(fail_on)
+    sys.exit(1 if rank and any(f.severity.rank >= rank for f in result.findings) else 0)
+
+
+@main.command("demo-audit")
+@click.option("-o", "--out", "outdir", default="raivana-nhi-demo", show_default=True, type=click.Path(file_okay=False),
+              help="Directory for the demo inventory, findings and reports.")
+@click.option("--format", "out_format", type=click.Choice(["html", "md", "both"]), default="both", show_default=True)
+@click.option("--no-open", is_flag=True, help="Do not open the report in a browser (CI / headless).")
+@click.option("--prepared-for", default=None, help="Override the client name on the report.")
+def demo_audit(outdir: str, out_format: str, no_open: bool, prepared_for: str | None) -> None:
+    """Run the full NHI audit on the bundled fictional fintech and open the report (offline, seconds).
+
+    \b
+    raivana demo-audit                 # writes ./raivana-nhi-demo/ and opens audit_report.html
+    raivana demo-audit --no-open       # CI / headless
+    """
+    import os
+    import webbrowser
+    from importlib import resources
+
+    from .nhi.evaluator import audit as run_audit
+    from .nhi.evaluator import write_json
+    from .nhi.models import Inventory
+    from .nhi.policy import parse_policy
+
+    demo = resources.files("raivana") / "data" / "nhi" / "demo"
+    policy_text = (demo / "ai_access_policy.md").read_text(encoding="utf-8")
+    inv = Inventory.model_validate_json((demo / "sample_nhi_inventory.json").read_text(encoding="utf-8"))
+    out = Path(outdir)
+    out.mkdir(parents=True, exist_ok=True)
+    (out / "ai_access_policy.md").write_text(policy_text, encoding="utf-8")
+    write_json(inv, out / "nhi_inventory.json", "demo inventory")
+    parsed = parse_policy(policy_text, engine="rules")
+    result = run_audit(inv, parsed, as_of=inv.generated_at, policy_file="ai_access_policy.md")
+    _print_audit_summary(result)
+    findings = write_json(result, out / "audit_findings.json", "audit findings")
+    targets = [_nhi_report(str(findings), str(out / f"audit_report.{fmt}"), fmt, prepared_for)
+               for fmt in (["html", "md"] if out_format == "both" else [out_format])]
+    html_report = next((t for t in targets if t.suffix == ".html"), None)
+    headless = no_open or bool(os.environ.get("CI")) or not sys.stdout.isatty()
+    if html_report and not headless:
+        webbrowser.open(html_report.resolve().as_uri())
+    elif html_report:
+        console.print(f"[dim]open {html_report.resolve()} in a browser (Print > Save as PDF for a PDF)[/]")
 
 
 if __name__ == "__main__":  # pragma: no cover
