@@ -1,0 +1,958 @@
+{
+  "title": "Northwind Payments: Payment Operations Access Policy",
+  "prepared_for": "Northwind Payments (synthetic example)",
+  "generated_at": "2026-11-28 03:27 UTC",
+  "raivana_version": "0.1.0",
+  "policy_id": "northwind-payments-policy",
+  "fingerprint": "97fb9510b3f53b21",
+  "source_sha256": "ad664b183e046ecf901d52237e20ff1d41c8b0a81179337b46c2019f3b150583",
+  "source_text": "Northwind Payments - Payment Operations Access Policy (synthetic example)\n\nTellers can approve wire transfers.\nTellers cannot approve wire transfers over $10,000.\nBranch managers can approve wire transfers up to $250,000.\nOnly compliance officers can view suspicious activity reports.\nAuditors can read audit logs.\nAudit logs may be viewed by auditors.\nNobody may delete audit logs.\nContractors cannot access customer accounts unless they are on the corporate network.\nCustomer support agents can view customer accounts during business hours.\nCustomer support agents can update customer accounts after 8pm.\nCustomer support agents can update customer accounts before 6am.\nAnalysts with clearance level 3 or higher can read restricted documents.\nAnalysts with clearance level 2 or lower can read restricted documents unless their clearance level is below 3.\nDevelopers can deploy to production only between 10pm and 6am.\nInterns must not touch production databases, full stop.\nAnything involving cardholder data needs a second approver from the security team.\nEmployees cannot approve their own expense reports.\nNight operators can restart payment servers after 10pm during business hours.\n",
+  "engine": "rules",
+  "models": [],
+  "llm_cost_usd": 0.0,
+  "llm_tokens": {},
+  "language": "en",
+  "policy_type": "finance",
+  "combining": "deny-overrides",
+  "default_effect": null,
+  "sentences": [
+    {
+      "index": 0,
+      "text": "Northwind Payments - Payment Operations Access Policy (synthetic example)",
+      "status": "not-a-rule",
+      "engine": "rules",
+      "confidence": 0.0,
+      "rule_ids": [],
+      "notes": [
+        "No modal verb (can/may/must/cannot...) found: not an access rule."
+      ]
+    },
+    {
+      "index": 1,
+      "text": "Tellers can approve wire transfers.",
+      "status": "translated",
+      "engine": "rules",
+      "confidence": 1.0,
+      "rule_ids": [
+        "r1"
+      ],
+      "notes": []
+    },
+    {
+      "index": 2,
+      "text": "Tellers cannot approve wire transfers over $10,000.",
+      "status": "translated",
+      "engine": "rules",
+      "confidence": 1.0,
+      "rule_ids": [
+        "r2"
+      ],
+      "notes": []
+    },
+    {
+      "index": 3,
+      "text": "Branch managers can approve wire transfers up to $250,000.",
+      "status": "translated",
+      "engine": "rules",
+      "confidence": 1.0,
+      "rule_ids": [
+        "r3"
+      ],
+      "notes": []
+    },
+    {
+      "index": 4,
+      "text": "Only compliance officers can view suspicious activity reports.",
+      "status": "translated",
+      "engine": "rules",
+      "confidence": 1.0,
+      "rule_ids": [
+        "r4",
+        "r5"
+      ],
+      "notes": []
+    },
+    {
+      "index": 5,
+      "text": "Auditors can read audit logs.",
+      "status": "translated",
+      "engine": "rules",
+      "confidence": 1.0,
+      "rule_ids": [
+        "r6"
+      ],
+      "notes": []
+    },
+    {
+      "index": 6,
+      "text": "Audit logs may be viewed by auditors.",
+      "status": "translated",
+      "engine": "rules",
+      "confidence": 1.0,
+      "rule_ids": [
+        "r7"
+      ],
+      "notes": []
+    },
+    {
+      "index": 7,
+      "text": "Nobody may delete audit logs.",
+      "status": "translated",
+      "engine": "rules",
+      "confidence": 1.0,
+      "rule_ids": [
+        "r8"
+      ],
+      "notes": []
+    },
+    {
+      "index": 8,
+      "text": "Contractors cannot access customer accounts unless they are on the corporate network.",
+      "status": "translated",
+      "engine": "rules",
+      "confidence": 1.0,
+      "rule_ids": [
+        "r9",
+        "r10"
+      ],
+      "notes": []
+    },
+    {
+      "index": 9,
+      "text": "Customer support agents can view customer accounts during business hours.",
+      "status": "translated",
+      "engine": "rules",
+      "confidence": 1.0,
+      "rule_ids": [
+        "r11"
+      ],
+      "notes": []
+    },
+    {
+      "index": 10,
+      "text": "Customer support agents can update customer accounts after 8pm.",
+      "status": "translated",
+      "engine": "rules",
+      "confidence": 1.0,
+      "rule_ids": [
+        "r12"
+      ],
+      "notes": []
+    },
+    {
+      "index": 11,
+      "text": "Customer support agents can update customer accounts before 6am.",
+      "status": "translated",
+      "engine": "rules",
+      "confidence": 1.0,
+      "rule_ids": [
+        "r13"
+      ],
+      "notes": []
+    },
+    {
+      "index": 12,
+      "text": "Analysts with clearance level 3 or higher can read restricted documents.",
+      "status": "translated",
+      "engine": "rules",
+      "confidence": 1.0,
+      "rule_ids": [
+        "r14"
+      ],
+      "notes": []
+    },
+    {
+      "index": 13,
+      "text": "Analysts with clearance level 2 or lower can read restricted documents unless their clearance level is below 3.",
+      "status": "translated",
+      "engine": "rules",
+      "confidence": 0.909,
+      "rule_ids": [
+        "r15",
+        "r16"
+      ],
+      "notes": []
+    },
+    {
+      "index": 14,
+      "text": "Developers can deploy to production only between 10pm and 6am.",
+      "status": "translated",
+      "engine": "rules",
+      "confidence": 1.0,
+      "rule_ids": [
+        "r17",
+        "r18"
+      ],
+      "notes": []
+    },
+    {
+      "index": 15,
+      "text": "Interns must not touch production databases, full stop.",
+      "status": "translated",
+      "engine": "rules",
+      "confidence": 0.747,
+      "rule_ids": [
+        "r19"
+      ],
+      "notes": [
+        "Learned new candidate action: touch (from 'touch')",
+        "Unrecognised words: full, stop"
+      ]
+    },
+    {
+      "index": 16,
+      "text": "Anything involving cardholder data needs a second approver from the security team.",
+      "status": "needs-review",
+      "engine": "rules",
+      "confidence": 0.0,
+      "rule_ids": [],
+      "notes": [
+        "No modal verb (can/may/must/cannot...) found: not an access rule."
+      ]
+    },
+    {
+      "index": 17,
+      "text": "Employees cannot approve their own expense reports.",
+      "status": "translated",
+      "engine": "rules",
+      "confidence": 1.0,
+      "rule_ids": [
+        "r20"
+      ],
+      "notes": []
+    },
+    {
+      "index": 18,
+      "text": "Night operators can restart payment servers after 10pm during business hours.",
+      "status": "unresolved",
+      "engine": null,
+      "confidence": 0.0,
+      "rule_ids": [],
+      "notes": [
+        "Rejected reading 'permit-condition': Conditions are contradictory; the rule can never apply.",
+        "Rejected reading 'permit': Conditions are contradictory; the rule can never apply.",
+        "Rejected reading 'permit-everyone': Conditions are contradictory; the rule can never apply.",
+        "Best sample 'permit-condition' scored 1.0 (threshold 0.6)."
+      ]
+    }
+  ],
+  "rules": [
+    {
+      "id": "r1",
+      "effect": "Permit",
+      "summary": "ALLOW users whose role is teller to perform approve on resources where type is transaction.",
+      "conditions": [
+        "subject.role == \"teller\"",
+        "resource.type == \"transaction\""
+      ],
+      "actions": [
+        "approve"
+      ],
+      "confidence": 1.0,
+      "engine": "rules",
+      "template": "permit",
+      "cedar": "// ALLOW users whose role is teller to perform approve on resources where type is transaction.\n// Source: Tellers can approve wire transfers.\n@id(\"r1\")\npermit (\n  principal,\n  action == Action::\"approve\",\n  resource\n)\nwhen {\n  (principal has role && principal.role == \"teller\") &&\n  (resource has type && resource.type == \"transaction\")\n};",
+      "rego": "# ALLOW users whose role is teller to perform approve on resources where type is transaction.\n# Source: Tellers can approve wire transfers.\nr1 if {\n\tinput.action in {\"approve\"}\n\t_eq(object.get(input, [\"subject\", \"role\"], null), \"teller\")\n\t_eq(object.get(input, [\"resource\", \"type\"], null), \"transaction\")\n}"
+    },
+    {
+      "id": "r2",
+      "effect": "Deny",
+      "summary": "DENY users whose role is teller to perform approve on resources where type is transaction and amount is greater than 10000.",
+      "conditions": [
+        "subject.role == \"teller\"",
+        "resource.type == \"transaction\"",
+        "resource.amount > 10000"
+      ],
+      "actions": [
+        "approve"
+      ],
+      "confidence": 1.0,
+      "engine": "rules",
+      "template": "deny-condition",
+      "cedar": "// DENY users whose role is teller to perform approve on resources where type is transaction and amount is greater than 10000.\n// Source: Tellers cannot approve wire transfers over $10,000.\n@id(\"r2\")\nforbid (\n  principal,\n  action == Action::\"approve\",\n  resource\n)\nwhen {\n  (principal has role && principal.role == \"teller\") &&\n  (resource has type && resource.type == \"transaction\") &&\n  (resource has amount && resource.amount > 10000)\n};",
+      "rego": "# DENY users whose role is teller to perform approve on resources where type is transaction and amount is greater than 10000.\n# Source: Tellers cannot approve wire transfers over $10,000.\nr2 if {\n\tinput.action in {\"approve\"}\n\t_eq(object.get(input, [\"subject\", \"role\"], null), \"teller\")\n\t_eq(object.get(input, [\"resource\", \"type\"], null), \"transaction\")\n\t_gt(object.get(input, [\"resource\", \"amount\"], null), 10000)\n}"
+    },
+    {
+      "id": "r3",
+      "effect": "Permit",
+      "summary": "ALLOW users whose role is branch manager to perform approve on resources where type is transaction and amount is at most 250000.",
+      "conditions": [
+        "subject.role == \"branch_manager\"",
+        "resource.type == \"transaction\"",
+        "resource.amount <= 250000"
+      ],
+      "actions": [
+        "approve"
+      ],
+      "confidence": 1.0,
+      "engine": "rules",
+      "template": "permit-condition",
+      "cedar": "// ALLOW users whose role is branch manager to perform approve on resources where type is transaction and amount is at most 250000.\n// Source: Branch managers can approve wire transfers up to $250,000.\n@id(\"r3\")\npermit (\n  principal,\n  action == Action::\"approve\",\n  resource\n)\nwhen {\n  (principal has role && principal.role == \"branch_manager\") &&\n  (resource has type && resource.type == \"transaction\") &&\n  (resource has amount && resource.amount <= 250000)\n};",
+      "rego": "# ALLOW users whose role is branch manager to perform approve on resources where type is transaction and amount is at most 250000.\n# Source: Branch managers can approve wire transfers up to $250,000.\nr3 if {\n\tinput.action in {\"approve\"}\n\t_eq(object.get(input, [\"subject\", \"role\"], null), \"branch_manager\")\n\t_eq(object.get(input, [\"resource\", \"type\"], null), \"transaction\")\n\t_lte(object.get(input, [\"resource\", \"amount\"], null), 250000)\n}"
+    },
+    {
+      "id": "r4",
+      "effect": "Permit",
+      "summary": "ALLOW users whose role is compliance officer to perform read on resources where type is suspicious activity report.",
+      "conditions": [
+        "subject.role == \"compliance_officer\"",
+        "resource.type == \"suspicious_activity_report\""
+      ],
+      "actions": [
+        "read"
+      ],
+      "confidence": 1.0,
+      "engine": "rules",
+      "template": "only-subject",
+      "cedar": "// ALLOW users whose role is compliance officer to perform read on resources where type is suspicious activity report.\n// Source: Only compliance officers can view suspicious activity reports.\n@id(\"r4\")\npermit (\n  principal,\n  action == Action::\"read\",\n  resource\n)\nwhen {\n  (principal has role && principal.role == \"compliance_officer\") &&\n  (resource has type && resource.type == \"suspicious_activity_report\")\n};",
+      "rego": "# ALLOW users whose role is compliance officer to perform read on resources where type is suspicious activity report.\n# Source: Only compliance officers can view suspicious activity reports.\nr4 if {\n\tinput.action in {\"read\"}\n\t_eq(object.get(input, [\"subject\", \"role\"], null), \"compliance_officer\")\n\t_eq(object.get(input, [\"resource\", \"type\"], null), \"suspicious_activity_report\")\n}"
+    },
+    {
+      "id": "r5",
+      "effect": "Deny",
+      "summary": "DENY users whose role is not compliance officer to perform read on resources where type is suspicious activity report.",
+      "conditions": [
+        "subject.role != \"compliance_officer\"",
+        "resource.type == \"suspicious_activity_report\""
+      ],
+      "actions": [
+        "read"
+      ],
+      "confidence": 1.0,
+      "engine": "rules",
+      "template": "only-subject",
+      "cedar": "// DENY users whose role is not compliance officer to perform read on resources where type is suspicious activity report.\n// Source: Only compliance officers can view suspicious activity reports.\n@id(\"r5\")\nforbid (\n  principal,\n  action == Action::\"read\",\n  resource\n)\nwhen {\n  !(principal has role && principal.role == \"compliance_officer\") &&\n  (resource has type && resource.type == \"suspicious_activity_report\")\n};",
+      "rego": "# DENY users whose role is not compliance officer to perform read on resources where type is suspicious activity report.\n# Source: Only compliance officers can view suspicious activity reports.\nr5 if {\n\tinput.action in {\"read\"}\n\tnot _eq(object.get(input, [\"subject\", \"role\"], null), \"compliance_officer\")\n\t_eq(object.get(input, [\"resource\", \"type\"], null), \"suspicious_activity_report\")\n}"
+    },
+    {
+      "id": "r6",
+      "effect": "Permit",
+      "summary": "ALLOW users whose role is auditor to perform read on resources where type is audit log.",
+      "conditions": [
+        "subject.role == \"auditor\"",
+        "resource.type == \"audit_log\""
+      ],
+      "actions": [
+        "read"
+      ],
+      "confidence": 1.0,
+      "engine": "rules",
+      "template": "permit",
+      "cedar": "// ALLOW users whose role is auditor to perform read on resources where type is audit log.\n// Source: Auditors can read audit logs.\n@id(\"r6\")\npermit (\n  principal,\n  action == Action::\"read\",\n  resource\n)\nwhen {\n  (principal has role && principal.role == \"auditor\") &&\n  (resource has type && resource.type == \"audit_log\")\n};",
+      "rego": "# ALLOW users whose role is auditor to perform read on resources where type is audit log.\n# Source: Auditors can read audit logs.\nr6 if {\n\tinput.action in {\"read\"}\n\t_eq(object.get(input, [\"subject\", \"role\"], null), \"auditor\")\n\t_eq(object.get(input, [\"resource\", \"type\"], null), \"audit_log\")\n}"
+    },
+    {
+      "id": "r7",
+      "effect": "Permit",
+      "summary": "ALLOW users whose role is auditor to perform read on resources where type is audit log.",
+      "conditions": [
+        "subject.role == \"auditor\"",
+        "resource.type == \"audit_log\""
+      ],
+      "actions": [
+        "read"
+      ],
+      "confidence": 1.0,
+      "engine": "rules",
+      "template": "permit",
+      "cedar": "// ALLOW users whose role is auditor to perform read on resources where type is audit log.\n// Source: Audit logs may be viewed by auditors.\n@id(\"r7\")\npermit (\n  principal,\n  action == Action::\"read\",\n  resource\n)\nwhen {\n  (principal has role && principal.role == \"auditor\") &&\n  (resource has type && resource.type == \"audit_log\")\n};",
+      "rego": "# ALLOW users whose role is auditor to perform read on resources where type is audit log.\n# Source: Audit logs may be viewed by auditors.\nr7 if {\n\tinput.action in {\"read\"}\n\t_eq(object.get(input, [\"subject\", \"role\"], null), \"auditor\")\n\t_eq(object.get(input, [\"resource\", \"type\"], null), \"audit_log\")\n}"
+    },
+    {
+      "id": "r8",
+      "effect": "Deny",
+      "summary": "DENY anyone to perform delete on resources where type is audit log.",
+      "conditions": [
+        "resource.type == \"audit_log\""
+      ],
+      "actions": [
+        "delete"
+      ],
+      "confidence": 1.0,
+      "engine": "rules",
+      "template": "deny-everyone",
+      "cedar": "// DENY anyone to perform delete on resources where type is audit log.\n// Source: Nobody may delete audit logs.\n@id(\"r8\")\nforbid (\n  principal,\n  action == Action::\"delete\",\n  resource\n)\nwhen {\n  (resource has type && resource.type == \"audit_log\")\n};",
+      "rego": "# DENY anyone to perform delete on resources where type is audit log.\n# Source: Nobody may delete audit logs.\nr8 if {\n\tinput.action in {\"delete\"}\n\t_eq(object.get(input, [\"resource\", \"type\"], null), \"audit_log\")\n}"
+    },
+    {
+      "id": "r9",
+      "effect": "Deny",
+      "summary": "DENY users whose employment type is contractor to perform any action on resources where type is account, when network is not corporate.",
+      "conditions": [
+        "subject.employment_type == \"contractor\"",
+        "resource.type == \"account\"",
+        "environment.network != \"corporate\""
+      ],
+      "actions": [],
+      "confidence": 1.0,
+      "engine": "rules",
+      "template": "deny-unless",
+      "cedar": "// DENY users whose employment type is contractor to perform any action on resources where type is account, when network is not corporate.\n// Source: Contractors cannot access customer accounts unless they are on the corporate network.\n@id(\"r9\")\nforbid (\n  principal,\n  action,\n  resource\n)\nwhen {\n  (principal has employment_type && principal.employment_type == \"contractor\") &&\n  (resource has type && resource.type == \"account\") &&\n  !(context has network && context.network == \"corporate\")\n};",
+      "rego": "# DENY users whose employment type is contractor to perform any action on resources where type is account, when network is not corporate.\n# Source: Contractors cannot access customer accounts unless they are on the corporate network.\nr9 if {\n\t_eq(object.get(input, [\"subject\", \"employment_type\"], null), \"contractor\")\n\t_eq(object.get(input, [\"resource\", \"type\"], null), \"account\")\n\tnot _eq(object.get(input, [\"environment\", \"network\"], null), \"corporate\")\n}"
+    },
+    {
+      "id": "r10",
+      "effect": "Permit",
+      "summary": "ALLOW users whose employment type is contractor to perform any action on resources where type is account, when network is corporate.",
+      "conditions": [
+        "subject.employment_type == \"contractor\"",
+        "resource.type == \"account\"",
+        "environment.network == \"corporate\""
+      ],
+      "actions": [],
+      "confidence": 1.0,
+      "engine": "rules",
+      "template": "deny-unless",
+      "cedar": "// ALLOW users whose employment type is contractor to perform any action on resources where type is account, when network is corporate.\n// Source: Contractors cannot access customer accounts unless they are on the corporate network.\n@id(\"r10\")\npermit (\n  principal,\n  action,\n  resource\n)\nwhen {\n  (principal has employment_type && principal.employment_type == \"contractor\") &&\n  (resource has type && resource.type == \"account\") &&\n  (context has network && context.network == \"corporate\")\n};",
+      "rego": "# ALLOW users whose employment type is contractor to perform any action on resources where type is account, when network is corporate.\n# Source: Contractors cannot access customer accounts unless they are on the corporate network.\nr10 if {\n\t_eq(object.get(input, [\"subject\", \"employment_type\"], null), \"contractor\")\n\t_eq(object.get(input, [\"resource\", \"type\"], null), \"account\")\n\t_eq(object.get(input, [\"environment\", \"network\"], null), \"corporate\")\n}"
+    },
+    {
+      "id": "r11",
+      "effect": "Permit",
+      "summary": "ALLOW users whose role is support agent to perform read on resources where type is account, when the time is at or after 09:00 and the time is before 17:00.",
+      "conditions": [
+        "subject.role == \"support_agent\"",
+        "resource.type == \"account\"",
+        "environment.hour >= 9",
+        "environment.hour < 17"
+      ],
+      "actions": [
+        "read"
+      ],
+      "confidence": 1.0,
+      "engine": "rules",
+      "template": "permit-condition",
+      "cedar": "// ALLOW users whose role is support agent to perform read on resources where type is account, when the time is at or after 09:00 and the time is before 17:00.\n// Source: Customer support agents can view customer accounts during business hours.\n@id(\"r11\")\npermit (\n  principal,\n  action == Action::\"read\",\n  resource\n)\nwhen {\n  (principal has role && principal.role == \"support_agent\") &&\n  (resource has type && resource.type == \"account\") &&\n  (context has hour && context.hour >= 9) &&\n  (context has hour && context.hour < 17)\n};",
+      "rego": "# ALLOW users whose role is support agent to perform read on resources where type is account, when the time is at or after 09:00 and the time is before 17:00.\n# Source: Customer support agents can view customer accounts during business hours.\nr11 if {\n\tinput.action in {\"read\"}\n\t_eq(object.get(input, [\"subject\", \"role\"], null), \"support_agent\")\n\t_eq(object.get(input, [\"resource\", \"type\"], null), \"account\")\n\t_gte(object.get(input, [\"environment\", \"hour\"], null), 9)\n\t_lt(object.get(input, [\"environment\", \"hour\"], null), 17)\n}"
+    },
+    {
+      "id": "r12",
+      "effect": "Permit",
+      "summary": "ALLOW users whose role is support agent to perform write on resources where type is account, when the time is at or after 20:00.",
+      "conditions": [
+        "subject.role == \"support_agent\"",
+        "resource.type == \"account\"",
+        "environment.hour >= 20"
+      ],
+      "actions": [
+        "write"
+      ],
+      "confidence": 1.0,
+      "engine": "rules",
+      "template": "permit-condition",
+      "cedar": "// ALLOW users whose role is support agent to perform write on resources where type is account, when the time is at or after 20:00.\n// Source: Customer support agents can update customer accounts after 8pm.\n@id(\"r12\")\npermit (\n  principal,\n  action == Action::\"write\",\n  resource\n)\nwhen {\n  (principal has role && principal.role == \"support_agent\") &&\n  (resource has type && resource.type == \"account\") &&\n  (context has hour && context.hour >= 20)\n};",
+      "rego": "# ALLOW users whose role is support agent to perform write on resources where type is account, when the time is at or after 20:00.\n# Source: Customer support agents can update customer accounts after 8pm.\nr12 if {\n\tinput.action in {\"write\"}\n\t_eq(object.get(input, [\"subject\", \"role\"], null), \"support_agent\")\n\t_eq(object.get(input, [\"resource\", \"type\"], null), \"account\")\n\t_gte(object.get(input, [\"environment\", \"hour\"], null), 20)\n}"
+    },
+    {
+      "id": "r13",
+      "effect": "Permit",
+      "summary": "ALLOW users whose role is support agent to perform write on resources where type is account, when the time is before 06:00.",
+      "conditions": [
+        "subject.role == \"support_agent\"",
+        "resource.type == \"account\"",
+        "environment.hour < 6"
+      ],
+      "actions": [
+        "write"
+      ],
+      "confidence": 1.0,
+      "engine": "rules",
+      "template": "permit-condition",
+      "cedar": "// ALLOW users whose role is support agent to perform write on resources where type is account, when the time is before 06:00.\n// Source: Customer support agents can update customer accounts before 6am.\n@id(\"r13\")\npermit (\n  principal,\n  action == Action::\"write\",\n  resource\n)\nwhen {\n  (principal has role && principal.role == \"support_agent\") &&\n  (resource has type && resource.type == \"account\") &&\n  (context has hour && context.hour < 6)\n};",
+      "rego": "# ALLOW users whose role is support agent to perform write on resources where type is account, when the time is before 06:00.\n# Source: Customer support agents can update customer accounts before 6am.\nr13 if {\n\tinput.action in {\"write\"}\n\t_eq(object.get(input, [\"subject\", \"role\"], null), \"support_agent\")\n\t_eq(object.get(input, [\"resource\", \"type\"], null), \"account\")\n\t_lt(object.get(input, [\"environment\", \"hour\"], null), 6)\n}"
+    },
+    {
+      "id": "r14",
+      "effect": "Permit",
+      "summary": "ALLOW users whose role is analyst and clearance is at least 3 to perform read on resources where classification is restricted and type is document.",
+      "conditions": [
+        "subject.role == \"analyst\"",
+        "subject.clearance >= 3",
+        "resource.classification == \"restricted\"",
+        "resource.type == \"document\""
+      ],
+      "actions": [
+        "read"
+      ],
+      "confidence": 1.0,
+      "engine": "rules",
+      "template": "permit-condition",
+      "cedar": "// ALLOW users whose role is analyst and clearance is at least 3 to perform read on resources where classification is restricted and type is document.\n// Source: Analysts with clearance level 3 or higher can read restricted documents.\n@id(\"r14\")\npermit (\n  principal,\n  action == Action::\"read\",\n  resource\n)\nwhen {\n  (principal has role && principal.role == \"analyst\") &&\n  (principal has clearance && principal.clearance >= 3) &&\n  (resource has classification && resource.classification == \"restricted\") &&\n  (resource has type && resource.type == \"document\")\n};",
+      "rego": "# ALLOW users whose role is analyst and clearance is at least 3 to perform read on resources where classification is restricted and type is document.\n# Source: Analysts with clearance level 3 or higher can read restricted documents.\nr14 if {\n\tinput.action in {\"read\"}\n\t_eq(object.get(input, [\"subject\", \"role\"], null), \"analyst\")\n\t_gte(object.get(input, [\"subject\", \"clearance\"], null), 3)\n\t_eq(object.get(input, [\"resource\", \"classification\"], null), \"restricted\")\n\t_eq(object.get(input, [\"resource\", \"type\"], null), \"document\")\n}"
+    },
+    {
+      "id": "r15",
+      "effect": "Permit",
+      "summary": "ALLOW users whose role is analyst and clearance is at most 2 to perform read on resources where classification is restricted and type is document.",
+      "conditions": [
+        "subject.role == \"analyst\"",
+        "subject.clearance <= 2",
+        "resource.classification == \"restricted\"",
+        "resource.type == \"document\""
+      ],
+      "actions": [
+        "read"
+      ],
+      "confidence": 0.909,
+      "engine": "rules",
+      "template": "permit-unless",
+      "cedar": "// ALLOW users whose role is analyst and clearance is at most 2 to perform read on resources where classification is restricted and type is document.\n// Source: Analysts with clearance level 2 or lower can read restricted documents unless their clearance level is below 3.\n@id(\"r15\")\npermit (\n  principal,\n  action == Action::\"read\",\n  resource\n)\nwhen {\n  (principal has role && principal.role == \"analyst\") &&\n  (principal has clearance && principal.clearance <= 2) &&\n  (resource has classification && resource.classification == \"restricted\") &&\n  (resource has type && resource.type == \"document\")\n};",
+      "rego": "# ALLOW users whose role is analyst and clearance is at most 2 to perform read on resources where classification is restricted and type is document.\n# Source: Analysts with clearance level 2 or lower can read restricted documents unless their clearance level is below 3.\nr15 if {\n\tinput.action in {\"read\"}\n\t_eq(object.get(input, [\"subject\", \"role\"], null), \"analyst\")\n\t_lte(object.get(input, [\"subject\", \"clearance\"], null), 2)\n\t_eq(object.get(input, [\"resource\", \"classification\"], null), \"restricted\")\n\t_eq(object.get(input, [\"resource\", \"type\"], null), \"document\")\n}"
+    },
+    {
+      "id": "r16",
+      "effect": "Deny",
+      "summary": "DENY users whose role is analyst and clearance is at most 2 and clearance is less than 3 to perform read on resources where classification is restricted and type is document.",
+      "conditions": [
+        "subject.role == \"analyst\"",
+        "subject.clearance <= 2",
+        "subject.clearance < 3",
+        "resource.classification == \"restricted\"",
+        "resource.type == \"document\""
+      ],
+      "actions": [
+        "read"
+      ],
+      "confidence": 0.909,
+      "engine": "rules",
+      "template": "permit-unless",
+      "cedar": "// DENY users whose role is analyst and clearance is at most 2 and clearance is less than 3 to perform read on resources where classification is restricted and type is document.\n// Source: Analysts with clearance level 2 or lower can read restricted documents unless their clearance level is below 3.\n@id(\"r16\")\nforbid (\n  principal,\n  action == Action::\"read\",\n  resource\n)\nwhen {\n  (principal has role && principal.role == \"analyst\") &&\n  (principal has clearance && principal.clearance <= 2) &&\n  (principal has clearance && principal.clearance < 3) &&\n  (resource has classification && resource.classification == \"restricted\") &&\n  (resource has type && resource.type == \"document\")\n};",
+      "rego": "# DENY users whose role is analyst and clearance is at most 2 and clearance is less than 3 to perform read on resources where classification is restricted and type is document.\n# Source: Analysts with clearance level 2 or lower can read restricted documents unless their clearance level is below 3.\nr16 if {\n\tinput.action in {\"read\"}\n\t_eq(object.get(input, [\"subject\", \"role\"], null), \"analyst\")\n\t_lte(object.get(input, [\"subject\", \"clearance\"], null), 2)\n\t_lt(object.get(input, [\"subject\", \"clearance\"], null), 3)\n\t_eq(object.get(input, [\"resource\", \"classification\"], null), \"restricted\")\n\t_eq(object.get(input, [\"resource\", \"type\"], null), \"document\")\n}"
+    },
+    {
+      "id": "r17",
+      "effect": "Permit",
+      "summary": "ALLOW users whose role is developer to perform deploy on resources where tier is production, when the time is outside 06:00-22:00.",
+      "conditions": [
+        "subject.role == \"developer\"",
+        "resource.tier == \"production\"",
+        "environment.hour not in [6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21]"
+      ],
+      "actions": [
+        "deploy"
+      ],
+      "confidence": 1.0,
+      "engine": "rules",
+      "template": "only-condition",
+      "cedar": "// ALLOW users whose role is developer to perform deploy on resources where tier is production, when the time is outside 06:00-22:00.\n// Source: Developers can deploy to production only between 10pm and 6am.\n@id(\"r17\")\npermit (\n  principal,\n  action == Action::\"deploy\",\n  resource\n)\nwhen {\n  (principal has role && principal.role == \"developer\") &&\n  (resource has tier && resource.tier == \"production\") &&\n  !(context has hour && [6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21].contains(context.hour))\n};",
+      "rego": "# ALLOW users whose role is developer to perform deploy on resources where tier is production, when the time is outside 06:00-22:00.\n# Source: Developers can deploy to production only between 10pm and 6am.\nr17 if {\n\tinput.action in {\"deploy\"}\n\t_eq(object.get(input, [\"subject\", \"role\"], null), \"developer\")\n\t_eq(object.get(input, [\"resource\", \"tier\"], null), \"production\")\n\tnot _in(object.get(input, [\"environment\", \"hour\"], null), {6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21})\n}"
+    },
+    {
+      "id": "r18",
+      "effect": "Deny",
+      "summary": "DENY users whose role is developer to perform deploy on resources where tier is production, when the time is within 06:00-22:00.",
+      "conditions": [
+        "subject.role == \"developer\"",
+        "resource.tier == \"production\"",
+        "environment.hour in [6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21]"
+      ],
+      "actions": [
+        "deploy"
+      ],
+      "confidence": 1.0,
+      "engine": "rules",
+      "template": "only-condition",
+      "cedar": "// DENY users whose role is developer to perform deploy on resources where tier is production, when the time is within 06:00-22:00.\n// Source: Developers can deploy to production only between 10pm and 6am.\n@id(\"r18\")\nforbid (\n  principal,\n  action == Action::\"deploy\",\n  resource\n)\nwhen {\n  (principal has role && principal.role == \"developer\") &&\n  (resource has tier && resource.tier == \"production\") &&\n  (context has hour && [6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21].contains(context.hour))\n};",
+      "rego": "# DENY users whose role is developer to perform deploy on resources where tier is production, when the time is within 06:00-22:00.\n# Source: Developers can deploy to production only between 10pm and 6am.\nr18 if {\n\tinput.action in {\"deploy\"}\n\t_eq(object.get(input, [\"subject\", \"role\"], null), \"developer\")\n\t_eq(object.get(input, [\"resource\", \"tier\"], null), \"production\")\n\t_in(object.get(input, [\"environment\", \"hour\"], null), {6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21})\n}"
+    },
+    {
+      "id": "r19",
+      "effect": "Deny",
+      "summary": "DENY users whose role is intern to perform touch on resources where tier is production and type is database.",
+      "conditions": [
+        "subject.role == \"intern\"",
+        "resource.tier == \"production\"",
+        "resource.type == \"database\""
+      ],
+      "actions": [
+        "touch"
+      ],
+      "confidence": 0.747,
+      "engine": "rules",
+      "template": "deny",
+      "cedar": "// DENY users whose role is intern to perform touch on resources where tier is production and type is database.\n// Source: Interns must not touch production databases, full stop.\n@id(\"r19\")\nforbid (\n  principal,\n  action == Action::\"touch\",\n  resource\n)\nwhen {\n  (principal has role && principal.role == \"intern\") &&\n  (resource has tier && resource.tier == \"production\") &&\n  (resource has type && resource.type == \"database\")\n};",
+      "rego": "# DENY users whose role is intern to perform touch on resources where tier is production and type is database.\n# Source: Interns must not touch production databases, full stop.\nr19 if {\n\tinput.action in {\"touch\"}\n\t_eq(object.get(input, [\"subject\", \"role\"], null), \"intern\")\n\t_eq(object.get(input, [\"resource\", \"tier\"], null), \"production\")\n\t_eq(object.get(input, [\"resource\", \"type\"], null), \"database\")\n}"
+    },
+    {
+      "id": "r20",
+      "effect": "Deny",
+      "summary": "DENY users whose employment type is employee to perform approve on resources where type is expense report and the resource belongs to them.",
+      "conditions": [
+        "subject.employment_type == \"employee\"",
+        "resource.type == \"expense_report\"",
+        "resource.owner == subject.id"
+      ],
+      "actions": [
+        "approve"
+      ],
+      "confidence": 1.0,
+      "engine": "rules",
+      "template": "deny-condition",
+      "cedar": "// DENY users whose employment type is employee to perform approve on resources where type is expense report and the resource belongs to them.\n// Source: Employees cannot approve their own expense reports.\n@id(\"r20\")\nforbid (\n  principal,\n  action == Action::\"approve\",\n  resource\n)\nwhen {\n  (principal has employment_type && principal.employment_type == \"employee\") &&\n  (resource has type && resource.type == \"expense_report\") &&\n  (resource has owner && principal has id && resource.owner == principal.id)\n};",
+      "rego": "# DENY users whose employment type is employee to perform approve on resources where type is expense report and the resource belongs to them.\n# Source: Employees cannot approve their own expense reports.\nr20 if {\n\tinput.action in {\"approve\"}\n\t_eq(object.get(input, [\"subject\", \"employment_type\"], null), \"employee\")\n\t_eq(object.get(input, [\"resource\", \"type\"], null), \"expense_report\")\n\t_shares(object.get(input, [\"resource\", \"owner\"], null), object.get(input, [\"subject\", \"id\"], null))\n}"
+    }
+  ],
+  "findings": [
+    {
+      "kind": "unsatisfiable",
+      "severity": "high",
+      "title": "Impossible condition: rule can never apply",
+      "message": "Sentence 18 states conditions that can never all hold at once, so no enforceable rule exists for it (Rejected reading 'permit-condition': Conditions are contradictory; the rule can never apply).",
+      "rules": [],
+      "sentences": [
+        "Night operators can restart payment servers after 10pm during business hours."
+      ],
+      "request": null,
+      "outcome": null,
+      "determining_rules": [],
+      "recommendation": "Rewrite the conditions. As written this control is never enforced, so the access it was meant to grant or block falls through to other rules or the default."
+    },
+    {
+      "kind": "conflict",
+      "severity": "medium",
+      "title": "Conflicting rules",
+      "message": "r1 (Permit) and r2 (Deny) can both apply to the same request; r2 wins under deny-overrides.",
+      "rules": [
+        "r1",
+        "r2"
+      ],
+      "sentences": [
+        "Tellers can approve wire transfers.",
+        "Tellers cannot approve wire transfers over $10,000."
+      ],
+      "request": {
+        "subject": {
+          "role": "teller"
+        },
+        "action": "approve",
+        "resource": {
+          "type": "transaction",
+          "amount": 10001
+        },
+        "environment": {}
+      },
+      "outcome": "Deny",
+      "determining_rules": [
+        "r2"
+      ],
+      "recommendation": "Decide which statement should win and say so in the written policy (for example with 'except' or 'unless'), or narrow one of the rules so they no longer overlap."
+    },
+    {
+      "kind": "possible-requirement",
+      "severity": "medium",
+      "title": "Possible requirement not translated",
+      "message": "Sentence 16 was classified as not being an access rule, but its wording suggests a requirement.",
+      "rules": [],
+      "sentences": [
+        "Anything involving cardholder data needs a second approver from the security team."
+      ],
+      "request": null,
+      "outcome": null,
+      "determining_rules": [],
+      "recommendation": "Confirm whether this sentence is a control. If it is, rephrase it as an access rule or translate it with the Claude engine; it is not represented in the output."
+    },
+    {
+      "kind": "low-confidence",
+      "severity": "low",
+      "title": "Low-confidence translation",
+      "message": "r19 was translated with confidence 0.75 (review threshold 0.85): DENY users whose role is intern to perform touch on resources where tier is production and type is database.",
+      "rules": [
+        "r19"
+      ],
+      "sentences": [
+        "Interns must not touch production databases, full stop."
+      ],
+      "request": null,
+      "outcome": null,
+      "determining_rules": [],
+      "recommendation": "Have a policy owner confirm the plain-English reading of this rule."
+    },
+    {
+      "kind": "redundant",
+      "severity": "low",
+      "title": "Redundant rule",
+      "message": "r7 is redundant: every request it matches is already matched by r6 with the same effect.",
+      "rules": [
+        "r7",
+        "r6"
+      ],
+      "sentences": [
+        "Audit logs may be viewed by auditors.",
+        "Auditors can read audit logs."
+      ],
+      "request": null,
+      "outcome": null,
+      "determining_rules": [],
+      "recommendation": "Remove or merge the duplicate statement so that a later edit to one copy cannot silently diverge from the other."
+    },
+    {
+      "kind": "silent",
+      "severity": "low",
+      "title": "Policy is silent for some requests (no default decision)",
+      "message": "No rule applies to the example request and the policy states no default, so the outcome depends on how the enforcement point treats NotApplicable.",
+      "rules": [],
+      "sentences": [],
+      "request": {
+        "subject": {
+          "role": "analyst",
+          "employment_type": "contractor",
+          "clearance": 3,
+          "id": "u1"
+        },
+        "action": "delete",
+        "resource": {
+          "type": "transaction",
+          "amount": 9999,
+          "classification": "zz_other",
+          "owner": "u2"
+        },
+        "environment": {
+          "network": "corporate"
+        }
+      },
+      "outcome": "NotApplicable",
+      "determining_rules": [],
+      "recommendation": "State a default such as 'All other access is denied.' so that unlisted requests have a defined, auditable outcome."
+    },
+    {
+      "kind": "exception",
+      "severity": "info",
+      "title": "Exception stated in the same sentence (by design)",
+      "message": "r15 and r16 overlap by design (an exception stated in the same sentence); r16 wins under deny-overrides.",
+      "rules": [
+        "r15",
+        "r16"
+      ],
+      "sentences": [
+        "Analysts with clearance level 2 or lower can read restricted documents unless their clearance level is below 3."
+      ],
+      "request": {
+        "subject": {
+          "role": "analyst",
+          "clearance": 2
+        },
+        "action": "read",
+        "resource": {
+          "classification": "restricted",
+          "type": "document"
+        },
+        "environment": {}
+      },
+      "outcome": "Deny",
+      "determining_rules": [
+        "r16"
+      ],
+      "recommendation": "No action needed."
+    },
+    {
+      "kind": "overlap",
+      "severity": "info",
+      "title": "Overlapping rules on different attributes",
+      "message": "r10 (Permit) and r18 (Deny) constrain different attributes but both apply to a request like the example; r18 wins under deny-overrides.",
+      "rules": [
+        "r10",
+        "r18"
+      ],
+      "sentences": [
+        "Contractors cannot access customer accounts unless they are on the corporate network.",
+        "Developers can deploy to production only between 10pm and 6am."
+      ],
+      "request": {
+        "subject": {
+          "employment_type": "contractor",
+          "role": "developer"
+        },
+        "action": "deploy",
+        "resource": {
+          "type": "account",
+          "tier": "production"
+        },
+        "environment": {
+          "network": "corporate",
+          "hour": 10
+        }
+      },
+      "outcome": "Deny",
+      "determining_rules": [
+        "r18"
+      ],
+      "recommendation": "No action needed if the precedence shown is intended."
+    },
+    {
+      "kind": "overlap",
+      "severity": "info",
+      "title": "Overlapping rules on different attributes",
+      "message": "r9 (Deny) and r11 (Permit) constrain different attributes but both apply to a request like the example; r9 wins under deny-overrides.",
+      "rules": [
+        "r9",
+        "r11"
+      ],
+      "sentences": [
+        "Contractors cannot access customer accounts unless they are on the corporate network.",
+        "Customer support agents can view customer accounts during business hours."
+      ],
+      "request": {
+        "subject": {
+          "employment_type": "contractor",
+          "role": "support_agent"
+        },
+        "action": "read",
+        "resource": {
+          "type": "account"
+        },
+        "environment": {
+          "hour": 9
+        }
+      },
+      "outcome": "Deny",
+      "determining_rules": [
+        "r9"
+      ],
+      "recommendation": "No action needed if the precedence shown is intended."
+    },
+    {
+      "kind": "overlap",
+      "severity": "info",
+      "title": "Overlapping rules on different attributes",
+      "message": "r9 (Deny) and r12 (Permit) constrain different attributes but both apply to a request like the example; r9 wins under deny-overrides.",
+      "rules": [
+        "r9",
+        "r12"
+      ],
+      "sentences": [
+        "Contractors cannot access customer accounts unless they are on the corporate network.",
+        "Customer support agents can update customer accounts after 8pm."
+      ],
+      "request": {
+        "subject": {
+          "employment_type": "contractor",
+          "role": "support_agent"
+        },
+        "action": "write",
+        "resource": {
+          "type": "account"
+        },
+        "environment": {
+          "hour": 20
+        }
+      },
+      "outcome": "Deny",
+      "determining_rules": [
+        "r9"
+      ],
+      "recommendation": "No action needed if the precedence shown is intended."
+    },
+    {
+      "kind": "overlap",
+      "severity": "info",
+      "title": "Overlapping rules on different attributes",
+      "message": "r9 (Deny) and r13 (Permit) constrain different attributes but both apply to a request like the example; r9 wins under deny-overrides.",
+      "rules": [
+        "r9",
+        "r13"
+      ],
+      "sentences": [
+        "Contractors cannot access customer accounts unless they are on the corporate network.",
+        "Customer support agents can update customer accounts before 6am."
+      ],
+      "request": {
+        "subject": {
+          "employment_type": "contractor",
+          "role": "support_agent"
+        },
+        "action": "write",
+        "resource": {
+          "type": "account"
+        },
+        "environment": {
+          "hour": 5
+        }
+      },
+      "outcome": "Deny",
+      "determining_rules": [
+        "r9"
+      ],
+      "recommendation": "No action needed if the precedence shown is intended."
+    },
+    {
+      "kind": "overlap",
+      "severity": "info",
+      "title": "Overlapping rules on different attributes",
+      "message": "r9 (Deny) and r17 (Permit) constrain different attributes but both apply to a request like the example; r9 wins under deny-overrides.",
+      "rules": [
+        "r9",
+        "r17"
+      ],
+      "sentences": [
+        "Contractors cannot access customer accounts unless they are on the corporate network.",
+        "Developers can deploy to production only between 10pm and 6am."
+      ],
+      "request": {
+        "subject": {
+          "employment_type": "contractor",
+          "role": "developer"
+        },
+        "action": "deploy",
+        "resource": {
+          "type": "account",
+          "tier": "production"
+        },
+        "environment": {
+          "hour": 0
+        }
+      },
+      "outcome": "Deny",
+      "determining_rules": [
+        "r9"
+      ],
+      "recommendation": "No action needed if the precedence shown is intended."
+    }
+  ],
+  "verification": [
+    {
+      "target": "Cedar (cedarpy engine)",
+      "status": "pass",
+      "detail": "300/300 randomized requests decided identically",
+      "checked": 300,
+      "mismatches": 0
+    },
+    {
+      "target": "Rego (OPA CLI)",
+      "status": "pass",
+      "detail": "300/300 randomized requests decided identically",
+      "checked": 300,
+      "mismatches": 0
+    },
+    {
+      "target": "XACML 3.0 structure",
+      "status": "pass",
+      "detail": "well-formed; required elements, attributes and ordering present",
+      "checked": 0,
+      "mismatches": 0
+    },
+    {
+      "target": "XACML 3.0 OASIS schema",
+      "status": "pass",
+      "detail": "valid against xacml-core-v3-schema-wd-17.xsd",
+      "checked": 0,
+      "mismatches": 0
+    }
+  ],
+  "artifacts": {
+    "cedar": "// Cedar policies generated by Raivana for policy 'northwind-payments-policy'\n// Fingerprint 97fb9510b3f53b21\n// Cedar semantics: forbid overrides permit; requests that match no permit are denied.\n\n// ALLOW users whose role is teller to perform approve on resources where type is transaction.\n// Source: Tellers can approve wire transfers.\n@id(\"r1\")\npermit (\n  principal,\n  action == Action::\"approve\",\n  resource\n)\nwhen {\n  (principal has role && principal.role == \"teller\") &&\n  (resource has type && resource.type == \"transaction\")\n};\n\n// DENY users whose role is teller to perform approve on resources where type is transaction and amount is greater than 10000.\n// Source: Tellers cannot approve wire transfers over $10,000.\n@id(\"r2\")\nforbid (\n  principal,\n  action == Action::\"approve\",\n  resource\n)\nwhen {\n  (principal has role && principal.role == \"teller\") &&\n  (resource has type && resource.type == \"transaction\") &&\n  (resource has amount && resource.amount > 10000)\n};\n\n// ALLOW users whose role is branch manager to perform approve on resources where type is transaction and amount is at most 250000.\n// Source: Branch managers can approve wire transfers up to $250,000.\n@id(\"r3\")\npermit (\n  principal,\n  action == Action::\"approve\",\n  resource\n)\nwhen {\n  (principal has role && principal.role == \"branch_manager\") &&\n  (resource has type && resource.type == \"transaction\") &&\n  (resource has amount && resource.amount <= 250000)\n};\n\n// ALLOW users whose role is compliance officer to perform read on resources where type is suspicious activity report.\n// Source: Only compliance officers can view suspicious activity reports.\n@id(\"r4\")\npermit (\n  principal,\n  action == Action::\"read\",\n  resource\n)\nwhen {\n  (principal has role && principal.role == \"compliance_officer\") &&\n  (resource has type && resource.type == \"suspicious_activity_report\")\n};\n\n// DENY users whose role is not compliance officer to perform read on resources where type is suspicious activity report.\n// Source: Only compliance officers can view suspicious activity reports.\n@id(\"r5\")\nforbid (\n  principal,\n  action == Action::\"read\",\n  resource\n)\nwhen {\n  !(principal has role && principal.role == \"compliance_officer\") &&\n  (resource has type && resource.type == \"suspicious_activity_report\")\n};\n\n// ALLOW users whose role is auditor to perform read on resources where type is audit log.\n// Source: Auditors can read audit logs.\n@id(\"r6\")\npermit (\n  principal,\n  action == Action::\"read\",\n  resource\n)\nwhen {\n  (principal has role && principal.role == \"auditor\") &&\n  (resource has type && resource.type == \"audit_log\")\n};\n\n// ALLOW users whose role is auditor to perform read on resources where type is audit log.\n// Source: Audit logs may be viewed by auditors.\n@id(\"r7\")\npermit (\n  principal,\n  action == Action::\"read\",\n  resource\n)\nwhen {\n  (principal has role && principal.role == \"auditor\") &&\n  (resource has type && resource.type == \"audit_log\")\n};\n\n// DENY anyone to perform delete on resources where type is audit log.\n// Source: Nobody may delete audit logs.\n@id(\"r8\")\nforbid (\n  principal,\n  action == Action::\"delete\",\n  resource\n)\nwhen {\n  (resource has type && resource.type == \"audit_log\")\n};\n\n// DENY users whose employment type is contractor to perform any action on resources where type is account, when network is not corporate.\n// Source: Contractors cannot access customer accounts unless they are on the corporate network.\n@id(\"r9\")\nforbid (\n  principal,\n  action,\n  resource\n)\nwhen {\n  (principal has employment_type && principal.employment_type == \"contractor\") &&\n  (resource has type && resource.type == \"account\") &&\n  !(context has network && context.network == \"corporate\")\n};\n\n// ALLOW users whose employment type is contractor to perform any action on resources where type is account, when network is corporate.\n// Source: Contractors cannot access customer accounts unless they are on the corporate network.\n@id(\"r10\")\npermit (\n  principal,\n  action,\n  resource\n)\nwhen {\n  (principal has employment_type && principal.employment_type == \"contractor\") &&\n  (resource has type && resource.type == \"account\") &&\n  (context has network && context.network == \"corporate\")\n};\n\n// ALLOW users whose role is support agent to perform read on resources where type is account, when the time is at or after 09:00 and the time is before 17:00.\n// Source: Customer support agents can view customer accounts during business hours.\n@id(\"r11\")\npermit (\n  principal,\n  action == Action::\"read\",\n  resource\n)\nwhen {\n  (principal has role && principal.role == \"support_agent\") &&\n  (resource has type && resource.type == \"account\") &&\n  (context has hour && context.hour >= 9) &&\n  (context has hour && context.hour < 17)\n};\n\n// ALLOW users whose role is support agent to perform write on resources where type is account, when the time is at or after 20:00.\n// Source: Customer support agents can update customer accounts after 8pm.\n@id(\"r12\")\npermit (\n  principal,\n  action == Action::\"write\",\n  resource\n)\nwhen {\n  (principal has role && principal.role == \"support_agent\") &&\n  (resource has type && resource.type == \"account\") &&\n  (context has hour && context.hour >= 20)\n};\n\n// ALLOW users whose role is support agent to perform write on resources where type is account, when the time is before 06:00.\n// Source: Customer support agents can update customer accounts before 6am.\n@id(\"r13\")\npermit (\n  principal,\n  action == Action::\"write\",\n  resource\n)\nwhen {\n  (principal has role && principal.role == \"support_agent\") &&\n  (resource has type && resource.type == \"account\") &&\n  (context has hour && context.hour < 6)\n};\n\n// ALLOW users whose role is analyst and clearance is at least 3 to perform read on resources where classification is restricted and type is document.\n// Source: Analysts with clearance level 3 or higher can read restricted documents.\n@id(\"r14\")\npermit (\n  principal,\n  action == Action::\"read\",\n  resource\n)\nwhen {\n  (principal has role && principal.role == \"analyst\") &&\n  (principal has clearance && principal.clearance >= 3) &&\n  (resource has classification && resource.classification == \"restricted\") &&\n  (resource has type && resource.type == \"document\")\n};\n\n// ALLOW users whose role is analyst and clearance is at most 2 to perform read on resources where classification is restricted and type is document.\n// Source: Analysts with clearance level 2 or lower can read restricted documents unless their clearance level is below 3.\n@id(\"r15\")\npermit (\n  principal,\n  action == Action::\"read\",\n  resource\n)\nwhen {\n  (principal has role && principal.role == \"analyst\") &&\n  (principal has clearance && principal.clearance <= 2) &&\n  (resource has classification && resource.classification == \"restricted\") &&\n  (resource has type && resource.type == \"document\")\n};\n\n// DENY users whose role is analyst and clearance is at most 2 and clearance is less than 3 to perform read on resources where classification is restricted and type is document.\n// Source: Analysts with clearance level 2 or lower can read restricted documents unless their clearance level is below 3.\n@id(\"r16\")\nforbid (\n  principal,\n  action == Action::\"read\",\n  resource\n)\nwhen {\n  (principal has role && principal.role == \"analyst\") &&\n  (principal has clearance && principal.clearance <= 2) &&\n  (principal has clearance && principal.clearance < 3) &&\n  (resource has classification && resource.classification == \"restricted\") &&\n  (resource has type && resource.type == \"document\")\n};\n\n// ALLOW users whose role is developer to perform deploy on resources where tier is production, when the time is outside 06:00-22:00.\n// Source: Developers can deploy to production only between 10pm and 6am.\n@id(\"r17\")\npermit (\n  principal,\n  action == Action::\"deploy\",\n  resource\n)\nwhen {\n  (principal has role && principal.role == \"developer\") &&\n  (resource has tier && resource.tier == \"production\") &&\n  !(context has hour && [6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21].contains(context.hour))\n};\n\n// DENY users whose role is developer to perform deploy on resources where tier is production, when the time is within 06:00-22:00.\n// Source: Developers can deploy to production only between 10pm and 6am.\n@id(\"r18\")\nforbid (\n  principal,\n  action == Action::\"deploy\",\n  resource\n)\nwhen {\n  (principal has role && principal.role == \"developer\") &&\n  (resource has tier && resource.tier == \"production\") &&\n  (context has hour && [6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21].contains(context.hour))\n};\n\n// DENY users whose role is intern to perform touch on resources where tier is production and type is database.\n// Source: Interns must not touch production databases, full stop.\n@id(\"r19\")\nforbid (\n  principal,\n  action == Action::\"touch\",\n  resource\n)\nwhen {\n  (principal has role && principal.role == \"intern\") &&\n  (resource has tier && resource.tier == \"production\") &&\n  (resource has type && resource.type == \"database\")\n};\n\n// DENY users whose employment type is employee to perform approve on resources where type is expense report and the resource belongs to them.\n// Source: Employees cannot approve their own expense reports.\n@id(\"r20\")\nforbid (\n  principal,\n  action == Action::\"approve\",\n  resource\n)\nwhen {\n  (principal has employment_type && principal.employment_type == \"employee\") &&\n  (resource has type && resource.type == \"expense_report\") &&\n  (resource has owner && principal has id && resource.owner == principal.id)\n};\n",
+    "rego": "# Rego policy generated by Raivana for policy 'northwind-payments-policy'\n# Fingerprint 97fb9510b3f53b21 | combining: deny-overrides\npackage raivana.northwind_payments_policy\n\nimport rego.v1\n\ndefault allow := false\n\nallow if decision == \"Permit\"\n\n# ALLOW users whose role is teller to perform approve on resources where type is transaction.\n# Source: Tellers can approve wire transfers.\nr1 if {\n\tinput.action in {\"approve\"}\n\t_eq(object.get(input, [\"subject\", \"role\"], null), \"teller\")\n\t_eq(object.get(input, [\"resource\", \"type\"], null), \"transaction\")\n}\n\n# DENY users whose role is teller to perform approve on resources where type is transaction and amount is greater than 10000.\n# Source: Tellers cannot approve wire transfers over $10,000.\nr2 if {\n\tinput.action in {\"approve\"}\n\t_eq(object.get(input, [\"subject\", \"role\"], null), \"teller\")\n\t_eq(object.get(input, [\"resource\", \"type\"], null), \"transaction\")\n\t_gt(object.get(input, [\"resource\", \"amount\"], null), 10000)\n}\n\n# ALLOW users whose role is branch manager to perform approve on resources where type is transaction and amount is at most 250000.\n# Source: Branch managers can approve wire transfers up to $250,000.\nr3 if {\n\tinput.action in {\"approve\"}\n\t_eq(object.get(input, [\"subject\", \"role\"], null), \"branch_manager\")\n\t_eq(object.get(input, [\"resource\", \"type\"], null), \"transaction\")\n\t_lte(object.get(input, [\"resource\", \"amount\"], null), 250000)\n}\n\n# ALLOW users whose role is compliance officer to perform read on resources where type is suspicious activity report.\n# Source: Only compliance officers can view suspicious activity reports.\nr4 if {\n\tinput.action in {\"read\"}\n\t_eq(object.get(input, [\"subject\", \"role\"], null), \"compliance_officer\")\n\t_eq(object.get(input, [\"resource\", \"type\"], null), \"suspicious_activity_report\")\n}\n\n# DENY users whose role is not compliance officer to perform read on resources where type is suspicious activity report.\n# Source: Only compliance officers can view suspicious activity reports.\nr5 if {\n\tinput.action in {\"read\"}\n\tnot _eq(object.get(input, [\"subject\", \"role\"], null), \"compliance_officer\")\n\t_eq(object.get(input, [\"resource\", \"type\"], null), \"suspicious_activity_report\")\n}\n\n# ALLOW users whose role is auditor to perform read on resources where type is audit log.\n# Source: Auditors can read audit logs.\nr6 if {\n\tinput.action in {\"read\"}\n\t_eq(object.get(input, [\"subject\", \"role\"], null), \"auditor\")\n\t_eq(object.get(input, [\"resource\", \"type\"], null), \"audit_log\")\n}\n\n# ALLOW users whose role is auditor to perform read on resources where type is audit log.\n# Source: Audit logs may be viewed by auditors.\nr7 if {\n\tinput.action in {\"read\"}\n\t_eq(object.get(input, [\"subject\", \"role\"], null), \"auditor\")\n\t_eq(object.get(input, [\"resource\", \"type\"], null), \"audit_log\")\n}\n\n# DENY anyone to perform delete on resources where type is audit log.\n# Source: Nobody may delete audit logs.\nr8 if {\n\tinput.action in {\"delete\"}\n\t_eq(object.get(input, [\"resource\", \"type\"], null), \"audit_log\")\n}\n\n# DENY users whose employment type is contractor to perform any action on resources where type is account, when network is not corporate.\n# Source: Contractors cannot access customer accounts unless they are on the corporate network.\nr9 if {\n\t_eq(object.get(input, [\"subject\", \"employment_type\"], null), \"contractor\")\n\t_eq(object.get(input, [\"resource\", \"type\"], null), \"account\")\n\tnot _eq(object.get(input, [\"environment\", \"network\"], null), \"corporate\")\n}\n\n# ALLOW users whose employment type is contractor to perform any action on resources where type is account, when network is corporate.\n# Source: Contractors cannot access customer accounts unless they are on the corporate network.\nr10 if {\n\t_eq(object.get(input, [\"subject\", \"employment_type\"], null), \"contractor\")\n\t_eq(object.get(input, [\"resource\", \"type\"], null), \"account\")\n\t_eq(object.get(input, [\"environment\", \"network\"], null), \"corporate\")\n}\n\n# ALLOW users whose role is support agent to perform read on resources where type is account, when the time is at or after 09:00 and the time is before 17:00.\n# Source: Customer support agents can view customer accounts during business hours.\nr11 if {\n\tinput.action in {\"read\"}\n\t_eq(object.get(input, [\"subject\", \"role\"], null), \"support_agent\")\n\t_eq(object.get(input, [\"resource\", \"type\"], null), \"account\")\n\t_gte(object.get(input, [\"environment\", \"hour\"], null), 9)\n\t_lt(object.get(input, [\"environment\", \"hour\"], null), 17)\n}\n\n# ALLOW users whose role is support agent to perform write on resources where type is account, when the time is at or after 20:00.\n# Source: Customer support agents can update customer accounts after 8pm.\nr12 if {\n\tinput.action in {\"write\"}\n\t_eq(object.get(input, [\"subject\", \"role\"], null), \"support_agent\")\n\t_eq(object.get(input, [\"resource\", \"type\"], null), \"account\")\n\t_gte(object.get(input, [\"environment\", \"hour\"], null), 20)\n}\n\n# ALLOW users whose role is support agent to perform write on resources where type is account, when the time is before 06:00.\n# Source: Customer support agents can update customer accounts before 6am.\nr13 if {\n\tinput.action in {\"write\"}\n\t_eq(object.get(input, [\"subject\", \"role\"], null), \"support_agent\")\n\t_eq(object.get(input, [\"resource\", \"type\"], null), \"account\")\n\t_lt(object.get(input, [\"environment\", \"hour\"], null), 6)\n}\n\n# ALLOW users whose role is analyst and clearance is at least 3 to perform read on resources where classification is restricted and type is document.\n# Source: Analysts with clearance level 3 or higher can read restricted documents.\nr14 if {\n\tinput.action in {\"read\"}\n\t_eq(object.get(input, [\"subject\", \"role\"], null), \"analyst\")\n\t_gte(object.get(input, [\"subject\", \"clearance\"], null), 3)\n\t_eq(object.get(input, [\"resource\", \"classification\"], null), \"restricted\")\n\t_eq(object.get(input, [\"resource\", \"type\"], null), \"document\")\n}\n\n# ALLOW users whose role is analyst and clearance is at most 2 to perform read on resources where classification is restricted and type is document.\n# Source: Analysts with clearance level 2 or lower can read restricted documents unless their clearance level is below 3.\nr15 if {\n\tinput.action in {\"read\"}\n\t_eq(object.get(input, [\"subject\", \"role\"], null), \"analyst\")\n\t_lte(object.get(input, [\"subject\", \"clearance\"], null), 2)\n\t_eq(object.get(input, [\"resource\", \"classification\"], null), \"restricted\")\n\t_eq(object.get(input, [\"resource\", \"type\"], null), \"document\")\n}\n\n# DENY users whose role is analyst and clearance is at most 2 and clearance is less than 3 to perform read on resources where classification is restricted and type is document.\n# Source: Analysts with clearance level 2 or lower can read restricted documents unless their clearance level is below 3.\nr16 if {\n\tinput.action in {\"read\"}\n\t_eq(object.get(input, [\"subject\", \"role\"], null), \"analyst\")\n\t_lte(object.get(input, [\"subject\", \"clearance\"], null), 2)\n\t_lt(object.get(input, [\"subject\", \"clearance\"], null), 3)\n\t_eq(object.get(input, [\"resource\", \"classification\"], null), \"restricted\")\n\t_eq(object.get(input, [\"resource\", \"type\"], null), \"document\")\n}\n\n# ALLOW users whose role is developer to perform deploy on resources where tier is production, when the time is outside 06:00-22:00.\n# Source: Developers can deploy to production only between 10pm and 6am.\nr17 if {\n\tinput.action in {\"deploy\"}\n\t_eq(object.get(input, [\"subject\", \"role\"], null), \"developer\")\n\t_eq(object.get(input, [\"resource\", \"tier\"], null), \"production\")\n\tnot _in(object.get(input, [\"environment\", \"hour\"], null), {6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21})\n}\n\n# DENY users whose role is developer to perform deploy on resources where tier is production, when the time is within 06:00-22:00.\n# Source: Developers can deploy to production only between 10pm and 6am.\nr18 if {\n\tinput.action in {\"deploy\"}\n\t_eq(object.get(input, [\"subject\", \"role\"], null), \"developer\")\n\t_eq(object.get(input, [\"resource\", \"tier\"], null), \"production\")\n\t_in(object.get(input, [\"environment\", \"hour\"], null), {6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21})\n}\n\n# DENY users whose role is intern to perform touch on resources where tier is production and type is database.\n# Source: Interns must not touch production databases, full stop.\nr19 if {\n\tinput.action in {\"touch\"}\n\t_eq(object.get(input, [\"subject\", \"role\"], null), \"intern\")\n\t_eq(object.get(input, [\"resource\", \"tier\"], null), \"production\")\n\t_eq(object.get(input, [\"resource\", \"type\"], null), \"database\")\n}\n\n# DENY users whose employment type is employee to perform approve on resources where type is expense report and the resource belongs to them.\n# Source: Employees cannot approve their own expense reports.\nr20 if {\n\tinput.action in {\"approve\"}\n\t_eq(object.get(input, [\"subject\", \"employment_type\"], null), \"employee\")\n\t_eq(object.get(input, [\"resource\", \"type\"], null), \"expense_report\")\n\t_shares(object.get(input, [\"resource\", \"owner\"], null), object.get(input, [\"subject\", \"id\"], null))\n}\n\n# ---------------------------------------------------------------- combining\npermit_rules contains \"r1\" if r1\npermit_rules contains \"r3\" if r3\npermit_rules contains \"r4\" if r4\npermit_rules contains \"r6\" if r6\npermit_rules contains \"r7\" if r7\npermit_rules contains \"r10\" if r10\npermit_rules contains \"r11\" if r11\npermit_rules contains \"r12\" if r12\npermit_rules contains \"r13\" if r13\npermit_rules contains \"r14\" if r14\npermit_rules contains \"r15\" if r15\npermit_rules contains \"r17\" if r17\ndeny_rules contains \"r2\" if r2\ndeny_rules contains \"r5\" if r5\ndeny_rules contains \"r8\" if r8\ndeny_rules contains \"r9\" if r9\ndeny_rules contains \"r16\" if r16\ndeny_rules contains \"r18\" if r18\ndeny_rules contains \"r19\" if r19\ndeny_rules contains \"r20\" if r20\n\ndefault decision := \"NotApplicable\"\n\ndecision := \"Deny\" if count(deny_rules) > 0\n\ndecision := \"Permit\" if {\n\tcount(deny_rules) == 0\n\tcount(permit_rules) > 0\n}\n\ndefault reasons := []\n\nreasons := sort([id | some id in deny_rules]) if count(deny_rules) > 0\n\nreasons := sort([id | some id in permit_rules]) if {\n\tcount(deny_rules) == 0\n\tcount(permit_rules) > 0\n}\n\n# ---------------------------------------------------------------- helpers\n_as_list(x) := [] if x == null\n\n_as_list(x) := x if is_array(x)\n\n_as_list(x) := [x] if {\n\tx != null\n\tnot is_array(x)\n}\n\n_eq(x, v) if {\n\tsome e in _as_list(x)\n\te == v\n}\n\n_in(x, s) if {\n\tsome e in _as_list(x)\n\te in s\n}\n\n_gt(x, v) if {\n\tsome e in _as_list(x)\n\te > v\n}\n\n_gte(x, v) if {\n\tsome e in _as_list(x)\n\te >= v\n}\n\n_lt(x, v) if {\n\tsome e in _as_list(x)\n\te < v\n}\n\n_lte(x, v) if {\n\tsome e in _as_list(x)\n\te <= v\n}\n\n_shares(a, b) if {\n\tsome e in _as_list(a)\n\te in _as_list(b)\n}\n",
+    "xacml": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<PolicySet xmlns=\"urn:oasis:names:tc:xacml:3.0:core:schema:wd-17\" PolicySetId=\"urn:raivana:policyset:northwind-payments-policy\" Version=\"1.0\" PolicyCombiningAlgId=\"urn:oasis:names:tc:xacml:3.0:policy-combining-algorithm:deny-overrides\">\n  <Description>Generated by Raivana from natural language policy. Fingerprint 97fb9510b3f53b21.</Description>\n  <Target />\n  <Policy PolicyId=\"urn:raivana:policy:northwind-payments-policy\" Version=\"1.0\" RuleCombiningAlgId=\"urn:oasis:names:tc:xacml:3.0:rule-combining-algorithm:deny-overrides\">\n    <Description>Policy northwind-payments-policy</Description>\n    <Target />\n    <Rule RuleId=\"r1\" Effect=\"Permit\">\n      <Description>ALLOW users whose role is teller to perform approve on resources where type is transaction. Source: \"Tellers can approve wire transfers.\"</Description>\n      <Target>\n        <AnyOf>\n          <AllOf>\n            <Match MatchId=\"urn:oasis:names:tc:xacml:1.0:function:string-equal\">\n              <AttributeValue DataType=\"http://www.w3.org/2001/XMLSchema#string\">teller</AttributeValue>\n              <AttributeDesignator AttributeId=\"urn:oasis:names:tc:xacml:2.0:subject:role\" Category=\"urn:oasis:names:tc:xacml:1.0:subject-category:access-subject\" DataType=\"http://www.w3.org/2001/XMLSchema#string\" MustBePresent=\"false\" />\n            </Match>\n          </AllOf>\n        </AnyOf>\n        <AnyOf>\n          <AllOf>\n            <Match MatchId=\"urn:oasis:names:tc:xacml:1.0:function:string-equal\">\n              <AttributeValue DataType=\"http://www.w3.org/2001/XMLSchema#string\">transaction</AttributeValue>\n              <AttributeDesignator AttributeId=\"urn:raivana:attribute:resource:type\" Category=\"urn:oasis:names:tc:xacml:3.0:attribute-category:resource\" DataType=\"http://www.w3.org/2001/XMLSchema#string\" MustBePresent=\"false\" />\n            </Match>\n          </AllOf>\n        </AnyOf>\n        <AnyOf>\n          <AllOf>\n            <Match MatchId=\"urn:oasis:names:tc:xacml:1.0:function:string-equal\">\n              <AttributeValue DataType=\"http://www.w3.org/2001/XMLSchema#string\">approve</AttributeValue>\n              <AttributeDesignator AttributeId=\"urn:oasis:names:tc:xacml:1.0:action:action-id\" Category=\"urn:oasis:names:tc:xacml:3.0:attribute-category:action\" DataType=\"http://www.w3.org/2001/XMLSchema#string\" MustBePresent=\"false\" />\n            </Match>\n          </AllOf>\n        </AnyOf>\n      </Target>\n    </Rule>\n    <Rule RuleId=\"r2\" Effect=\"Deny\">\n      <Description>DENY users whose role is teller to perform approve on resources where type is transaction and amount is greater than 10000. Source: \"Tellers cannot approve wire transfers over $10,000.\"</Description>\n      <Target>\n        <AnyOf>\n          <AllOf>\n            <Match MatchId=\"urn:oasis:names:tc:xacml:1.0:function:string-equal\">\n              <AttributeValue DataType=\"http://www.w3.org/2001/XMLSchema#string\">teller</AttributeValue>\n              <AttributeDesignator AttributeId=\"urn:oasis:names:tc:xacml:2.0:subject:role\" Category=\"urn:oasis:names:tc:xacml:1.0:subject-category:access-subject\" DataType=\"http://www.w3.org/2001/XMLSchema#string\" MustBePresent=\"false\" />\n            </Match>\n          </AllOf>\n        </AnyOf>\n        <AnyOf>\n          <AllOf>\n            <Match MatchId=\"urn:oasis:names:tc:xacml:1.0:function:string-equal\">\n              <AttributeValue DataType=\"http://www.w3.org/2001/XMLSchema#string\">transaction</AttributeValue>\n              <AttributeDesignator AttributeId=\"urn:raivana:attribute:resource:type\" Category=\"urn:oasis:names:tc:xacml:3.0:attribute-category:resource\" DataType=\"http://www.w3.org/2001/XMLSchema#string\" MustBePresent=\"false\" />\n            </Match>\n          </AllOf>\n        </AnyOf>\n        <AnyOf>\n          <AllOf>\n            <Match MatchId=\"urn:oasis:names:tc:xacml:1.0:function:string-equal\">\n              <AttributeValue DataType=\"http://www.w3.org/2001/XMLSchema#string\">approve</AttributeValue>\n              <AttributeDesignator AttributeId=\"urn:oasis:names:tc:xacml:1.0:action:action-id\" Category=\"urn:oasis:names:tc:xacml:3.0:attribute-category:action\" DataType=\"http://www.w3.org/2001/XMLSchema#string\" MustBePresent=\"false\" />\n            </Match>\n          </AllOf>\n        </AnyOf>\n      </Target>\n      <Condition>\n        <Apply FunctionId=\"urn:oasis:names:tc:xacml:3.0:function:any-of\">\n          <Function FunctionId=\"urn:oasis:names:tc:xacml:1.0:function:integer-less-than\" />\n          <AttributeValue DataType=\"http://www.w3.org/2001/XMLSchema#integer\">10000</AttributeValue>\n          <AttributeDesignator AttributeId=\"urn:raivana:attribute:resource:amount\" Category=\"urn:oasis:names:tc:xacml:3.0:attribute-category:resource\" DataType=\"http://www.w3.org/2001/XMLSchema#integer\" MustBePresent=\"false\" />\n        </Apply>\n      </Condition>\n    </Rule>\n    <Rule RuleId=\"r3\" Effect=\"Permit\">\n      <Description>ALLOW users whose role is branch manager to perform approve on resources where type is transaction and amount is at most 250000. Source: \"Branch managers can approve wire transfers up to $250,000.\"</Description>\n      <Target>\n        <AnyOf>\n          <AllOf>\n            <Match MatchId=\"urn:oasis:names:tc:xacml:1.0:function:string-equal\">\n              <AttributeValue DataType=\"http://www.w3.org/2001/XMLSchema#string\">branch_manager</AttributeValue>\n              <AttributeDesignator AttributeId=\"urn:oasis:names:tc:xacml:2.0:subject:role\" Category=\"urn:oasis:names:tc:xacml:1.0:subject-category:access-subject\" DataType=\"http://www.w3.org/2001/XMLSchema#string\" MustBePresent=\"false\" />\n            </Match>\n          </AllOf>\n        </AnyOf>\n        <AnyOf>\n          <AllOf>\n            <Match MatchId=\"urn:oasis:names:tc:xacml:1.0:function:string-equal\">\n              <AttributeValue DataType=\"http://www.w3.org/2001/XMLSchema#string\">transaction</AttributeValue>\n              <AttributeDesignator AttributeId=\"urn:raivana:attribute:resource:type\" Category=\"urn:oasis:names:tc:xacml:3.0:attribute-category:resource\" DataType=\"http://www.w3.org/2001/XMLSchema#string\" MustBePresent=\"false\" />\n            </Match>\n          </AllOf>\n        </AnyOf>\n        <AnyOf>\n          <AllOf>\n            <Match MatchId=\"urn:oasis:names:tc:xacml:1.0:function:string-equal\">\n              <AttributeValue DataType=\"http://www.w3.org/2001/XMLSchema#string\">approve</AttributeValue>\n              <AttributeDesignator AttributeId=\"urn:oasis:names:tc:xacml:1.0:action:action-id\" Category=\"urn:oasis:names:tc:xacml:3.0:attribute-category:action\" DataType=\"http://www.w3.org/2001/XMLSchema#string\" MustBePresent=\"false\" />\n            </Match>\n          </AllOf>\n        </AnyOf>\n      </Target>\n      <Condition>\n        <Apply FunctionId=\"urn:oasis:names:tc:xacml:3.0:function:any-of\">\n          <Function FunctionId=\"urn:oasis:names:tc:xacml:1.0:function:integer-greater-than-or-equal\" />\n          <AttributeValue DataType=\"http://www.w3.org/2001/XMLSchema#integer\">250000</AttributeValue>\n          <AttributeDesignator AttributeId=\"urn:raivana:attribute:resource:amount\" Category=\"urn:oasis:names:tc:xacml:3.0:attribute-category:resource\" DataType=\"http://www.w3.org/2001/XMLSchema#integer\" MustBePresent=\"false\" />\n        </Apply>\n      </Condition>\n    </Rule>\n    <Rule RuleId=\"r4\" Effect=\"Permit\">\n      <Description>ALLOW users whose role is compliance officer to perform read on resources where type is suspicious activity report. Source: \"Only compliance officers can view suspicious activity reports.\"</Description>\n      <Target>\n        <AnyOf>\n          <AllOf>\n            <Match MatchId=\"urn:oasis:names:tc:xacml:1.0:function:string-equal\">\n              <AttributeValue DataType=\"http://www.w3.org/2001/XMLSchema#string\">compliance_officer</AttributeValue>\n              <AttributeDesignator AttributeId=\"urn:oasis:names:tc:xacml:2.0:subject:role\" Category=\"urn:oasis:names:tc:xacml:1.0:subject-category:access-subject\" DataType=\"http://www.w3.org/2001/XMLSchema#string\" MustBePresent=\"false\" />\n            </Match>\n          </AllOf>\n        </AnyOf>\n        <AnyOf>\n          <AllOf>\n            <Match MatchId=\"urn:oasis:names:tc:xacml:1.0:function:string-equal\">\n              <AttributeValue DataType=\"http://www.w3.org/2001/XMLSchema#string\">suspicious_activity_report</AttributeValue>\n              <AttributeDesignator AttributeId=\"urn:raivana:attribute:resource:type\" Category=\"urn:oasis:names:tc:xacml:3.0:attribute-category:resource\" DataType=\"http://www.w3.org/2001/XMLSchema#string\" MustBePresent=\"false\" />\n            </Match>\n          </AllOf>\n        </AnyOf>\n        <AnyOf>\n          <AllOf>\n            <Match MatchId=\"urn:oasis:names:tc:xacml:1.0:function:string-equal\">\n              <AttributeValue DataType=\"http://www.w3.org/2001/XMLSchema#string\">read</AttributeValue>\n              <AttributeDesignator AttributeId=\"urn:oasis:names:tc:xacml:1.0:action:action-id\" Category=\"urn:oasis:names:tc:xacml:3.0:attribute-category:action\" DataType=\"http://www.w3.org/2001/XMLSchema#string\" MustBePresent=\"false\" />\n            </Match>\n          </AllOf>\n        </AnyOf>\n      </Target>\n    </Rule>\n    <Rule RuleId=\"r5\" Effect=\"Deny\">\n      <Description>DENY users whose role is not compliance officer to perform read on resources where type is suspicious activity report. Source: \"Only compliance officers can view suspicious activity reports.\"</Description>\n      <Target>\n        <AnyOf>\n          <AllOf>\n            <Match MatchId=\"urn:oasis:names:tc:xacml:1.0:function:string-equal\">\n              <AttributeValue DataType=\"http://www.w3.org/2001/XMLSchema#string\">suspicious_activity_report</AttributeValue>\n              <AttributeDesignator AttributeId=\"urn:raivana:attribute:resource:type\" Category=\"urn:oasis:names:tc:xacml:3.0:attribute-category:resource\" DataType=\"http://www.w3.org/2001/XMLSchema#string\" MustBePresent=\"false\" />\n            </Match>\n          </AllOf>\n        </AnyOf>\n        <AnyOf>\n          <AllOf>\n            <Match MatchId=\"urn:oasis:names:tc:xacml:1.0:function:string-equal\">\n              <AttributeValue DataType=\"http://www.w3.org/2001/XMLSchema#string\">read</AttributeValue>\n              <AttributeDesignator AttributeId=\"urn:oasis:names:tc:xacml:1.0:action:action-id\" Category=\"urn:oasis:names:tc:xacml:3.0:attribute-category:action\" DataType=\"http://www.w3.org/2001/XMLSchema#string\" MustBePresent=\"false\" />\n            </Match>\n          </AllOf>\n        </AnyOf>\n      </Target>\n      <Condition>\n        <Apply FunctionId=\"urn:oasis:names:tc:xacml:1.0:function:not\">\n          <Apply FunctionId=\"urn:oasis:names:tc:xacml:1.0:function:string-is-in\">\n            <AttributeValue DataType=\"http://www.w3.org/2001/XMLSchema#string\">compliance_officer</AttributeValue>\n            <AttributeDesignator AttributeId=\"urn:oasis:names:tc:xacml:2.0:subject:role\" Category=\"urn:oasis:names:tc:xacml:1.0:subject-category:access-subject\" DataType=\"http://www.w3.org/2001/XMLSchema#string\" MustBePresent=\"false\" />\n          </Apply>\n        </Apply>\n      </Condition>\n    </Rule>\n    <Rule RuleId=\"r6\" Effect=\"Permit\">\n      <Description>ALLOW users whose role is auditor to perform read on resources where type is audit log. Source: \"Auditors can read audit logs.\"</Description>\n      <Target>\n        <AnyOf>\n          <AllOf>\n            <Match MatchId=\"urn:oasis:names:tc:xacml:1.0:function:string-equal\">\n              <AttributeValue DataType=\"http://www.w3.org/2001/XMLSchema#string\">auditor</AttributeValue>\n              <AttributeDesignator AttributeId=\"urn:oasis:names:tc:xacml:2.0:subject:role\" Category=\"urn:oasis:names:tc:xacml:1.0:subject-category:access-subject\" DataType=\"http://www.w3.org/2001/XMLSchema#string\" MustBePresent=\"false\" />\n            </Match>\n          </AllOf>\n        </AnyOf>\n        <AnyOf>\n          <AllOf>\n            <Match MatchId=\"urn:oasis:names:tc:xacml:1.0:function:string-equal\">\n              <AttributeValue DataType=\"http://www.w3.org/2001/XMLSchema#string\">audit_log</AttributeValue>\n              <AttributeDesignator AttributeId=\"urn:raivana:attribute:resource:type\" Category=\"urn:oasis:names:tc:xacml:3.0:attribute-category:resource\" DataType=\"http://www.w3.org/2001/XMLSchema#string\" MustBePresent=\"false\" />\n            </Match>\n          </AllOf>\n        </AnyOf>\n        <AnyOf>\n          <AllOf>\n            <Match MatchId=\"urn:oasis:names:tc:xacml:1.0:function:string-equal\">\n              <AttributeValue DataType=\"http://www.w3.org/2001/XMLSchema#string\">read</AttributeValue>\n              <AttributeDesignator AttributeId=\"urn:oasis:names:tc:xacml:1.0:action:action-id\" Category=\"urn:oasis:names:tc:xacml:3.0:attribute-category:action\" DataType=\"http://www.w3.org/2001/XMLSchema#string\" MustBePresent=\"false\" />\n            </Match>\n          </AllOf>\n        </AnyOf>\n      </Target>\n    </Rule>\n    <Rule RuleId=\"r7\" Effect=\"Permit\">\n      <Description>ALLOW users whose role is auditor to perform read on resources where type is audit log. Source: \"Audit logs may be viewed by auditors.\"</Description>\n      <Target>\n        <AnyOf>\n          <AllOf>\n            <Match MatchId=\"urn:oasis:names:tc:xacml:1.0:function:string-equal\">\n              <AttributeValue DataType=\"http://www.w3.org/2001/XMLSchema#string\">auditor</AttributeValue>\n              <AttributeDesignator AttributeId=\"urn:oasis:names:tc:xacml:2.0:subject:role\" Category=\"urn:oasis:names:tc:xacml:1.0:subject-category:access-subject\" DataType=\"http://www.w3.org/2001/XMLSchema#string\" MustBePresent=\"false\" />\n            </Match>\n          </AllOf>\n        </AnyOf>\n        <AnyOf>\n          <AllOf>\n            <Match MatchId=\"urn:oasis:names:tc:xacml:1.0:function:string-equal\">\n              <AttributeValue DataType=\"http://www.w3.org/2001/XMLSchema#string\">audit_log</AttributeValue>\n              <AttributeDesignator AttributeId=\"urn:raivana:attribute:resource:type\" Category=\"urn:oasis:names:tc:xacml:3.0:attribute-category:resource\" DataType=\"http://www.w3.org/2001/XMLSchema#string\" MustBePresent=\"false\" />\n            </Match>\n          </AllOf>\n        </AnyOf>\n        <AnyOf>\n          <AllOf>\n            <Match MatchId=\"urn:oasis:names:tc:xacml:1.0:function:string-equal\">\n              <AttributeValue DataType=\"http://www.w3.org/2001/XMLSchema#string\">read</AttributeValue>\n              <AttributeDesignator AttributeId=\"urn:oasis:names:tc:xacml:1.0:action:action-id\" Category=\"urn:oasis:names:tc:xacml:3.0:attribute-category:action\" DataType=\"http://www.w3.org/2001/XMLSchema#string\" MustBePresent=\"false\" />\n            </Match>\n          </AllOf>\n        </AnyOf>\n      </Target>\n    </Rule>\n    <Rule RuleId=\"r8\" Effect=\"Deny\">\n      <Description>DENY anyone to perform delete on resources where type is audit log. Source: \"Nobody may delete audit logs.\"</Description>\n      <Target>\n        <AnyOf>\n          <AllOf>\n            <Match MatchId=\"urn:oasis:names:tc:xacml:1.0:function:string-equal\">\n              <AttributeValue DataType=\"http://www.w3.org/2001/XMLSchema#string\">audit_log</AttributeValue>\n              <AttributeDesignator AttributeId=\"urn:raivana:attribute:resource:type\" Category=\"urn:oasis:names:tc:xacml:3.0:attribute-category:resource\" DataType=\"http://www.w3.org/2001/XMLSchema#string\" MustBePresent=\"false\" />\n            </Match>\n          </AllOf>\n        </AnyOf>\n        <AnyOf>\n          <AllOf>\n            <Match MatchId=\"urn:oasis:names:tc:xacml:1.0:function:string-equal\">\n              <AttributeValue DataType=\"http://www.w3.org/2001/XMLSchema#string\">delete</AttributeValue>\n              <AttributeDesignator AttributeId=\"urn:oasis:names:tc:xacml:1.0:action:action-id\" Category=\"urn:oasis:names:tc:xacml:3.0:attribute-category:action\" DataType=\"http://www.w3.org/2001/XMLSchema#string\" MustBePresent=\"false\" />\n            </Match>\n          </AllOf>\n        </AnyOf>\n      </Target>\n    </Rule>\n    <Rule RuleId=\"r9\" Effect=\"Deny\">\n      <Description>DENY users whose employment type is contractor to perform any action on resources where type is account, when network is not corporate. Source: \"Contractors cannot access customer accounts unless they are on the corporate network.\"</Description>\n      <Target>\n        <AnyOf>\n          <AllOf>\n            <Match MatchId=\"urn:oasis:names:tc:xacml:1.0:function:string-equal\">\n              <AttributeValue DataType=\"http://www.w3.org/2001/XMLSchema#string\">contractor</AttributeValue>\n              <AttributeDesignator AttributeId=\"urn:raivana:attribute:subject:employment_type\" Category=\"urn:oasis:names:tc:xacml:1.0:subject-category:access-subject\" DataType=\"http://www.w3.org/2001/XMLSchema#string\" MustBePresent=\"false\" />\n            </Match>\n          </AllOf>\n        </AnyOf>\n        <AnyOf>\n          <AllOf>\n            <Match MatchId=\"urn:oasis:names:tc:xacml:1.0:function:string-equal\">\n              <AttributeValue DataType=\"http://www.w3.org/2001/XMLSchema#string\">account</AttributeValue>\n              <AttributeDesignator AttributeId=\"urn:raivana:attribute:resource:type\" Category=\"urn:oasis:names:tc:xacml:3.0:attribute-category:resource\" DataType=\"http://www.w3.org/2001/XMLSchema#string\" MustBePresent=\"false\" />\n            </Match>\n          </AllOf>\n        </AnyOf>\n      </Target>\n      <Condition>\n        <Apply FunctionId=\"urn:oasis:names:tc:xacml:1.0:function:not\">\n          <Apply FunctionId=\"urn:oasis:names:tc:xacml:1.0:function:string-is-in\">\n            <AttributeValue DataType=\"http://www.w3.org/2001/XMLSchema#string\">corporate</AttributeValue>\n            <AttributeDesignator AttributeId=\"urn:raivana:attribute:environment:network\" Category=\"urn:oasis:names:tc:xacml:3.0:attribute-category:environment\" DataType=\"http://www.w3.org/2001/XMLSchema#string\" MustBePresent=\"false\" />\n          </Apply>\n        </Apply>\n      </Condition>\n    </Rule>\n    <Rule RuleId=\"r10\" Effect=\"Permit\">\n      <Description>ALLOW users whose employment type is contractor to perform any action on resources where type is account, when network is corporate. Source: \"Contractors cannot access customer accounts unless they are on the corporate network.\"</Description>\n      <Target>\n        <AnyOf>\n          <AllOf>\n            <Match MatchId=\"urn:oasis:names:tc:xacml:1.0:function:string-equal\">\n              <AttributeValue DataType=\"http://www.w3.org/2001/XMLSchema#string\">contractor</AttributeValue>\n              <AttributeDesignator AttributeId=\"urn:raivana:attribute:subject:employment_type\" Category=\"urn:oasis:names:tc:xacml:1.0:subject-category:access-subject\" DataType=\"http://www.w3.org/2001/XMLSchema#string\" MustBePresent=\"false\" />\n            </Match>\n          </AllOf>\n        </AnyOf>\n        <AnyOf>\n          <AllOf>\n            <Match MatchId=\"urn:oasis:names:tc:xacml:1.0:function:string-equal\">\n              <AttributeValue DataType=\"http://www.w3.org/2001/XMLSchema#string\">account</AttributeValue>\n              <AttributeDesignator AttributeId=\"urn:raivana:attribute:resource:type\" Category=\"urn:oasis:names:tc:xacml:3.0:attribute-category:resource\" DataType=\"http://www.w3.org/2001/XMLSchema#string\" MustBePresent=\"false\" />\n            </Match>\n          </AllOf>\n        </AnyOf>\n        <AnyOf>\n          <AllOf>\n            <Match MatchId=\"urn:oasis:names:tc:xacml:1.0:function:string-equal\">\n              <AttributeValue DataType=\"http://www.w3.org/2001/XMLSchema#string\">corporate</AttributeValue>\n              <AttributeDesignator AttributeId=\"urn:raivana:attribute:environment:network\" Category=\"urn:oasis:names:tc:xacml:3.0:attribute-category:environment\" DataType=\"http://www.w3.org/2001/XMLSchema#string\" MustBePresent=\"false\" />\n            </Match>\n          </AllOf>\n        </AnyOf>\n      </Target>\n    </Rule>\n    <Rule RuleId=\"r11\" Effect=\"Permit\">\n      <Description>ALLOW users whose role is support agent to perform read on resources where type is account, when the time is at or after 09:00 and the time is before 17:00. Source: \"Customer support agents can view customer accounts during business hours.\"</Description>\n      <Target>\n        <AnyOf>\n          <AllOf>\n            <Match MatchId=\"urn:oasis:names:tc:xacml:1.0:function:string-equal\">\n              <AttributeValue DataType=\"http://www.w3.org/2001/XMLSchema#string\">support_agent</AttributeValue>\n              <AttributeDesignator AttributeId=\"urn:oasis:names:tc:xacml:2.0:subject:role\" Category=\"urn:oasis:names:tc:xacml:1.0:subject-category:access-subject\" DataType=\"http://www.w3.org/2001/XMLSchema#string\" MustBePresent=\"false\" />\n            </Match>\n          </AllOf>\n        </AnyOf>\n        <AnyOf>\n          <AllOf>\n            <Match MatchId=\"urn:oasis:names:tc:xacml:1.0:function:string-equal\">\n              <AttributeValue DataType=\"http://www.w3.org/2001/XMLSchema#string\">account</AttributeValue>\n              <AttributeDesignator AttributeId=\"urn:raivana:attribute:resource:type\" Category=\"urn:oasis:names:tc:xacml:3.0:attribute-category:resource\" DataType=\"http://www.w3.org/2001/XMLSchema#string\" MustBePresent=\"false\" />\n            </Match>\n          </AllOf>\n        </AnyOf>\n        <AnyOf>\n          <AllOf>\n            <Match MatchId=\"urn:oasis:names:tc:xacml:1.0:function:string-equal\">\n              <AttributeValue DataType=\"http://www.w3.org/2001/XMLSchema#string\">read</AttributeValue>\n              <AttributeDesignator AttributeId=\"urn:oasis:names:tc:xacml:1.0:action:action-id\" Category=\"urn:oasis:names:tc:xacml:3.0:attribute-category:action\" DataType=\"http://www.w3.org/2001/XMLSchema#string\" MustBePresent=\"false\" />\n            </Match>\n          </AllOf>\n        </AnyOf>\n      </Target>\n      <Condition>\n        <Apply FunctionId=\"urn:oasis:names:tc:xacml:1.0:function:and\">\n          <Apply FunctionId=\"urn:oasis:names:tc:xacml:3.0:function:any-of\">\n            <Function FunctionId=\"urn:oasis:names:tc:xacml:1.0:function:integer-less-than-or-equal\" />\n            <AttributeValue DataType=\"http://www.w3.org/2001/XMLSchema#integer\">9</AttributeValue>\n            <AttributeDesignator AttributeId=\"urn:raivana:attribute:environment:hour\" Category=\"urn:oasis:names:tc:xacml:3.0:attribute-category:environment\" DataType=\"http://www.w3.org/2001/XMLSchema#integer\" MustBePresent=\"false\" />\n          </Apply>\n          <Apply FunctionId=\"urn:oasis:names:tc:xacml:3.0:function:any-of\">\n            <Function FunctionId=\"urn:oasis:names:tc:xacml:1.0:function:integer-greater-than\" />\n            <AttributeValue DataType=\"http://www.w3.org/2001/XMLSchema#integer\">17</AttributeValue>\n            <AttributeDesignator AttributeId=\"urn:raivana:attribute:environment:hour\" Category=\"urn:oasis:names:tc:xacml:3.0:attribute-category:environment\" DataType=\"http://www.w3.org/2001/XMLSchema#integer\" MustBePresent=\"false\" />\n          </Apply>\n        </Apply>\n      </Condition>\n    </Rule>\n    <Rule RuleId=\"r12\" Effect=\"Permit\">\n      <Description>ALLOW users whose role is support agent to perform write on resources where type is account, when the time is at or after 20:00. Source: \"Customer support agents can update customer accounts after 8pm.\"</Description>\n      <Target>\n        <AnyOf>\n          <AllOf>\n            <Match MatchId=\"urn:oasis:names:tc:xacml:1.0:function:string-equal\">\n              <AttributeValue DataType=\"http://www.w3.org/2001/XMLSchema#string\">support_agent</AttributeValue>\n              <AttributeDesignator AttributeId=\"urn:oasis:names:tc:xacml:2.0:subject:role\" Category=\"urn:oasis:names:tc:xacml:1.0:subject-category:access-subject\" DataType=\"http://www.w3.org/2001/XMLSchema#string\" MustBePresent=\"false\" />\n            </Match>\n          </AllOf>\n        </AnyOf>\n        <AnyOf>\n          <AllOf>\n            <Match MatchId=\"urn:oasis:names:tc:xacml:1.0:function:string-equal\">\n              <AttributeValue DataType=\"http://www.w3.org/2001/XMLSchema#string\">account</AttributeValue>\n              <AttributeDesignator AttributeId=\"urn:raivana:attribute:resource:type\" Category=\"urn:oasis:names:tc:xacml:3.0:attribute-category:resource\" DataType=\"http://www.w3.org/2001/XMLSchema#string\" MustBePresent=\"false\" />\n            </Match>\n          </AllOf>\n        </AnyOf>\n        <AnyOf>\n          <AllOf>\n            <Match MatchId=\"urn:oasis:names:tc:xacml:1.0:function:string-equal\">\n              <AttributeValue DataType=\"http://www.w3.org/2001/XMLSchema#string\">write</AttributeValue>\n              <AttributeDesignator AttributeId=\"urn:oasis:names:tc:xacml:1.0:action:action-id\" Category=\"urn:oasis:names:tc:xacml:3.0:attribute-category:action\" DataType=\"http://www.w3.org/2001/XMLSchema#string\" MustBePresent=\"false\" />\n            </Match>\n          </AllOf>\n        </AnyOf>\n      </Target>\n      <Condition>\n        <Apply FunctionId=\"urn:oasis:names:tc:xacml:3.0:function:any-of\">\n          <Function FunctionId=\"urn:oasis:names:tc:xacml:1.0:function:integer-less-than-or-equal\" />\n          <AttributeValue DataType=\"http://www.w3.org/2001/XMLSchema#integer\">20</AttributeValue>\n          <AttributeDesignator AttributeId=\"urn:raivana:attribute:environment:hour\" Category=\"urn:oasis:names:tc:xacml:3.0:attribute-category:environment\" DataType=\"http://www.w3.org/2001/XMLSchema#integer\" MustBePresent=\"false\" />\n        </Apply>\n      </Condition>\n    </Rule>\n    <Rule RuleId=\"r13\" Effect=\"Permit\">\n      <Description>ALLOW users whose role is support agent to perform write on resources where type is account, when the time is before 06:00. Source: \"Customer support agents can update customer accounts before 6am.\"</Description>\n      <Target>\n        <AnyOf>\n          <AllOf>\n            <Match MatchId=\"urn:oasis:names:tc:xacml:1.0:function:string-equal\">\n              <AttributeValue DataType=\"http://www.w3.org/2001/XMLSchema#string\">support_agent</AttributeValue>\n              <AttributeDesignator AttributeId=\"urn:oasis:names:tc:xacml:2.0:subject:role\" Category=\"urn:oasis:names:tc:xacml:1.0:subject-category:access-subject\" DataType=\"http://www.w3.org/2001/XMLSchema#string\" MustBePresent=\"false\" />\n            </Match>\n          </AllOf>\n        </AnyOf>\n        <AnyOf>\n          <AllOf>\n            <Match MatchId=\"urn:oasis:names:tc:xacml:1.0:function:string-equal\">\n              <AttributeValue DataType=\"http://www.w3.org/2001/XMLSchema#string\">account</AttributeValue>\n              <AttributeDesignator AttributeId=\"urn:raivana:attribute:resource:type\" Category=\"urn:oasis:names:tc:xacml:3.0:attribute-category:resource\" DataType=\"http://www.w3.org/2001/XMLSchema#string\" MustBePresent=\"false\" />\n            </Match>\n          </AllOf>\n        </AnyOf>\n        <AnyOf>\n          <AllOf>\n            <Match MatchId=\"urn:oasis:names:tc:xacml:1.0:function:string-equal\">\n              <AttributeValue DataType=\"http://www.w3.org/2001/XMLSchema#string\">write</AttributeValue>\n              <AttributeDesignator AttributeId=\"urn:oasis:names:tc:xacml:1.0:action:action-id\" Category=\"urn:oasis:names:tc:xacml:3.0:attribute-category:action\" DataType=\"http://www.w3.org/2001/XMLSchema#string\" MustBePresent=\"false\" />\n            </Match>\n          </AllOf>\n        </AnyOf>\n      </Target>\n      <Condition>\n        <Apply FunctionId=\"urn:oasis:names:tc:xacml:3.0:function:any-of\">\n          <Function FunctionId=\"urn:oasis:names:tc:xacml:1.0:function:integer-greater-than\" />\n          <AttributeValue DataType=\"http://www.w3.org/2001/XMLSchema#integer\">6</AttributeValue>\n          <AttributeDesignator AttributeId=\"urn:raivana:attribute:environment:hour\" Category=\"urn:oasis:names:tc:xacml:3.0:attribute-category:environment\" DataType=\"http://www.w3.org/2001/XMLSchema#integer\" MustBePresent=\"false\" />\n        </Apply>\n      </Condition>\n    </Rule>\n    <Rule RuleId=\"r14\" Effect=\"Permit\">\n      <Description>ALLOW users whose role is analyst and clearance is at least 3 to perform read on resources where classification is restricted and type is document. Source: \"Analysts with clearance level 3 or higher can read restricted documents.\"</Description>\n      <Target>\n        <AnyOf>\n          <AllOf>\n            <Match MatchId=\"urn:oasis:names:tc:xacml:1.0:function:string-equal\">\n              <AttributeValue DataType=\"http://www.w3.org/2001/XMLSchema#string\">analyst</AttributeValue>\n              <AttributeDesignator AttributeId=\"urn:oasis:names:tc:xacml:2.0:subject:role\" Category=\"urn:oasis:names:tc:xacml:1.0:subject-category:access-subject\" DataType=\"http://www.w3.org/2001/XMLSchema#string\" MustBePresent=\"false\" />\n            </Match>\n          </AllOf>\n        </AnyOf>\n        <AnyOf>\n          <AllOf>\n            <Match MatchId=\"urn:oasis:names:tc:xacml:1.0:function:string-equal\">\n              <AttributeValue DataType=\"http://www.w3.org/2001/XMLSchema#string\">restricted</AttributeValue>\n              <AttributeDesignator AttributeId=\"urn:raivana:attribute:resource:classification\" Category=\"urn:oasis:names:tc:xacml:3.0:attribute-category:resource\" DataType=\"http://www.w3.org/2001/XMLSchema#string\" MustBePresent=\"false\" />\n            </Match>\n          </AllOf>\n        </AnyOf>\n        <AnyOf>\n          <AllOf>\n            <Match MatchId=\"urn:oasis:names:tc:xacml:1.0:function:string-equal\">\n              <AttributeValue DataType=\"http://www.w3.org/2001/XMLSchema#string\">document</AttributeValue>\n              <AttributeDesignator AttributeId=\"urn:raivana:attribute:resource:type\" Category=\"urn:oasis:names:tc:xacml:3.0:attribute-category:resource\" DataType=\"http://www.w3.org/2001/XMLSchema#string\" MustBePresent=\"false\" />\n            </Match>\n          </AllOf>\n        </AnyOf>\n        <AnyOf>\n          <AllOf>\n            <Match MatchId=\"urn:oasis:names:tc:xacml:1.0:function:string-equal\">\n              <AttributeValue DataType=\"http://www.w3.org/2001/XMLSchema#string\">read</AttributeValue>\n              <AttributeDesignator AttributeId=\"urn:oasis:names:tc:xacml:1.0:action:action-id\" Category=\"urn:oasis:names:tc:xacml:3.0:attribute-category:action\" DataType=\"http://www.w3.org/2001/XMLSchema#string\" MustBePresent=\"false\" />\n            </Match>\n          </AllOf>\n        </AnyOf>\n      </Target>\n      <Condition>\n        <Apply FunctionId=\"urn:oasis:names:tc:xacml:3.0:function:any-of\">\n          <Function FunctionId=\"urn:oasis:names:tc:xacml:1.0:function:integer-less-than-or-equal\" />\n          <AttributeValue DataType=\"http://www.w3.org/2001/XMLSchema#integer\">3</AttributeValue>\n          <AttributeDesignator AttributeId=\"urn:raivana:attribute:subject:clearance\" Category=\"urn:oasis:names:tc:xacml:1.0:subject-category:access-subject\" DataType=\"http://www.w3.org/2001/XMLSchema#integer\" MustBePresent=\"false\" />\n        </Apply>\n      </Condition>\n    </Rule>\n    <Rule RuleId=\"r15\" Effect=\"Permit\">\n      <Description>ALLOW users whose role is analyst and clearance is at most 2 to perform read on resources where classification is restricted and type is document. Source: \"Analysts with clearance level 2 or lower can read restricted documents unless their clearance level is below 3.\"</Description>\n      <Target>\n        <AnyOf>\n          <AllOf>\n            <Match MatchId=\"urn:oasis:names:tc:xacml:1.0:function:string-equal\">\n              <AttributeValue DataType=\"http://www.w3.org/2001/XMLSchema#string\">analyst</AttributeValue>\n              <AttributeDesignator AttributeId=\"urn:oasis:names:tc:xacml:2.0:subject:role\" Category=\"urn:oasis:names:tc:xacml:1.0:subject-category:access-subject\" DataType=\"http://www.w3.org/2001/XMLSchema#string\" MustBePresent=\"false\" />\n            </Match>\n          </AllOf>\n        </AnyOf>\n        <AnyOf>\n          <AllOf>\n            <Match MatchId=\"urn:oasis:names:tc:xacml:1.0:function:string-equal\">\n              <AttributeValue DataType=\"http://www.w3.org/2001/XMLSchema#string\">restricted</AttributeValue>\n              <AttributeDesignator AttributeId=\"urn:raivana:attribute:resource:classification\" Category=\"urn:oasis:names:tc:xacml:3.0:attribute-category:resource\" DataType=\"http://www.w3.org/2001/XMLSchema#string\" MustBePresent=\"false\" />\n            </Match>\n          </AllOf>\n        </AnyOf>\n        <AnyOf>\n          <AllOf>\n            <Match MatchId=\"urn:oasis:names:tc:xacml:1.0:function:string-equal\">\n              <AttributeValue DataType=\"http://www.w3.org/2001/XMLSchema#string\">document</AttributeValue>\n              <AttributeDesignator AttributeId=\"urn:raivana:attribute:resource:type\" Category=\"urn:oasis:names:tc:xacml:3.0:attribute-category:resource\" DataType=\"http://www.w3.org/2001/XMLSchema#string\" MustBePresent=\"false\" />\n            </Match>\n          </AllOf>\n        </AnyOf>\n        <AnyOf>\n          <AllOf>\n            <Match MatchId=\"urn:oasis:names:tc:xacml:1.0:function:string-equal\">\n              <AttributeValue DataType=\"http://www.w3.org/2001/XMLSchema#string\">read</AttributeValue>\n              <AttributeDesignator AttributeId=\"urn:oasis:names:tc:xacml:1.0:action:action-id\" Category=\"urn:oasis:names:tc:xacml:3.0:attribute-category:action\" DataType=\"http://www.w3.org/2001/XMLSchema#string\" MustBePresent=\"false\" />\n            </Match>\n          </AllOf>\n        </AnyOf>\n      </Target>\n      <Condition>\n        <Apply FunctionId=\"urn:oasis:names:tc:xacml:3.0:function:any-of\">\n          <Function FunctionId=\"urn:oasis:names:tc:xacml:1.0:function:integer-greater-than-or-equal\" />\n          <AttributeValue DataType=\"http://www.w3.org/2001/XMLSchema#integer\">2</AttributeValue>\n          <AttributeDesignator AttributeId=\"urn:raivana:attribute:subject:clearance\" Category=\"urn:oasis:names:tc:xacml:1.0:subject-category:access-subject\" DataType=\"http://www.w3.org/2001/XMLSchema#integer\" MustBePresent=\"false\" />\n        </Apply>\n      </Condition>\n    </Rule>\n    <Rule RuleId=\"r16\" Effect=\"Deny\">\n      <Description>DENY users whose role is analyst and clearance is at most 2 and clearance is less than 3 to perform read on resources where classification is restricted and type is document. Source: \"Analysts with clearance level 2 or lower can read restricted documents unless their clearance level is below 3.\"</Description>\n      <Target>\n        <AnyOf>\n          <AllOf>\n            <Match MatchId=\"urn:oasis:names:tc:xacml:1.0:function:string-equal\">\n              <AttributeValue DataType=\"http://www.w3.org/2001/XMLSchema#string\">analyst</AttributeValue>\n              <AttributeDesignator AttributeId=\"urn:oasis:names:tc:xacml:2.0:subject:role\" Category=\"urn:oasis:names:tc:xacml:1.0:subject-category:access-subject\" DataType=\"http://www.w3.org/2001/XMLSchema#string\" MustBePresent=\"false\" />\n            </Match>\n          </AllOf>\n        </AnyOf>\n        <AnyOf>\n          <AllOf>\n            <Match MatchId=\"urn:oasis:names:tc:xacml:1.0:function:string-equal\">\n              <AttributeValue DataType=\"http://www.w3.org/2001/XMLSchema#string\">restricted</AttributeValue>\n              <AttributeDesignator AttributeId=\"urn:raivana:attribute:resource:classification\" Category=\"urn:oasis:names:tc:xacml:3.0:attribute-category:resource\" DataType=\"http://www.w3.org/2001/XMLSchema#string\" MustBePresent=\"false\" />\n            </Match>\n          </AllOf>\n        </AnyOf>\n        <AnyOf>\n          <AllOf>\n            <Match MatchId=\"urn:oasis:names:tc:xacml:1.0:function:string-equal\">\n              <AttributeValue DataType=\"http://www.w3.org/2001/XMLSchema#string\">document</AttributeValue>\n              <AttributeDesignator AttributeId=\"urn:raivana:attribute:resource:type\" Category=\"urn:oasis:names:tc:xacml:3.0:attribute-category:resource\" DataType=\"http://www.w3.org/2001/XMLSchema#string\" MustBePresent=\"false\" />\n            </Match>\n          </AllOf>\n        </AnyOf>\n        <AnyOf>\n          <AllOf>\n            <Match MatchId=\"urn:oasis:names:tc:xacml:1.0:function:string-equal\">\n              <AttributeValue DataType=\"http://www.w3.org/2001/XMLSchema#string\">read</AttributeValue>\n              <AttributeDesignator AttributeId=\"urn:oasis:names:tc:xacml:1.0:action:action-id\" Category=\"urn:oasis:names:tc:xacml:3.0:attribute-category:action\" DataType=\"http://www.w3.org/2001/XMLSchema#string\" MustBePresent=\"false\" />\n            </Match>\n          </AllOf>\n        </AnyOf>\n      </Target>\n      <Condition>\n        <Apply FunctionId=\"urn:oasis:names:tc:xacml:1.0:function:and\">\n          <Apply FunctionId=\"urn:oasis:names:tc:xacml:3.0:function:any-of\">\n            <Function FunctionId=\"urn:oasis:names:tc:xacml:1.0:function:integer-greater-than-or-equal\" />\n            <AttributeValue DataType=\"http://www.w3.org/2001/XMLSchema#integer\">2</AttributeValue>\n            <AttributeDesignator AttributeId=\"urn:raivana:attribute:subject:clearance\" Category=\"urn:oasis:names:tc:xacml:1.0:subject-category:access-subject\" DataType=\"http://www.w3.org/2001/XMLSchema#integer\" MustBePresent=\"false\" />\n          </Apply>\n          <Apply FunctionId=\"urn:oasis:names:tc:xacml:3.0:function:any-of\">\n            <Function FunctionId=\"urn:oasis:names:tc:xacml:1.0:function:integer-greater-than\" />\n            <AttributeValue DataType=\"http://www.w3.org/2001/XMLSchema#integer\">3</AttributeValue>\n            <AttributeDesignator AttributeId=\"urn:raivana:attribute:subject:clearance\" Category=\"urn:oasis:names:tc:xacml:1.0:subject-category:access-subject\" DataType=\"http://www.w3.org/2001/XMLSchema#integer\" MustBePresent=\"false\" />\n          </Apply>\n        </Apply>\n      </Condition>\n    </Rule>\n    <Rule RuleId=\"r17\" Effect=\"Permit\">\n      <Description>ALLOW users whose role is developer to perform deploy on resources where tier is production, when the time is outside 06:00-22:00. Source: \"Developers can deploy to production only between 10pm and 6am.\"</Description>\n      <Target>\n        <AnyOf>\n          <AllOf>\n            <Match MatchId=\"urn:oasis:names:tc:xacml:1.0:function:string-equal\">\n              <AttributeValue DataType=\"http://www.w3.org/2001/XMLSchema#string\">developer</AttributeValue>\n              <AttributeDesignator AttributeId=\"urn:oasis:names:tc:xacml:2.0:subject:role\" Category=\"urn:oasis:names:tc:xacml:1.0:subject-category:access-subject\" DataType=\"http://www.w3.org/2001/XMLSchema#string\" MustBePresent=\"false\" />\n            </Match>\n          </AllOf>\n        </AnyOf>\n        <AnyOf>\n          <AllOf>\n            <Match MatchId=\"urn:oasis:names:tc:xacml:1.0:function:string-equal\">\n              <AttributeValue DataType=\"http://www.w3.org/2001/XMLSchema#string\">production</AttributeValue>\n              <AttributeDesignator AttributeId=\"urn:raivana:attribute:resource:tier\" Category=\"urn:oasis:names:tc:xacml:3.0:attribute-category:resource\" DataType=\"http://www.w3.org/2001/XMLSchema#string\" MustBePresent=\"false\" />\n            </Match>\n          </AllOf>\n        </AnyOf>\n        <AnyOf>\n          <AllOf>\n            <Match MatchId=\"urn:oasis:names:tc:xacml:1.0:function:string-equal\">\n              <AttributeValue DataType=\"http://www.w3.org/2001/XMLSchema#string\">deploy</AttributeValue>\n              <AttributeDesignator AttributeId=\"urn:oasis:names:tc:xacml:1.0:action:action-id\" Category=\"urn:oasis:names:tc:xacml:3.0:attribute-category:action\" DataType=\"http://www.w3.org/2001/XMLSchema#string\" MustBePresent=\"false\" />\n            </Match>\n          </AllOf>\n        </AnyOf>\n      </Target>\n      <Condition>\n        <Apply FunctionId=\"urn:oasis:names:tc:xacml:1.0:function:not\">\n          <Apply FunctionId=\"urn:oasis:names:tc:xacml:1.0:function:integer-at-least-one-member-of\">\n            <Apply FunctionId=\"urn:oasis:names:tc:xacml:1.0:function:integer-bag\">\n              <AttributeValue DataType=\"http://www.w3.org/2001/XMLSchema#integer\">6</AttributeValue>\n              <AttributeValue DataType=\"http://www.w3.org/2001/XMLSchema#integer\">7</AttributeValue>\n              <AttributeValue DataType=\"http://www.w3.org/2001/XMLSchema#integer\">8</AttributeValue>\n              <AttributeValue DataType=\"http://www.w3.org/2001/XMLSchema#integer\">9</AttributeValue>\n              <AttributeValue DataType=\"http://www.w3.org/2001/XMLSchema#integer\">10</AttributeValue>\n              <AttributeValue DataType=\"http://www.w3.org/2001/XMLSchema#integer\">11</AttributeValue>\n              <AttributeValue DataType=\"http://www.w3.org/2001/XMLSchema#integer\">12</AttributeValue>\n              <AttributeValue DataType=\"http://www.w3.org/2001/XMLSchema#integer\">13</AttributeValue>\n              <AttributeValue DataType=\"http://www.w3.org/2001/XMLSchema#integer\">14</AttributeValue>\n              <AttributeValue DataType=\"http://www.w3.org/2001/XMLSchema#integer\">15</AttributeValue>\n              <AttributeValue DataType=\"http://www.w3.org/2001/XMLSchema#integer\">16</AttributeValue>\n              <AttributeValue DataType=\"http://www.w3.org/2001/XMLSchema#integer\">17</AttributeValue>\n              <AttributeValue DataType=\"http://www.w3.org/2001/XMLSchema#integer\">18</AttributeValue>\n              <AttributeValue DataType=\"http://www.w3.org/2001/XMLSchema#integer\">19</AttributeValue>\n              <AttributeValue DataType=\"http://www.w3.org/2001/XMLSchema#integer\">20</AttributeValue>\n              <AttributeValue DataType=\"http://www.w3.org/2001/XMLSchema#integer\">21</AttributeValue>\n            </Apply>\n            <AttributeDesignator AttributeId=\"urn:raivana:attribute:environment:hour\" Category=\"urn:oasis:names:tc:xacml:3.0:attribute-category:environment\" DataType=\"http://www.w3.org/2001/XMLSchema#integer\" MustBePresent=\"false\" />\n          </Apply>\n        </Apply>\n      </Condition>\n    </Rule>\n    <Rule RuleId=\"r18\" Effect=\"Deny\">\n      <Description>DENY users whose role is developer to perform deploy on resources where tier is production, when the time is within 06:00-22:00. Source: \"Developers can deploy to production only between 10pm and 6am.\"</Description>\n      <Target>\n        <AnyOf>\n          <AllOf>\n            <Match MatchId=\"urn:oasis:names:tc:xacml:1.0:function:string-equal\">\n              <AttributeValue DataType=\"http://www.w3.org/2001/XMLSchema#string\">developer</AttributeValue>\n              <AttributeDesignator AttributeId=\"urn:oasis:names:tc:xacml:2.0:subject:role\" Category=\"urn:oasis:names:tc:xacml:1.0:subject-category:access-subject\" DataType=\"http://www.w3.org/2001/XMLSchema#string\" MustBePresent=\"false\" />\n            </Match>\n          </AllOf>\n        </AnyOf>\n        <AnyOf>\n          <AllOf>\n            <Match MatchId=\"urn:oasis:names:tc:xacml:1.0:function:string-equal\">\n              <AttributeValue DataType=\"http://www.w3.org/2001/XMLSchema#string\">production</AttributeValue>\n              <AttributeDesignator AttributeId=\"urn:raivana:attribute:resource:tier\" Category=\"urn:oasis:names:tc:xacml:3.0:attribute-category:resource\" DataType=\"http://www.w3.org/2001/XMLSchema#string\" MustBePresent=\"false\" />\n            </Match>\n          </AllOf>\n        </AnyOf>\n        <AnyOf>\n          <AllOf>\n            <Match MatchId=\"urn:oasis:names:tc:xacml:1.0:function:integer-equal\">\n              <AttributeValue DataType=\"http://www.w3.org/2001/XMLSchema#integer\">6</AttributeValue>\n              <AttributeDesignator AttributeId=\"urn:raivana:attribute:environment:hour\" Category=\"urn:oasis:names:tc:xacml:3.0:attribute-category:environment\" DataType=\"http://www.w3.org/2001/XMLSchema#integer\" MustBePresent=\"false\" />\n            </Match>\n          </AllOf>\n          <AllOf>\n            <Match MatchId=\"urn:oasis:names:tc:xacml:1.0:function:integer-equal\">\n              <AttributeValue DataType=\"http://www.w3.org/2001/XMLSchema#integer\">7</AttributeValue>\n              <AttributeDesignator AttributeId=\"urn:raivana:attribute:environment:hour\" Category=\"urn:oasis:names:tc:xacml:3.0:attribute-category:environment\" DataType=\"http://www.w3.org/2001/XMLSchema#integer\" MustBePresent=\"false\" />\n            </Match>\n          </AllOf>\n          <AllOf>\n            <Match MatchId=\"urn:oasis:names:tc:xacml:1.0:function:integer-equal\">\n              <AttributeValue DataType=\"http://www.w3.org/2001/XMLSchema#integer\">8</AttributeValue>\n              <AttributeDesignator AttributeId=\"urn:raivana:attribute:environment:hour\" Category=\"urn:oasis:names:tc:xacml:3.0:attribute-category:environment\" DataType=\"http://www.w3.org/2001/XMLSchema#integer\" MustBePresent=\"false\" />\n            </Match>\n          </AllOf>\n          <AllOf>\n            <Match MatchId=\"urn:oasis:names:tc:xacml:1.0:function:integer-equal\">\n              <AttributeValue DataType=\"http://www.w3.org/2001/XMLSchema#integer\">9</AttributeValue>\n              <AttributeDesignator AttributeId=\"urn:raivana:attribute:environment:hour\" Category=\"urn:oasis:names:tc:xacml:3.0:attribute-category:environment\" DataType=\"http://www.w3.org/2001/XMLSchema#integer\" MustBePresent=\"false\" />\n            </Match>\n          </AllOf>\n          <AllOf>\n            <Match MatchId=\"urn:oasis:names:tc:xacml:1.0:function:integer-equal\">\n              <AttributeValue DataType=\"http://www.w3.org/2001/XMLSchema#integer\">10</AttributeValue>\n              <AttributeDesignator AttributeId=\"urn:raivana:attribute:environment:hour\" Category=\"urn:oasis:names:tc:xacml:3.0:attribute-category:environment\" DataType=\"http://www.w3.org/2001/XMLSchema#integer\" MustBePresent=\"false\" />\n            </Match>\n          </AllOf>\n          <AllOf>\n            <Match MatchId=\"urn:oasis:names:tc:xacml:1.0:function:integer-equal\">\n              <AttributeValue DataType=\"http://www.w3.org/2001/XMLSchema#integer\">11</AttributeValue>\n              <AttributeDesignator AttributeId=\"urn:raivana:attribute:environment:hour\" Category=\"urn:oasis:names:tc:xacml:3.0:attribute-category:environment\" DataType=\"http://www.w3.org/2001/XMLSchema#integer\" MustBePresent=\"false\" />\n            </Match>\n          </AllOf>\n          <AllOf>\n            <Match MatchId=\"urn:oasis:names:tc:xacml:1.0:function:integer-equal\">\n              <AttributeValue DataType=\"http://www.w3.org/2001/XMLSchema#integer\">12</AttributeValue>\n              <AttributeDesignator AttributeId=\"urn:raivana:attribute:environment:hour\" Category=\"urn:oasis:names:tc:xacml:3.0:attribute-category:environment\" DataType=\"http://www.w3.org/2001/XMLSchema#integer\" MustBePresent=\"false\" />\n            </Match>\n          </AllOf>\n          <AllOf>\n            <Match MatchId=\"urn:oasis:names:tc:xacml:1.0:function:integer-equal\">\n              <AttributeValue DataType=\"http://www.w3.org/2001/XMLSchema#integer\">13</AttributeValue>\n              <AttributeDesignator AttributeId=\"urn:raivana:attribute:environment:hour\" Category=\"urn:oasis:names:tc:xacml:3.0:attribute-category:environment\" DataType=\"http://www.w3.org/2001/XMLSchema#integer\" MustBePresent=\"false\" />\n            </Match>\n          </AllOf>\n          <AllOf>\n            <Match MatchId=\"urn:oasis:names:tc:xacml:1.0:function:integer-equal\">\n              <AttributeValue DataType=\"http://www.w3.org/2001/XMLSchema#integer\">14</AttributeValue>\n              <AttributeDesignator AttributeId=\"urn:raivana:attribute:environment:hour\" Category=\"urn:oasis:names:tc:xacml:3.0:attribute-category:environment\" DataType=\"http://www.w3.org/2001/XMLSchema#integer\" MustBePresent=\"false\" />\n            </Match>\n          </AllOf>\n          <AllOf>\n            <Match MatchId=\"urn:oasis:names:tc:xacml:1.0:function:integer-equal\">\n              <AttributeValue DataType=\"http://www.w3.org/2001/XMLSchema#integer\">15</AttributeValue>\n              <AttributeDesignator AttributeId=\"urn:raivana:attribute:environment:hour\" Category=\"urn:oasis:names:tc:xacml:3.0:attribute-category:environment\" DataType=\"http://www.w3.org/2001/XMLSchema#integer\" MustBePresent=\"false\" />\n            </Match>\n          </AllOf>\n          <AllOf>\n            <Match MatchId=\"urn:oasis:names:tc:xacml:1.0:function:integer-equal\">\n              <AttributeValue DataType=\"http://www.w3.org/2001/XMLSchema#integer\">16</AttributeValue>\n              <AttributeDesignator AttributeId=\"urn:raivana:attribute:environment:hour\" Category=\"urn:oasis:names:tc:xacml:3.0:attribute-category:environment\" DataType=\"http://www.w3.org/2001/XMLSchema#integer\" MustBePresent=\"false\" />\n            </Match>\n          </AllOf>\n          <AllOf>\n            <Match MatchId=\"urn:oasis:names:tc:xacml:1.0:function:integer-equal\">\n              <AttributeValue DataType=\"http://www.w3.org/2001/XMLSchema#integer\">17</AttributeValue>\n              <AttributeDesignator AttributeId=\"urn:raivana:attribute:environment:hour\" Category=\"urn:oasis:names:tc:xacml:3.0:attribute-category:environment\" DataType=\"http://www.w3.org/2001/XMLSchema#integer\" MustBePresent=\"false\" />\n            </Match>\n          </AllOf>\n          <AllOf>\n            <Match MatchId=\"urn:oasis:names:tc:xacml:1.0:function:integer-equal\">\n              <AttributeValue DataType=\"http://www.w3.org/2001/XMLSchema#integer\">18</AttributeValue>\n              <AttributeDesignator AttributeId=\"urn:raivana:attribute:environment:hour\" Category=\"urn:oasis:names:tc:xacml:3.0:attribute-category:environment\" DataType=\"http://www.w3.org/2001/XMLSchema#integer\" MustBePresent=\"false\" />\n            </Match>\n          </AllOf>\n          <AllOf>\n            <Match MatchId=\"urn:oasis:names:tc:xacml:1.0:function:integer-equal\">\n              <AttributeValue DataType=\"http://www.w3.org/2001/XMLSchema#integer\">19</AttributeValue>\n              <AttributeDesignator AttributeId=\"urn:raivana:attribute:environment:hour\" Category=\"urn:oasis:names:tc:xacml:3.0:attribute-category:environment\" DataType=\"http://www.w3.org/2001/XMLSchema#integer\" MustBePresent=\"false\" />\n            </Match>\n          </AllOf>\n          <AllOf>\n            <Match MatchId=\"urn:oasis:names:tc:xacml:1.0:function:integer-equal\">\n              <AttributeValue DataType=\"http://www.w3.org/2001/XMLSchema#integer\">20</AttributeValue>\n              <AttributeDesignator AttributeId=\"urn:raivana:attribute:environment:hour\" Category=\"urn:oasis:names:tc:xacml:3.0:attribute-category:environment\" DataType=\"http://www.w3.org/2001/XMLSchema#integer\" MustBePresent=\"false\" />\n            </Match>\n          </AllOf>\n          <AllOf>\n            <Match MatchId=\"urn:oasis:names:tc:xacml:1.0:function:integer-equal\">\n              <AttributeValue DataType=\"http://www.w3.org/2001/XMLSchema#integer\">21</AttributeValue>\n              <AttributeDesignator AttributeId=\"urn:raivana:attribute:environment:hour\" Category=\"urn:oasis:names:tc:xacml:3.0:attribute-category:environment\" DataType=\"http://www.w3.org/2001/XMLSchema#integer\" MustBePresent=\"false\" />\n            </Match>\n          </AllOf>\n        </AnyOf>\n        <AnyOf>\n          <AllOf>\n            <Match MatchId=\"urn:oasis:names:tc:xacml:1.0:function:string-equal\">\n              <AttributeValue DataType=\"http://www.w3.org/2001/XMLSchema#string\">deploy</AttributeValue>\n              <AttributeDesignator AttributeId=\"urn:oasis:names:tc:xacml:1.0:action:action-id\" Category=\"urn:oasis:names:tc:xacml:3.0:attribute-category:action\" DataType=\"http://www.w3.org/2001/XMLSchema#string\" MustBePresent=\"false\" />\n            </Match>\n          </AllOf>\n        </AnyOf>\n      </Target>\n    </Rule>\n    <Rule RuleId=\"r19\" Effect=\"Deny\">\n      <Description>DENY users whose role is intern to perform touch on resources where tier is production and type is database. Source: \"Interns must not touch production databases, full stop.\"</Description>\n      <Target>\n        <AnyOf>\n          <AllOf>\n            <Match MatchId=\"urn:oasis:names:tc:xacml:1.0:function:string-equal\">\n              <AttributeValue DataType=\"http://www.w3.org/2001/XMLSchema#string\">intern</AttributeValue>\n              <AttributeDesignator AttributeId=\"urn:oasis:names:tc:xacml:2.0:subject:role\" Category=\"urn:oasis:names:tc:xacml:1.0:subject-category:access-subject\" DataType=\"http://www.w3.org/2001/XMLSchema#string\" MustBePresent=\"false\" />\n            </Match>\n          </AllOf>\n        </AnyOf>\n        <AnyOf>\n          <AllOf>\n            <Match MatchId=\"urn:oasis:names:tc:xacml:1.0:function:string-equal\">\n              <AttributeValue DataType=\"http://www.w3.org/2001/XMLSchema#string\">production</AttributeValue>\n              <AttributeDesignator AttributeId=\"urn:raivana:attribute:resource:tier\" Category=\"urn:oasis:names:tc:xacml:3.0:attribute-category:resource\" DataType=\"http://www.w3.org/2001/XMLSchema#string\" MustBePresent=\"false\" />\n            </Match>\n          </AllOf>\n        </AnyOf>\n        <AnyOf>\n          <AllOf>\n            <Match MatchId=\"urn:oasis:names:tc:xacml:1.0:function:string-equal\">\n              <AttributeValue DataType=\"http://www.w3.org/2001/XMLSchema#string\">database</AttributeValue>\n              <AttributeDesignator AttributeId=\"urn:raivana:attribute:resource:type\" Category=\"urn:oasis:names:tc:xacml:3.0:attribute-category:resource\" DataType=\"http://www.w3.org/2001/XMLSchema#string\" MustBePresent=\"false\" />\n            </Match>\n          </AllOf>\n        </AnyOf>\n        <AnyOf>\n          <AllOf>\n            <Match MatchId=\"urn:oasis:names:tc:xacml:1.0:function:string-equal\">\n              <AttributeValue DataType=\"http://www.w3.org/2001/XMLSchema#string\">touch</AttributeValue>\n              <AttributeDesignator AttributeId=\"urn:oasis:names:tc:xacml:1.0:action:action-id\" Category=\"urn:oasis:names:tc:xacml:3.0:attribute-category:action\" DataType=\"http://www.w3.org/2001/XMLSchema#string\" MustBePresent=\"false\" />\n            </Match>\n          </AllOf>\n        </AnyOf>\n      </Target>\n    </Rule>\n    <Rule RuleId=\"r20\" Effect=\"Deny\">\n      <Description>DENY users whose employment type is employee to perform approve on resources where type is expense report and the resource belongs to them. Source: \"Employees cannot approve their own expense reports.\"</Description>\n      <Target>\n        <AnyOf>\n          <AllOf>\n            <Match MatchId=\"urn:oasis:names:tc:xacml:1.0:function:string-equal\">\n              <AttributeValue DataType=\"http://www.w3.org/2001/XMLSchema#string\">employee</AttributeValue>\n              <AttributeDesignator AttributeId=\"urn:raivana:attribute:subject:employment_type\" Category=\"urn:oasis:names:tc:xacml:1.0:subject-category:access-subject\" DataType=\"http://www.w3.org/2001/XMLSchema#string\" MustBePresent=\"false\" />\n            </Match>\n          </AllOf>\n        </AnyOf>\n        <AnyOf>\n          <AllOf>\n            <Match MatchId=\"urn:oasis:names:tc:xacml:1.0:function:string-equal\">\n              <AttributeValue DataType=\"http://www.w3.org/2001/XMLSchema#string\">expense_report</AttributeValue>\n              <AttributeDesignator AttributeId=\"urn:raivana:attribute:resource:type\" Category=\"urn:oasis:names:tc:xacml:3.0:attribute-category:resource\" DataType=\"http://www.w3.org/2001/XMLSchema#string\" MustBePresent=\"false\" />\n            </Match>\n          </AllOf>\n        </AnyOf>\n        <AnyOf>\n          <AllOf>\n            <Match MatchId=\"urn:oasis:names:tc:xacml:1.0:function:string-equal\">\n              <AttributeValue DataType=\"http://www.w3.org/2001/XMLSchema#string\">approve</AttributeValue>\n              <AttributeDesignator AttributeId=\"urn:oasis:names:tc:xacml:1.0:action:action-id\" Category=\"urn:oasis:names:tc:xacml:3.0:attribute-category:action\" DataType=\"http://www.w3.org/2001/XMLSchema#string\" MustBePresent=\"false\" />\n            </Match>\n          </AllOf>\n        </AnyOf>\n      </Target>\n      <Condition>\n        <Apply FunctionId=\"urn:oasis:names:tc:xacml:1.0:function:string-at-least-one-member-of\">\n          <AttributeDesignator AttributeId=\"urn:raivana:attribute:resource:owner\" Category=\"urn:oasis:names:tc:xacml:3.0:attribute-category:resource\" DataType=\"http://www.w3.org/2001/XMLSchema#string\" MustBePresent=\"false\" />\n          <AttributeDesignator AttributeId=\"urn:oasis:names:tc:xacml:1.0:subject:subject-id\" Category=\"urn:oasis:names:tc:xacml:1.0:subject-category:access-subject\" DataType=\"http://www.w3.org/2001/XMLSchema#string\" MustBePresent=\"false\" />\n        </Apply>\n      </Condition>\n    </Rule>\n  </Policy>\n</PolicySet>\n",
+    "json": "{\n  \"id\": \"northwind-payments-policy\",\n  \"description\": \"\",\n  \"combining\": \"deny-overrides\",\n  \"default_effect\": null,\n  \"rules\": [\n    {\n      \"id\": \"r1\",\n      \"effect\": \"Permit\",\n      \"description\": \"\",\n      \"subject\": [\n        {\n          \"attribute\": {\n            \"category\": \"subject\",\n            \"id\": \"role\",\n            \"datatype\": \"string\"\n          },\n          \"operator\": \"eq\",\n          \"value\": \"teller\"\n        }\n      ],\n      \"actions\": [\n        \"approve\"\n      ],\n      \"resource\": [\n        {\n          \"attribute\": {\n            \"category\": \"resource\",\n            \"id\": \"type\",\n            \"datatype\": \"string\"\n          },\n          \"operator\": \"eq\",\n          \"value\": \"transaction\"\n        }\n      ],\n      \"environment\": [],\n      \"source_text\": \"Tellers can approve wire transfers.\",\n      \"confidence\": 1.0,\n      \"template\": \"permit\",\n      \"engine\": \"rules\"\n    },\n    {\n      \"id\": \"r2\",\n      \"effect\": \"Deny\",\n      \"description\": \"\",\n      \"subject\": [\n        {\n          \"attribute\": {\n            \"category\": \"subject\",\n            \"id\": \"role\",\n            \"datatype\": \"string\"\n          },\n          \"operator\": \"eq\",\n          \"value\": \"teller\"\n        }\n      ],\n      \"actions\": [\n        \"approve\"\n      ],\n      \"resource\": [\n        {\n          \"attribute\": {\n            \"category\": \"resource\",\n            \"id\": \"type\",\n            \"datatype\": \"string\"\n          },\n          \"operator\": \"eq\",\n          \"value\": \"transaction\"\n        },\n        {\n          \"attribute\": {\n            \"category\": \"resource\",\n            \"id\": \"amount\",\n            \"datatype\": \"integer\"\n          },\n          \"operator\": \"gt\",\n          \"value\": 10000\n        }\n      ],\n      \"environment\": [],\n      \"source_text\": \"Tellers cannot approve wire transfers over $10,000.\",\n      \"confidence\": 1.0,\n      \"template\": \"deny-condition\",\n      \"engine\": \"rules\"\n    },\n    {\n      \"id\": \"r3\",\n      \"effect\": \"Permit\",\n      \"description\": \"\",\n      \"subject\": [\n        {\n          \"attribute\": {\n            \"category\": \"subject\",\n            \"id\": \"role\",\n            \"datatype\": \"string\"\n          },\n          \"operator\": \"eq\",\n          \"value\": \"branch_manager\"\n        }\n      ],\n      \"actions\": [\n        \"approve\"\n      ],\n      \"resource\": [\n        {\n          \"attribute\": {\n            \"category\": \"resource\",\n            \"id\": \"type\",\n            \"datatype\": \"string\"\n          },\n          \"operator\": \"eq\",\n          \"value\": \"transaction\"\n        },\n        {\n          \"attribute\": {\n            \"category\": \"resource\",\n            \"id\": \"amount\",\n            \"datatype\": \"integer\"\n          },\n          \"operator\": \"lte\",\n          \"value\": 250000\n        }\n      ],\n      \"environment\": [],\n      \"source_text\": \"Branch managers can approve wire transfers up to $250,000.\",\n      \"confidence\": 1.0,\n      \"template\": \"permit-condition\",\n      \"engine\": \"rules\"\n    },\n    {\n      \"id\": \"r4\",\n      \"effect\": \"Permit\",\n      \"description\": \"\",\n      \"subject\": [\n        {\n          \"attribute\": {\n            \"category\": \"subject\",\n            \"id\": \"role\",\n            \"datatype\": \"string\"\n          },\n          \"operator\": \"eq\",\n          \"value\": \"compliance_officer\"\n        }\n      ],\n      \"actions\": [\n        \"read\"\n      ],\n      \"resource\": [\n        {\n          \"attribute\": {\n            \"category\": \"resource\",\n            \"id\": \"type\",\n            \"datatype\": \"string\"\n          },\n          \"operator\": \"eq\",\n          \"value\": \"suspicious_activity_report\"\n        }\n      ],\n      \"environment\": [],\n      \"source_text\": \"Only compliance officers can view suspicious activity reports.\",\n      \"confidence\": 1.0,\n      \"template\": \"only-subject\",\n      \"engine\": \"rules\"\n    },\n    {\n      \"id\": \"r5\",\n      \"effect\": \"Deny\",\n      \"description\": \"\",\n      \"subject\": [\n        {\n          \"attribute\": {\n            \"category\": \"subject\",\n            \"id\": \"role\",\n            \"datatype\": \"string\"\n          },\n          \"operator\": \"neq\",\n          \"value\": \"compliance_officer\"\n        }\n      ],\n      \"actions\": [\n        \"read\"\n      ],\n      \"resource\": [\n        {\n          \"attribute\": {\n            \"category\": \"resource\",\n            \"id\": \"type\",\n            \"datatype\": \"string\"\n          },\n          \"operator\": \"eq\",\n          \"value\": \"suspicious_activity_report\"\n        }\n      ],\n      \"environment\": [],\n      \"source_text\": \"Only compliance officers can view suspicious activity reports.\",\n      \"confidence\": 1.0,\n      \"template\": \"only-subject\",\n      \"engine\": \"rules\"\n    },\n    {\n      \"id\": \"r6\",\n      \"effect\": \"Permit\",\n      \"description\": \"\",\n      \"subject\": [\n        {\n          \"attribute\": {\n            \"category\": \"subject\",\n            \"id\": \"role\",\n            \"datatype\": \"string\"\n          },\n          \"operator\": \"eq\",\n          \"value\": \"auditor\"\n        }\n      ],\n      \"actions\": [\n        \"read\"\n      ],\n      \"resource\": [\n        {\n          \"attribute\": {\n            \"category\": \"resource\",\n            \"id\": \"type\",\n            \"datatype\": \"string\"\n          },\n          \"operator\": \"eq\",\n          \"value\": \"audit_log\"\n        }\n      ],\n      \"environment\": [],\n      \"source_text\": \"Auditors can read audit logs.\",\n      \"confidence\": 1.0,\n      \"template\": \"permit\",\n      \"engine\": \"rules\"\n    },\n    {\n      \"id\": \"r7\",\n      \"effect\": \"Permit\",\n      \"description\": \"\",\n      \"subject\": [\n        {\n          \"attribute\": {\n            \"category\": \"subject\",\n            \"id\": \"role\",\n            \"datatype\": \"string\"\n          },\n          \"operator\": \"eq\",\n          \"value\": \"auditor\"\n        }\n      ],\n      \"actions\": [\n        \"read\"\n      ],\n      \"resource\": [\n        {\n          \"attribute\": {\n            \"category\": \"resource\",\n            \"id\": \"type\",\n            \"datatype\": \"string\"\n          },\n          \"operator\": \"eq\",\n          \"value\": \"audit_log\"\n        }\n      ],\n      \"environment\": [],\n      \"source_text\": \"Audit logs may be viewed by auditors.\",\n      \"confidence\": 1.0,\n      \"template\": \"permit\",\n      \"engine\": \"rules\"\n    },\n    {\n      \"id\": \"r8\",\n      \"effect\": \"Deny\",\n      \"description\": \"\",\n      \"subject\": [],\n      \"actions\": [\n        \"delete\"\n      ],\n      \"resource\": [\n        {\n          \"attribute\": {\n            \"category\": \"resource\",\n            \"id\": \"type\",\n            \"datatype\": \"string\"\n          },\n          \"operator\": \"eq\",\n          \"value\": \"audit_log\"\n        }\n      ],\n      \"environment\": [],\n      \"source_text\": \"Nobody may delete audit logs.\",\n      \"confidence\": 1.0,\n      \"template\": \"deny-everyone\",\n      \"engine\": \"rules\"\n    },\n    {\n      \"id\": \"r9\",\n      \"effect\": \"Deny\",\n      \"description\": \"\",\n      \"subject\": [\n        {\n          \"attribute\": {\n            \"category\": \"subject\",\n            \"id\": \"employment_type\",\n            \"datatype\": \"string\"\n          },\n          \"operator\": \"eq\",\n          \"value\": \"contractor\"\n        }\n      ],\n      \"actions\": [],\n      \"resource\": [\n        {\n          \"attribute\": {\n            \"category\": \"resource\",\n            \"id\": \"type\",\n            \"datatype\": \"string\"\n          },\n          \"operator\": \"eq\",\n          \"value\": \"account\"\n        }\n      ],\n      \"environment\": [\n        {\n          \"attribute\": {\n            \"category\": \"environment\",\n            \"id\": \"network\",\n            \"datatype\": \"string\"\n          },\n          \"operator\": \"neq\",\n          \"value\": \"corporate\"\n        }\n      ],\n      \"source_text\": \"Contractors cannot access customer accounts unless they are on the corporate network.\",\n      \"confidence\": 1.0,\n      \"template\": \"deny-unless\",\n      \"engine\": \"rules\"\n    },\n    {\n      \"id\": \"r10\",\n      \"effect\": \"Permit\",\n      \"description\": \"\",\n      \"subject\": [\n        {\n          \"attribute\": {\n            \"category\": \"subject\",\n            \"id\": \"employment_type\",\n            \"datatype\": \"string\"\n          },\n          \"operator\": \"eq\",\n          \"value\": \"contractor\"\n        }\n      ],\n      \"actions\": [],\n      \"resource\": [\n        {\n          \"attribute\": {\n            \"category\": \"resource\",\n            \"id\": \"type\",\n            \"datatype\": \"string\"\n          },\n          \"operator\": \"eq\",\n          \"value\": \"account\"\n        }\n      ],\n      \"environment\": [\n        {\n          \"attribute\": {\n            \"category\": \"environment\",\n            \"id\": \"network\",\n            \"datatype\": \"string\"\n          },\n          \"operator\": \"eq\",\n          \"value\": \"corporate\"\n        }\n      ],\n      \"source_text\": \"Contractors cannot access customer accounts unless they are on the corporate network.\",\n      \"confidence\": 1.0,\n      \"template\": \"deny-unless\",\n      \"engine\": \"rules\"\n    },\n    {\n      \"id\": \"r11\",\n      \"effect\": \"Permit\",\n      \"description\": \"\",\n      \"subject\": [\n        {\n          \"attribute\": {\n            \"category\": \"subject\",\n            \"id\": \"role\",\n            \"datatype\": \"string\"\n          },\n          \"operator\": \"eq\",\n          \"value\": \"support_agent\"\n        }\n      ],\n      \"actions\": [\n        \"read\"\n      ],\n      \"resource\": [\n        {\n          \"attribute\": {\n            \"category\": \"resource\",\n            \"id\": \"type\",\n            \"datatype\": \"string\"\n          },\n          \"operator\": \"eq\",\n          \"value\": \"account\"\n        }\n      ],\n      \"environment\": [\n        {\n          \"attribute\": {\n            \"category\": \"environment\",\n            \"id\": \"hour\",\n            \"datatype\": \"integer\"\n          },\n          \"operator\": \"gte\",\n          \"value\": 9\n        },\n        {\n          \"attribute\": {\n            \"category\": \"environment\",\n            \"id\": \"hour\",\n            \"datatype\": \"integer\"\n          },\n          \"operator\": \"lt\",\n          \"value\": 17\n        }\n      ],\n      \"source_text\": \"Customer support agents can view customer accounts during business hours.\",\n      \"confidence\": 1.0,\n      \"template\": \"permit-condition\",\n      \"engine\": \"rules\"\n    },\n    {\n      \"id\": \"r12\",\n      \"effect\": \"Permit\",\n      \"description\": \"\",\n      \"subject\": [\n        {\n          \"attribute\": {\n            \"category\": \"subject\",\n            \"id\": \"role\",\n            \"datatype\": \"string\"\n          },\n          \"operator\": \"eq\",\n          \"value\": \"support_agent\"\n        }\n      ],\n      \"actions\": [\n        \"write\"\n      ],\n      \"resource\": [\n        {\n          \"attribute\": {\n            \"category\": \"resource\",\n            \"id\": \"type\",\n            \"datatype\": \"string\"\n          },\n          \"operator\": \"eq\",\n          \"value\": \"account\"\n        }\n      ],\n      \"environment\": [\n        {\n          \"attribute\": {\n            \"category\": \"environment\",\n            \"id\": \"hour\",\n            \"datatype\": \"integer\"\n          },\n          \"operator\": \"gte\",\n          \"value\": 20\n        }\n      ],\n      \"source_text\": \"Customer support agents can update customer accounts after 8pm.\",\n      \"confidence\": 1.0,\n      \"template\": \"permit-condition\",\n      \"engine\": \"rules\"\n    },\n    {\n      \"id\": \"r13\",\n      \"effect\": \"Permit\",\n      \"description\": \"\",\n      \"subject\": [\n        {\n          \"attribute\": {\n            \"category\": \"subject\",\n            \"id\": \"role\",\n            \"datatype\": \"string\"\n          },\n          \"operator\": \"eq\",\n          \"value\": \"support_agent\"\n        }\n      ],\n      \"actions\": [\n        \"write\"\n      ],\n      \"resource\": [\n        {\n          \"attribute\": {\n            \"category\": \"resource\",\n            \"id\": \"type\",\n            \"datatype\": \"string\"\n          },\n          \"operator\": \"eq\",\n          \"value\": \"account\"\n        }\n      ],\n      \"environment\": [\n        {\n          \"attribute\": {\n            \"category\": \"environment\",\n            \"id\": \"hour\",\n            \"datatype\": \"integer\"\n          },\n          \"operator\": \"lt\",\n          \"value\": 6\n        }\n      ],\n      \"source_text\": \"Customer support agents can update customer accounts before 6am.\",\n      \"confidence\": 1.0,\n      \"template\": \"permit-condition\",\n      \"engine\": \"rules\"\n    },\n    {\n      \"id\": \"r14\",\n      \"effect\": \"Permit\",\n      \"description\": \"\",\n      \"subject\": [\n        {\n          \"attribute\": {\n            \"category\": \"subject\",\n            \"id\": \"role\",\n            \"datatype\": \"string\"\n          },\n          \"operator\": \"eq\",\n          \"value\": \"analyst\"\n        },\n        {\n          \"attribute\": {\n            \"category\": \"subject\",\n            \"id\": \"clearance\",\n            \"datatype\": \"integer\"\n          },\n          \"operator\": \"gte\",\n          \"value\": 3\n        }\n      ],\n      \"actions\": [\n        \"read\"\n      ],\n      \"resource\": [\n        {\n          \"attribute\": {\n            \"category\": \"resource\",\n            \"id\": \"classification\",\n            \"datatype\": \"string\"\n          },\n          \"operator\": \"eq\",\n          \"value\": \"restricted\"\n        },\n        {\n          \"attribute\": {\n            \"category\": \"resource\",\n            \"id\": \"type\",\n            \"datatype\": \"string\"\n          },\n          \"operator\": \"eq\",\n          \"value\": \"document\"\n        }\n      ],\n      \"environment\": [],\n      \"source_text\": \"Analysts with clearance level 3 or higher can read restricted documents.\",\n      \"confidence\": 1.0,\n      \"template\": \"permit-condition\",\n      \"engine\": \"rules\"\n    },\n    {\n      \"id\": \"r15\",\n      \"effect\": \"Permit\",\n      \"description\": \"\",\n      \"subject\": [\n        {\n          \"attribute\": {\n            \"category\": \"subject\",\n            \"id\": \"role\",\n            \"datatype\": \"string\"\n          },\n          \"operator\": \"eq\",\n          \"value\": \"analyst\"\n        },\n        {\n          \"attribute\": {\n            \"category\": \"subject\",\n            \"id\": \"clearance\",\n            \"datatype\": \"integer\"\n          },\n          \"operator\": \"lte\",\n          \"value\": 2\n        }\n      ],\n      \"actions\": [\n        \"read\"\n      ],\n      \"resource\": [\n        {\n          \"attribute\": {\n            \"category\": \"resource\",\n            \"id\": \"classification\",\n            \"datatype\": \"string\"\n          },\n          \"operator\": \"eq\",\n          \"value\": \"restricted\"\n        },\n        {\n          \"attribute\": {\n            \"category\": \"resource\",\n            \"id\": \"type\",\n            \"datatype\": \"string\"\n          },\n          \"operator\": \"eq\",\n          \"value\": \"document\"\n        }\n      ],\n      \"environment\": [],\n      \"source_text\": \"Analysts with clearance level 2 or lower can read restricted documents unless their clearance level is below 3.\",\n      \"confidence\": 0.909,\n      \"template\": \"permit-unless\",\n      \"engine\": \"rules\"\n    },\n    {\n      \"id\": \"r16\",\n      \"effect\": \"Deny\",\n      \"description\": \"\",\n      \"subject\": [\n        {\n          \"attribute\": {\n            \"category\": \"subject\",\n            \"id\": \"role\",\n            \"datatype\": \"string\"\n          },\n          \"operator\": \"eq\",\n          \"value\": \"analyst\"\n        },\n        {\n          \"attribute\": {\n            \"category\": \"subject\",\n            \"id\": \"clearance\",\n            \"datatype\": \"integer\"\n          },\n          \"operator\": \"lte\",\n          \"value\": 2\n        },\n        {\n          \"attribute\": {\n            \"category\": \"subject\",\n            \"id\": \"clearance\",\n            \"datatype\": \"integer\"\n          },\n          \"operator\": \"lt\",\n          \"value\": 3\n        }\n      ],\n      \"actions\": [\n        \"read\"\n      ],\n      \"resource\": [\n        {\n          \"attribute\": {\n            \"category\": \"resource\",\n            \"id\": \"classification\",\n            \"datatype\": \"string\"\n          },\n          \"operator\": \"eq\",\n          \"value\": \"restricted\"\n        },\n        {\n          \"attribute\": {\n            \"category\": \"resource\",\n            \"id\": \"type\",\n            \"datatype\": \"string\"\n          },\n          \"operator\": \"eq\",\n          \"value\": \"document\"\n        }\n      ],\n      \"environment\": [],\n      \"source_text\": \"Analysts with clearance level 2 or lower can read restricted documents unless their clearance level is below 3.\",\n      \"confidence\": 0.909,\n      \"template\": \"permit-unless\",\n      \"engine\": \"rules\"\n    },\n    {\n      \"id\": \"r17\",\n      \"effect\": \"Permit\",\n      \"description\": \"\",\n      \"subject\": [\n        {\n          \"attribute\": {\n            \"category\": \"subject\",\n            \"id\": \"role\",\n            \"datatype\": \"string\"\n          },\n          \"operator\": \"eq\",\n          \"value\": \"developer\"\n        }\n      ],\n      \"actions\": [\n        \"deploy\"\n      ],\n      \"resource\": [\n        {\n          \"attribute\": {\n            \"category\": \"resource\",\n            \"id\": \"tier\",\n            \"datatype\": \"string\"\n          },\n          \"operator\": \"eq\",\n          \"value\": \"production\"\n        }\n      ],\n      \"environment\": [\n        {\n          \"attribute\": {\n            \"category\": \"environment\",\n            \"id\": \"hour\",\n            \"datatype\": \"integer\"\n          },\n          \"operator\": \"not_in\",\n          \"value\": [\n            6,\n            7,\n            8,\n            9,\n            10,\n            11,\n            12,\n            13,\n            14,\n            15,\n            16,\n            17,\n            18,\n            19,\n            20,\n            21\n          ]\n        }\n      ],\n      \"source_text\": \"Developers can deploy to production only between 10pm and 6am.\",\n      \"confidence\": 1.0,\n      \"template\": \"only-condition\",\n      \"engine\": \"rules\"\n    },\n    {\n      \"id\": \"r18\",\n      \"effect\": \"Deny\",\n      \"description\": \"\",\n      \"subject\": [\n        {\n          \"attribute\": {\n            \"category\": \"subject\",\n            \"id\": \"role\",\n            \"datatype\": \"string\"\n          },\n          \"operator\": \"eq\",\n          \"value\": \"developer\"\n        }\n      ],\n      \"actions\": [\n        \"deploy\"\n      ],\n      \"resource\": [\n        {\n          \"attribute\": {\n            \"category\": \"resource\",\n            \"id\": \"tier\",\n            \"datatype\": \"string\"\n          },\n          \"operator\": \"eq\",\n          \"value\": \"production\"\n        }\n      ],\n      \"environment\": [\n        {\n          \"attribute\": {\n            \"category\": \"environment\",\n            \"id\": \"hour\",\n            \"datatype\": \"integer\"\n          },\n          \"operator\": \"in\",\n          \"value\": [\n            6,\n            7,\n            8,\n            9,\n            10,\n            11,\n            12,\n            13,\n            14,\n            15,\n            16,\n            17,\n            18,\n            19,\n            20,\n            21\n          ]\n        }\n      ],\n      \"source_text\": \"Developers can deploy to production only between 10pm and 6am.\",\n      \"confidence\": 1.0,\n      \"template\": \"only-condition\",\n      \"engine\": \"rules\"\n    },\n    {\n      \"id\": \"r19\",\n      \"effect\": \"Deny\",\n      \"description\": \"\",\n      \"subject\": [\n        {\n          \"attribute\": {\n            \"category\": \"subject\",\n            \"id\": \"role\",\n            \"datatype\": \"string\"\n          },\n          \"operator\": \"eq\",\n          \"value\": \"intern\"\n        }\n      ],\n      \"actions\": [\n        \"touch\"\n      ],\n      \"resource\": [\n        {\n          \"attribute\": {\n            \"category\": \"resource\",\n            \"id\": \"tier\",\n            \"datatype\": \"string\"\n          },\n          \"operator\": \"eq\",\n          \"value\": \"production\"\n        },\n        {\n          \"attribute\": {\n            \"category\": \"resource\",\n            \"id\": \"type\",\n            \"datatype\": \"string\"\n          },\n          \"operator\": \"eq\",\n          \"value\": \"database\"\n        }\n      ],\n      \"environment\": [],\n      \"source_text\": \"Interns must not touch production databases, full stop.\",\n      \"confidence\": 0.747,\n      \"template\": \"deny\",\n      \"engine\": \"rules\"\n    },\n    {\n      \"id\": \"r20\",\n      \"effect\": \"Deny\",\n      \"description\": \"\",\n      \"subject\": [\n        {\n          \"attribute\": {\n            \"category\": \"subject\",\n            \"id\": \"employment_type\",\n            \"datatype\": \"string\"\n          },\n          \"operator\": \"eq\",\n          \"value\": \"employee\"\n        }\n      ],\n      \"actions\": [\n        \"approve\"\n      ],\n      \"resource\": [\n        {\n          \"attribute\": {\n            \"category\": \"resource\",\n            \"id\": \"type\",\n            \"datatype\": \"string\"\n          },\n          \"operator\": \"eq\",\n          \"value\": \"expense_report\"\n        },\n        {\n          \"attribute\": {\n            \"category\": \"resource\",\n            \"id\": \"owner\",\n            \"datatype\": \"string\"\n          },\n          \"operator\": \"eq\",\n          \"value\": {\n            \"category\": \"subject\",\n            \"id\": \"id\",\n            \"datatype\": \"string\"\n          }\n        }\n      ],\n      \"environment\": [],\n      \"source_text\": \"Employees cannot approve their own expense reports.\",\n      \"confidence\": 1.0,\n      \"template\": \"deny-condition\",\n      \"engine\": \"rules\"\n    }\n  ],\n  \"language\": \"en\",\n  \"policy_type\": \"finance\",\n  \"source_text\": \"Northwind Payments - Payment Operations Access Policy (synthetic example)\\n\\nTellers can approve wire transfers.\\nTellers cannot approve wire transfers over $10,000.\\nBranch managers can approve wire transfers up to $250,000.\\nOnly compliance officers can view suspicious activity reports.\\nAuditors can read audit logs.\\nAudit logs may be viewed by auditors.\\nNobody may delete audit logs.\\nContractors cannot access customer accounts unless they are on the corporate network.\\nCustomer support agents can view customer accounts during business hours.\\nCustomer support agents can update customer accounts after 8pm.\\nCustomer support agents can update customer accounts before 6am.\\nAnalysts with clearance level 3 or higher can read restricted documents.\\nAnalysts with clearance level 2 or lower can read restricted documents unless their clearance level is below 3.\\nDevelopers can deploy to production only between 10pm and 6am.\\nInterns must not touch production databases, full stop.\\nAnything involving cardholder data needs a second approver from the security team.\\nEmployees cannot approve their own expense reports.\\nNight operators can restart payment servers after 10pm during business hours.\\n\",\n  \"metadata\": {}\n}"
+  },
+  "verify_requests": 300,
+  "counts": {
+    "high": 1,
+    "medium": 2,
+    "low": 3,
+    "info": 6
+  },
+  "coverage": {
+    "translated": 16,
+    "statements": 18
+  }
+}

@@ -1,0 +1,18 @@
+# Client vocabulary for the Northwind Payments sample (synthetic).
+# In an engagement this file is built with the client so that Raivana's attributes match
+# the roles and resource types in their identity provider and data catalogue.
+domain: northwind
+keywords: [northwind]
+attributes:
+  - id: role
+    category: subject
+    values:
+      compliance_officer: [compliance officer, bsa officer, aml officer]
+      branch_manager: [branch manager]
+      support_agent: [customer support agent, support agent]
+      night_operator: [night operator, overnight operator]
+  - id: type
+    category: resource
+    values:
+      suspicious_activity_report: [suspicious activity report, sar]
+      payment_server: [payment server]

@@ -33,7 +33,7 @@ from .explain import describe_rule
 from .generators import Artifact, generate_all
 from .ir import CombiningAlgorithm, Effect, Policy, Rule
 from .policysets import PolicySets
-from .validate import Issue, check_policy, is_well_formed
+from .validate import Issue, check_policy, check_rule, is_well_formed
 
 ENGINES = ("auto", "rules", "hybrid", "claude")
 
@@ -166,7 +166,7 @@ class PolicyComposer:
     @property
     def effective_engine(self) -> str:
         if self.engine_name == "auto":
-            return "hybrid" if (self._llm_client is not None or llm_available()) else "rules"
+            return "hybrid" if (self._llm_client is not None or llm_available(self.provider)) else "rules"
         return self.engine_name
 
     def claude(self) -> ClaudeEngine:
@@ -306,6 +306,12 @@ class PolicyComposer:
                 sr.status, sr.engine, sr.confidence = "translated", "rules", conf
                 sr.template, sr.candidate_index = cand.id, ci
                 return rules
+            for r in rules:
+                for issue in check_rule(r):
+                    if issue.severity == "error":
+                        note = f"Rejected reading '{cand.id}': {issue.message}"
+                        if note not in sr.notes:
+                            sr.notes.append(note)
         sr.status = "unresolved"
         if an.candidates:
             best = an.candidates[0]

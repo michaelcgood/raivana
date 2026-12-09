@@ -98,6 +98,16 @@ class VerifyBody(BaseModel):
     n: int = 300
 
 
+class ReportBody(BaseModel):
+    text: Optional[str] = None
+    policy: Optional[Policy] = None
+    engine: str = "rules"
+    title: Optional[str] = None
+    prepared_for: Optional[str] = None
+    policy_id: Optional[str] = None
+    n: int = 300
+
+
 class SentenceBody(BaseModel):
     sentence: int
 
@@ -202,3 +212,25 @@ def archive_save(body: PolicyBody) -> dict[str, Any]:
     comp = PolicyComposer(engine="rules")
     arts = generate_all(body.policy, [f for f in body.formats if f in FORMATS], comp.dictionary)
     return PolicyArchive().save(body.policy, arts, {"via": "api"})
+
+
+@app.post("/api/report", dependencies=[Depends(auth)], response_class=HTMLResponse)
+def report_route(body: ReportBody) -> str:
+    """Client-ready HTML audit report for policy text (translated here) or an existing policy IR."""
+    from .report import build_report, render_html
+
+    n = max(1, min(body.n, 2000))
+    if body.policy is not None:
+        rep = build_report(body.policy, title=body.title, prepared_for=body.prepared_for, verify_requests=n)
+    elif body.text:
+        if len(body.text) > MAX_CHARS:
+            raise HTTPException(413, f"Policy text exceeds {MAX_CHARS} characters")
+        if body.engine not in ENGINES:
+            raise HTTPException(422, f"engine must be one of {ENGINES}")
+        composer = PolicyComposer(engine="rules" if LLM_DISABLED else body.engine, learn=False)
+        result = composer.translate(body.text, policy_id=body.policy_id, formats=["json"])
+        rep = build_report(result.policy, result, composer, title=body.title, prepared_for=body.prepared_for,
+                           verify_requests=n)
+    else:
+        raise HTTPException(422, "Provide 'text' or 'policy'")
+    return render_html(rep)

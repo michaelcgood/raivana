@@ -1,0 +1,2153 @@
+{
+  "live": false,
+  "summary": {
+    "offline": {
+      "passed": 21,
+      "total": 35,
+      "permit_passed": 7,
+      "permit_total": 16,
+      "deny_passed": 14,
+      "deny_total": 19,
+      "policies_fully_correct": 0
+    },
+    "empty_policy_baseline": {
+      "passed": 19,
+      "total": 35,
+      "permit_passed": 0,
+      "permit_total": 16,
+      "deny_passed": 19,
+      "deny_total": 19,
+      "policies_fully_correct": 0
+    },
+    "offline_sentences": {
+      "translated": 20,
+      "unresolved": 0,
+      "not-a-rule": 8,
+      "meta": 0
+    },
+    "hybrid_dry_run": {
+      "sentences_sent": 14,
+      "sentences_total": 28,
+      "est_cost_cold_usd": 0.0757,
+      "est_cost_warm_usd": 0.0281,
+      "est_system_tokens": 3965
+    }
+  },
+  "cases": [
+    {
+      "id": "hipaa-minimum-necessary",
+      "style": "HIPAA privacy rule (minimum necessary, break-glass, psychotherapy notes)",
+      "untestable": [
+        "only to the minimum extent necessary (a principle, not a rule)",
+        "requires an approved IRB waiver (no attribute for waiver status in the request)"
+      ],
+      "offline": {
+        "checks": [
+          {
+            "request": {
+              "subject": {
+                "role": "nurse",
+                "id": "u1"
+              },
+              "action": "read",
+              "resource": {
+                "type": "medical_record",
+                "assignee": "u1"
+              },
+              "environment": {}
+            },
+            "expect_allow": true,
+            "decision": "Permit",
+            "ok": true,
+            "rules": [
+              "r1",
+              "r2",
+              "r3"
+            ]
+          },
+          {
+            "request": {
+              "subject": {
+                "role": "doctor",
+                "id": "u1"
+              },
+              "action": "read",
+              "resource": {
+                "type": "medical_record",
+                "assignee": "u1"
+              },
+              "environment": {}
+            },
+            "expect_allow": true,
+            "decision": "Permit",
+            "ok": true,
+            "rules": [
+              "r1",
+              "r2",
+              "r3"
+            ]
+          },
+          {
+            "request": {
+              "subject": {
+                "role": "nurse",
+                "id": "u1"
+              },
+              "action": "read",
+              "resource": {
+                "type": "medical_record",
+                "assignee": "u2"
+              },
+              "environment": {}
+            },
+            "expect_allow": false,
+            "decision": "Permit",
+            "ok": false,
+            "rules": [
+              "r1",
+              "r3"
+            ]
+          },
+          {
+            "request": {
+              "subject": {
+                "role": "nurse",
+                "id": "u1"
+              },
+              "action": "read",
+              "resource": {
+                "type": "medical_record",
+                "assignee": "u1",
+                "sensitivity": "vip"
+              },
+              "environment": {
+                "emergency": false
+              }
+            },
+            "expect_allow": false,
+            "decision": "Permit",
+            "ok": false,
+            "rules": [
+              "r1",
+              "r2",
+              "r3"
+            ]
+          },
+          {
+            "request": {
+              "subject": {
+                "role": "billing_clerk"
+              },
+              "action": "read",
+              "resource": {
+                "type": "medical_record",
+                "sensitivity": "psychotherapy"
+              },
+              "environment": {}
+            },
+            "expect_allow": false,
+            "decision": "Permit",
+            "ok": false,
+            "rules": [
+              "r1",
+              "r3"
+            ]
+          },
+          {
+            "request": {
+              "subject": {
+                "role": "researcher"
+              },
+              "action": "read",
+              "resource": {
+                "type": "research_data"
+              },
+              "environment": {}
+            },
+            "expect_allow": true,
+            "decision": "Permit",
+            "ok": true,
+            "rules": [
+              "r3",
+              "r6"
+            ]
+          },
+          {
+            "request": {
+              "subject": {
+                "role": "researcher"
+              },
+              "action": "read",
+              "resource": {
+                "type": "medical_record"
+              },
+              "environment": {}
+            },
+            "expect_allow": false,
+            "decision": "Permit",
+            "ok": false,
+            "rules": [
+              "r1",
+              "r3"
+            ]
+          }
+        ],
+        "passed": 3,
+        "total": 7,
+        "permit_passed": 3,
+        "permit_total": 3,
+        "deny_passed": 0,
+        "deny_total": 4,
+        "sentences": [
+          {
+            "index": 0,
+            "text": "Workforce members shall access protected health information only to the minimum extent necessary to perform their job functions.",
+            "status": "translated",
+            "template": "only-condition",
+            "confidence": 0.622,
+            "notes": [
+              "Unrecognised words: minimum, extent, necessary, perform",
+              "'must' without 'to <action>' treated as a permission."
+            ],
+            "rules": [
+              "r1"
+            ]
+          },
+          {
+            "index": 1,
+            "text": "Treating clinicians, including attending physicians and registered nurses, may view the medical records of patients assigned to them.",
+            "status": "translated",
+            "template": "permit-condition",
+            "confidence": 0.92,
+            "notes": [
+              "Unrecognised words: Treating, including"
+            ],
+            "rules": [
+              "r2"
+            ]
+          },
+          {
+            "index": 2,
+            "text": "Except in a documented emergency, no workforce member may access the record of a VIP patient.",
+            "status": "translated",
+            "template": "permit-unless",
+            "confidence": 0.667,
+            "notes": [],
+            "rules": [
+              "r3",
+              "r4"
+            ]
+          },
+          {
+            "index": 3,
+            "text": "Psychotherapy notes are maintained separately",
+            "status": "not-a-rule",
+            "template": null,
+            "confidence": 0.0,
+            "notes": [
+              "No modal verb (can/may/must/cannot...) found: not an access rule."
+            ],
+            "rules": []
+          },
+          {
+            "index": 4,
+            "text": "Psychotherapy notes may not be disclosed to billing staff under any circumstances, notwithstanding any other provision of this policy.",
+            "status": "translated",
+            "template": "deny",
+            "confidence": 0.822,
+            "notes": [
+              "Unrecognised words: circumstances, notwithstanding, provision, policy"
+            ],
+            "rules": [
+              "r5"
+            ]
+          },
+          {
+            "index": 5,
+            "text": "Researchers may use de-identified data;",
+            "status": "translated",
+            "template": "permit",
+            "confidence": 1.0,
+            "notes": [],
+            "rules": [
+              "r6"
+            ]
+          },
+          {
+            "index": 6,
+            "text": "access to identifiable patient records for research purposes requires an approved IRB waiver.",
+            "status": "not-a-rule",
+            "template": null,
+            "confidence": 0.0,
+            "notes": [
+              "No modal verb (can/may/must/cannot...) found: not an access rule."
+            ],
+            "rules": []
+          }
+        ],
+        "rules": [
+          {
+            "id": "r1",
+            "effect": "Permit",
+            "summary": "ALLOW anyone to perform any action on resources where type is medical record."
+          },
+          {
+            "id": "r2",
+            "effect": "Permit",
+            "summary": "ALLOW users whose role is doctor or nurse to perform read on resources where type is medical record and the resource is assigned to them."
+          },
+          {
+            "id": "r3",
+            "effect": "Permit",
+            "summary": "ALLOW anyone to perform any action on any resource."
+          },
+          {
+            "id": "r4",
+            "effect": "Deny",
+            "summary": "DENY anyone to perform any action on resources where type is document and sensitivity is vip, when emergency is satisfied."
+          },
+          {
+            "id": "r5",
+            "effect": "Deny",
+            "summary": "DENY users whose role is billing clerk to perform share on resources where sensitivity is psychotherapy."
+          },
+          {
+            "id": "r6",
+            "effect": "Permit",
+            "summary": "ALLOW users whose role is researcher to perform any action on resources where type is research data."
+          }
+        ],
+        "learned": []
+      },
+      "empty_policy_baseline": {
+        "checks": [
+          {
+            "request": {
+              "subject": {
+                "role": "nurse",
+                "id": "u1"
+              },
+              "action": "read",
+              "resource": {
+                "type": "medical_record",
+                "assignee": "u1"
+              },
+              "environment": {}
+            },
+            "expect_allow": true,
+            "decision": "NotApplicable",
+            "ok": false,
+            "rules": []
+          },
+          {
+            "request": {
+              "subject": {
+                "role": "doctor",
+                "id": "u1"
+              },
+              "action": "read",
+              "resource": {
+                "type": "medical_record",
+                "assignee": "u1"
+              },
+              "environment": {}
+            },
+            "expect_allow": true,
+            "decision": "NotApplicable",
+            "ok": false,
+            "rules": []
+          },
+          {
+            "request": {
+              "subject": {
+                "role": "nurse",
+                "id": "u1"
+              },
+              "action": "read",
+              "resource": {
+                "type": "medical_record",
+                "assignee": "u2"
+              },
+              "environment": {}
+            },
+            "expect_allow": false,
+            "decision": "NotApplicable",
+            "ok": true,
+            "rules": []
+          },
+          {
+            "request": {
+              "subject": {
+                "role": "nurse",
+                "id": "u1"
+              },
+              "action": "read",
+              "resource": {
+                "type": "medical_record",
+                "assignee": "u1",
+                "sensitivity": "vip"
+              },
+              "environment": {
+                "emergency": false
+              }
+            },
+            "expect_allow": false,
+            "decision": "NotApplicable",
+            "ok": true,
+            "rules": []
+          },
+          {
+            "request": {
+              "subject": {
+                "role": "billing_clerk"
+              },
+              "action": "read",
+              "resource": {
+                "type": "medical_record",
+                "sensitivity": "psychotherapy"
+              },
+              "environment": {}
+            },
+            "expect_allow": false,
+            "decision": "NotApplicable",
+            "ok": true,
+            "rules": []
+          },
+          {
+            "request": {
+              "subject": {
+                "role": "researcher"
+              },
+              "action": "read",
+              "resource": {
+                "type": "research_data"
+              },
+              "environment": {}
+            },
+            "expect_allow": true,
+            "decision": "NotApplicable",
+            "ok": false,
+            "rules": []
+          },
+          {
+            "request": {
+              "subject": {
+                "role": "researcher"
+              },
+              "action": "read",
+              "resource": {
+                "type": "medical_record"
+              },
+              "environment": {}
+            },
+            "expect_allow": false,
+            "decision": "NotApplicable",
+            "ok": true,
+            "rules": []
+          }
+        ],
+        "passed": 4,
+        "total": 7,
+        "permit_passed": 0,
+        "permit_total": 3,
+        "deny_passed": 4,
+        "deny_total": 4
+      },
+      "hybrid_dry_run": {
+        "requests": 1,
+        "sentences_sent": [
+          "Workforce members shall access protected health information only to the minimum extent necessary to perform their job functions.",
+          "Except in a documented emergency, no workforce member may access the record of a VIP patient.",
+          "Psychotherapy notes may not be disclosed to billing staff under any circumstances, notwithstanding any other provision of this policy.",
+          "access to identifiable patient records for research purposes requires an approved IRB waiver."
+        ],
+        "est_system_tokens": 3965,
+        "est_user_tokens": 139,
+        "est_input_tokens": 4104,
+        "est_output_tokens": 720,
+        "est_cost_cold_usd": 0.0174,
+        "est_cost_warm_usd": 0.0079,
+        "kept_offline": [
+          {
+            "index": 1,
+            "text": "Treating clinicians, including attending physicians and registered nurses, may view the medical records of patients assigned to them.",
+            "confidence": 0.92,
+            "rules": [
+              "r2"
+            ]
+          },
+          {
+            "index": 5,
+            "text": "Researchers may use de-identified data;",
+            "confidence": 1.0,
+            "rules": [
+              "r6"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "soc2-cc6-logical-access",
+      "style": "SOC 2 CC6.1 / CC6.3 control narrative",
+      "untestable": [
+        "requires an approved change ticket (no ticket attribute in the request)",
+        "revoked within one business day (a lifecycle obligation, not an access decision)"
+      ],
+      "offline": {
+        "checks": [
+          {
+            "request": {
+              "subject": {
+                "role": "developer"
+              },
+              "action": "read",
+              "resource": {
+                "type": "server",
+                "tier": "production"
+              },
+              "environment": {}
+            },
+            "expect_allow": true,
+            "decision": "NotApplicable",
+            "ok": false,
+            "rules": []
+          },
+          {
+            "request": {
+              "subject": {
+                "role": "developer"
+              },
+              "action": "write",
+              "resource": {
+                "type": "server",
+                "tier": "production"
+              },
+              "environment": {}
+            },
+            "expect_allow": false,
+            "decision": "NotApplicable",
+            "ok": true,
+            "rules": []
+          },
+          {
+            "request": {
+              "subject": {
+                "role": "developer"
+              },
+              "action": "write",
+              "resource": {
+                "type": "database",
+                "tier": "production"
+              },
+              "environment": {}
+            },
+            "expect_allow": false,
+            "decision": "Deny",
+            "ok": true,
+            "rules": [
+              "r3"
+            ]
+          },
+          {
+            "request": {
+              "subject": {
+                "role": "oncall_engineer"
+              },
+              "action": "write",
+              "resource": {
+                "type": "database",
+                "tier": "production"
+              },
+              "environment": {}
+            },
+            "expect_allow": true,
+            "decision": "Permit",
+            "ok": true,
+            "rules": [
+              "r2"
+            ]
+          },
+          {
+            "request": {
+              "subject": {
+                "role": "admin"
+              },
+              "action": "manage",
+              "resource": {
+                "type": "server",
+                "tier": "production"
+              },
+              "environment": {
+                "mfa": false
+              }
+            },
+            "expect_allow": false,
+            "decision": "NotApplicable",
+            "ok": true,
+            "rules": []
+          },
+          {
+            "request": {
+              "subject": {
+                "role": "developer",
+                "employment_type": "contractor"
+              },
+              "action": "read",
+              "resource": {
+                "type": "server",
+                "tier": "production"
+              },
+              "environment": {
+                "device": "unmanaged"
+              }
+            },
+            "expect_allow": false,
+            "decision": "Deny",
+            "ok": true,
+            "rules": [
+              "r5"
+            ]
+          }
+        ],
+        "passed": 5,
+        "total": 6,
+        "permit_passed": 1,
+        "permit_total": 2,
+        "deny_passed": 4,
+        "deny_total": 4,
+        "sentences": [
+          {
+            "index": 0,
+            "text": "Logical access to production systems is restricted to authorized personnel based on job responsibilities.",
+            "status": "translated",
+            "template": "only-subject",
+            "confidence": 0.64,
+            "notes": [
+              "Unrecognised words: Logical, systems, based, job, responsibilities"
+            ],
+            "rules": [
+              "r1"
+            ]
+          },
+          {
+            "index": 1,
+            "text": "Engineers are granted read-only access to production servers by default;",
+            "status": "not-a-rule",
+            "template": null,
+            "confidence": 0.0,
+            "notes": [
+              "No modal verb (can/may/must/cannot...) found: not an access rule."
+            ],
+            "rules": []
+          },
+          {
+            "index": 2,
+            "text": "write access to production databases requires an approved change ticket and is limited to on-call engineers.",
+            "status": "translated",
+            "template": "only-subject",
+            "confidence": 0.964,
+            "notes": [
+              "Unrecognised words: requires"
+            ],
+            "rules": [
+              "r2",
+              "r3"
+            ]
+          },
+          {
+            "index": 3,
+            "text": "Administrator accounts must be protected by multi-factor authentication.",
+            "status": "translated",
+            "template": "permit-condition",
+            "confidence": 0.88,
+            "notes": [
+              "Learned new candidate action: protect (from 'protected')",
+              "'must' without 'to <action>' treated as a permission."
+            ],
+            "rules": [
+              "r4"
+            ]
+          },
+          {
+            "index": 4,
+            "text": "Access for terminated employees is revoked within one business day.",
+            "status": "not-a-rule",
+            "template": null,
+            "confidence": 0.0,
+            "notes": [
+              "No modal verb (can/may/must/cannot...) found: not an access rule."
+            ],
+            "rules": []
+          },
+          {
+            "index": 5,
+            "text": "Contractors may not access production systems from unmanaged devices.",
+            "status": "translated",
+            "template": "deny-condition",
+            "confidence": 0.933,
+            "notes": [
+              "Unrecognised words: systems"
+            ],
+            "rules": [
+              "r5"
+            ]
+          }
+        ],
+        "rules": [
+          {
+            "id": "r1",
+            "effect": "Permit",
+            "summary": "ALLOW anyone to perform approve on resources where tier is production."
+          },
+          {
+            "id": "r2",
+            "effect": "Permit",
+            "summary": "ALLOW users whose role is oncall engineer to perform any action on resources where tier is production and type is database or ticket."
+          },
+          {
+            "id": "r3",
+            "effect": "Deny",
+            "summary": "DENY users whose role is not oncall engineer to perform any action on resources where tier is production and type is database or ticket."
+          },
+          {
+            "id": "r4",
+            "effect": "Permit",
+            "summary": "ALLOW users whose role is admin to perform protect on resources where type is account, when mfa is satisfied."
+          },
+          {
+            "id": "r5",
+            "effect": "Deny",
+            "summary": "DENY users whose employment type is contractor to perform any action on resources where tier is production, when device is unmanaged."
+          }
+        ],
+        "learned": [
+          "protect"
+        ]
+      },
+      "empty_policy_baseline": {
+        "checks": [
+          {
+            "request": {
+              "subject": {
+                "role": "developer"
+              },
+              "action": "read",
+              "resource": {
+                "type": "server",
+                "tier": "production"
+              },
+              "environment": {}
+            },
+            "expect_allow": true,
+            "decision": "NotApplicable",
+            "ok": false,
+            "rules": []
+          },
+          {
+            "request": {
+              "subject": {
+                "role": "developer"
+              },
+              "action": "write",
+              "resource": {
+                "type": "server",
+                "tier": "production"
+              },
+              "environment": {}
+            },
+            "expect_allow": false,
+            "decision": "NotApplicable",
+            "ok": true,
+            "rules": []
+          },
+          {
+            "request": {
+              "subject": {
+                "role": "developer"
+              },
+              "action": "write",
+              "resource": {
+                "type": "database",
+                "tier": "production"
+              },
+              "environment": {}
+            },
+            "expect_allow": false,
+            "decision": "NotApplicable",
+            "ok": true,
+            "rules": []
+          },
+          {
+            "request": {
+              "subject": {
+                "role": "oncall_engineer"
+              },
+              "action": "write",
+              "resource": {
+                "type": "database",
+                "tier": "production"
+              },
+              "environment": {}
+            },
+            "expect_allow": true,
+            "decision": "NotApplicable",
+            "ok": false,
+            "rules": []
+          },
+          {
+            "request": {
+              "subject": {
+                "role": "admin"
+              },
+              "action": "manage",
+              "resource": {
+                "type": "server",
+                "tier": "production"
+              },
+              "environment": {
+                "mfa": false
+              }
+            },
+            "expect_allow": false,
+            "decision": "NotApplicable",
+            "ok": true,
+            "rules": []
+          },
+          {
+            "request": {
+              "subject": {
+                "role": "developer",
+                "employment_type": "contractor"
+              },
+              "action": "read",
+              "resource": {
+                "type": "server",
+                "tier": "production"
+              },
+              "environment": {
+                "device": "unmanaged"
+              }
+            },
+            "expect_allow": false,
+            "decision": "NotApplicable",
+            "ok": true,
+            "rules": []
+          }
+        ],
+        "passed": 4,
+        "total": 6,
+        "permit_passed": 0,
+        "permit_total": 2,
+        "deny_passed": 4,
+        "deny_total": 4
+      },
+      "hybrid_dry_run": {
+        "requests": 1,
+        "sentences_sent": [
+          "Logical access to production systems is restricted to authorized personnel based on job responsibilities.",
+          "Engineers are granted read-only access to production servers by default;",
+          "Administrator accounts must be protected by multi-factor authentication.",
+          "Access for terminated employees is revoked within one business day."
+        ],
+        "est_system_tokens": 3965,
+        "est_user_tokens": 105,
+        "est_input_tokens": 4070,
+        "est_output_tokens": 720,
+        "est_cost_cold_usd": 0.0173,
+        "est_cost_warm_usd": 0.0078,
+        "kept_offline": [
+          {
+            "index": 2,
+            "text": "write access to production databases requires an approved change ticket and is limited to on-call engineers.",
+            "confidence": 0.964,
+            "rules": [
+              "r2",
+              "r3"
+            ]
+          },
+          {
+            "index": 5,
+            "text": "Contractors may not access production systems from unmanaged devices.",
+            "confidence": 0.933,
+            "rules": [
+              "r5"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "nist-800-53-ac",
+      "style": "NIST SP 800-53 AC-3 / AC-6 / AC-17 style organisational policy",
+      "untestable": [
+        "principle of least privilege (a principle, not a rule)",
+        "accounts inactive for 90 days are disabled (lifecycle)"
+      ],
+      "offline": {
+        "checks": [
+          {
+            "request": {
+              "subject": {
+                "role": "security"
+              },
+              "action": "write",
+              "resource": {
+                "type": "configuration"
+              },
+              "environment": {}
+            },
+            "expect_allow": true,
+            "decision": "Permit",
+            "ok": true,
+            "rules": [
+              "r1"
+            ]
+          },
+          {
+            "request": {
+              "subject": {
+                "role": "admin"
+              },
+              "action": "write",
+              "resource": {
+                "type": "configuration"
+              },
+              "environment": {}
+            },
+            "expect_allow": false,
+            "decision": "Deny",
+            "ok": true,
+            "rules": [
+              "r2"
+            ]
+          },
+          {
+            "request": {
+              "subject": {
+                "role": "admin"
+              },
+              "action": "delete",
+              "resource": {
+                "type": "audit_log"
+              },
+              "environment": {}
+            },
+            "expect_allow": false,
+            "decision": "Deny",
+            "ok": true,
+            "rules": [
+              "r4"
+            ]
+          },
+          {
+            "request": {
+              "subject": {
+                "clearance": 4
+              },
+              "action": "read",
+              "resource": {
+                "type": "document",
+                "classification": "restricted"
+              },
+              "environment": {}
+            },
+            "expect_allow": true,
+            "decision": "NotApplicable",
+            "ok": false,
+            "rules": []
+          },
+          {
+            "request": {
+              "subject": {
+                "clearance": 2,
+                "id": "u1"
+              },
+              "action": "read",
+              "resource": {
+                "type": "document",
+                "classification": "restricted",
+                "owner": "u1"
+              },
+              "environment": {}
+            },
+            "expect_allow": true,
+            "decision": "NotApplicable",
+            "ok": false,
+            "rules": []
+          },
+          {
+            "request": {
+              "subject": {
+                "clearance": 2,
+                "id": "u1"
+              },
+              "action": "read",
+              "resource": {
+                "type": "document",
+                "classification": "restricted",
+                "owner": "u2"
+              },
+              "environment": {}
+            },
+            "expect_allow": false,
+            "decision": "NotApplicable",
+            "ok": true,
+            "rules": []
+          },
+          {
+            "request": {
+              "subject": {
+                "employment_type": "employee"
+              },
+              "action": "read",
+              "resource": {
+                "type": "server"
+              },
+              "environment": {
+                "network": "corporate",
+                "mfa": false
+              }
+            },
+            "expect_allow": true,
+            "decision": "NotApplicable",
+            "ok": false,
+            "rules": []
+          },
+          {
+            "request": {
+              "subject": {
+                "employment_type": "employee"
+              },
+              "action": "read",
+              "resource": {
+                "type": "server"
+              },
+              "environment": {
+                "network": "public",
+                "mfa": true
+              }
+            },
+            "expect_allow": true,
+            "decision": "NotApplicable",
+            "ok": false,
+            "rules": []
+          },
+          {
+            "request": {
+              "subject": {
+                "employment_type": "employee"
+              },
+              "action": "read",
+              "resource": {
+                "type": "server"
+              },
+              "environment": {
+                "network": "public",
+                "mfa": false
+              }
+            },
+            "expect_allow": false,
+            "decision": "NotApplicable",
+            "ok": true,
+            "rules": []
+          }
+        ],
+        "passed": 5,
+        "total": 9,
+        "permit_passed": 1,
+        "permit_total": 5,
+        "deny_passed": 4,
+        "deny_total": 4,
+        "sentences": [
+          {
+            "index": 0,
+            "text": "The organization employs the principle of least privilege.",
+            "status": "not-a-rule",
+            "template": null,
+            "confidence": 0.0,
+            "notes": [
+              "No modal verb (can/may/must/cannot...) found: not an access rule."
+            ],
+            "rules": []
+          },
+          {
+            "index": 1,
+            "text": "Only security officers may change the system configuration.",
+            "status": "translated",
+            "template": "only-subject",
+            "confidence": 1.0,
+            "notes": [],
+            "rules": [
+              "r1",
+              "r2"
+            ]
+          },
+          {
+            "index": 2,
+            "text": "Audit records shall be protected from unauthorized deletion;",
+            "status": "translated",
+            "template": "permit",
+            "confidence": 0.64,
+            "notes": [
+              "Learned new candidate action: protected (from 'protected')",
+              "Learned new candidate value: subject.role=audit (from 'audit')",
+              "Learned new candidate value: resource.type=unauthorized_deletion (from 'unauthorized deletion')",
+              "'must' without 'to <action>' treated as a permission."
+            ],
+            "rules": [
+              "r3"
+            ]
+          },
+          {
+            "index": 3,
+            "text": "no user, including administrators, may delete audit logs.",
+            "status": "translated",
+            "template": "deny-everyone",
+            "confidence": 0.933,
+            "notes": [
+              "Unrecognised words: including"
+            ],
+            "rules": [
+              "r4"
+            ]
+          },
+          {
+            "index": 4,
+            "text": "Users with clearance level 4 or higher may read restricted documents, and users below that level may read a restricted document only if they own it.",
+            "status": "translated",
+            "template": "only-condition",
+            "confidence": 0.956,
+            "notes": [
+              "Unrecognised words: level"
+            ],
+            "rules": [
+              "r5",
+              "r6"
+            ]
+          },
+          {
+            "index": 5,
+            "text": "Employees may access internal servers only from the corporate network or when using multi-factor authentication.",
+            "status": "translated",
+            "template": "only-condition",
+            "confidence": 1.0,
+            "notes": [],
+            "rules": [
+              "r7",
+              "r8",
+              "r9"
+            ]
+          },
+          {
+            "index": 6,
+            "text": "Accounts inactive for 90 days are disabled.",
+            "status": "not-a-rule",
+            "template": null,
+            "confidence": 0.0,
+            "notes": [
+              "No modal verb (can/may/must/cannot...) found: not an access rule."
+            ],
+            "rules": []
+          }
+        ],
+        "rules": [
+          {
+            "id": "r1",
+            "effect": "Permit",
+            "summary": "ALLOW users whose role is security to perform write on resources where type is configuration."
+          },
+          {
+            "id": "r2",
+            "effect": "Deny",
+            "summary": "DENY users whose role is not security to perform write on resources where type is configuration."
+          },
+          {
+            "id": "r3",
+            "effect": "Permit",
+            "summary": "ALLOW users whose role is audit to perform protected on resources where type is unauthorized deletion."
+          },
+          {
+            "id": "r4",
+            "effect": "Deny",
+            "summary": "DENY users whose role is admin to perform delete on resources where type is audit log."
+          },
+          {
+            "id": "r5",
+            "effect": "Permit",
+            "summary": "ALLOW users whose department is it and clearance is at least 4 to perform read on resources where classification is restricted and type is document."
+          },
+          {
+            "id": "r6",
+            "effect": "Deny",
+            "summary": "DENY users whose department is it and clearance is less than 4 to perform read on resources where classification is restricted and type is document."
+          },
+          {
+            "id": "r7",
+            "effect": "Permit",
+            "summary": "ALLOW users whose employment type is employee to perform any action on resources where classification is internal and type is server, when network is corporate and mfa is satisfied."
+          },
+          {
+            "id": "r8",
+            "effect": "Deny",
+            "summary": "DENY users whose employment type is employee to perform any action on resources where classification is internal and type is server, when network is not corporate."
+          },
+          {
+            "id": "r9",
+            "effect": "Deny",
+            "summary": "DENY users whose employment type is employee to perform any action on resources where classification is internal and type is server, when mfa is not satisfied."
+          }
+        ],
+        "learned": [
+          "protected",
+          "audit",
+          "unauthorized_deletion"
+        ]
+      },
+      "empty_policy_baseline": {
+        "checks": [
+          {
+            "request": {
+              "subject": {
+                "role": "security"
+              },
+              "action": "write",
+              "resource": {
+                "type": "configuration"
+              },
+              "environment": {}
+            },
+            "expect_allow": true,
+            "decision": "NotApplicable",
+            "ok": false,
+            "rules": []
+          },
+          {
+            "request": {
+              "subject": {
+                "role": "admin"
+              },
+              "action": "write",
+              "resource": {
+                "type": "configuration"
+              },
+              "environment": {}
+            },
+            "expect_allow": false,
+            "decision": "NotApplicable",
+            "ok": true,
+            "rules": []
+          },
+          {
+            "request": {
+              "subject": {
+                "role": "admin"
+              },
+              "action": "delete",
+              "resource": {
+                "type": "audit_log"
+              },
+              "environment": {}
+            },
+            "expect_allow": false,
+            "decision": "NotApplicable",
+            "ok": true,
+            "rules": []
+          },
+          {
+            "request": {
+              "subject": {
+                "clearance": 4
+              },
+              "action": "read",
+              "resource": {
+                "type": "document",
+                "classification": "restricted"
+              },
+              "environment": {}
+            },
+            "expect_allow": true,
+            "decision": "NotApplicable",
+            "ok": false,
+            "rules": []
+          },
+          {
+            "request": {
+              "subject": {
+                "clearance": 2,
+                "id": "u1"
+              },
+              "action": "read",
+              "resource": {
+                "type": "document",
+                "classification": "restricted",
+                "owner": "u1"
+              },
+              "environment": {}
+            },
+            "expect_allow": true,
+            "decision": "NotApplicable",
+            "ok": false,
+            "rules": []
+          },
+          {
+            "request": {
+              "subject": {
+                "clearance": 2,
+                "id": "u1"
+              },
+              "action": "read",
+              "resource": {
+                "type": "document",
+                "classification": "restricted",
+                "owner": "u2"
+              },
+              "environment": {}
+            },
+            "expect_allow": false,
+            "decision": "NotApplicable",
+            "ok": true,
+            "rules": []
+          },
+          {
+            "request": {
+              "subject": {
+                "employment_type": "employee"
+              },
+              "action": "read",
+              "resource": {
+                "type": "server"
+              },
+              "environment": {
+                "network": "corporate",
+                "mfa": false
+              }
+            },
+            "expect_allow": true,
+            "decision": "NotApplicable",
+            "ok": false,
+            "rules": []
+          },
+          {
+            "request": {
+              "subject": {
+                "employment_type": "employee"
+              },
+              "action": "read",
+              "resource": {
+                "type": "server"
+              },
+              "environment": {
+                "network": "public",
+                "mfa": true
+              }
+            },
+            "expect_allow": true,
+            "decision": "NotApplicable",
+            "ok": false,
+            "rules": []
+          },
+          {
+            "request": {
+              "subject": {
+                "employment_type": "employee"
+              },
+              "action": "read",
+              "resource": {
+                "type": "server"
+              },
+              "environment": {
+                "network": "public",
+                "mfa": false
+              }
+            },
+            "expect_allow": false,
+            "decision": "NotApplicable",
+            "ok": true,
+            "rules": []
+          }
+        ],
+        "passed": 4,
+        "total": 9,
+        "permit_passed": 0,
+        "permit_total": 5,
+        "deny_passed": 4,
+        "deny_total": 4
+      },
+      "hybrid_dry_run": {
+        "requests": 1,
+        "sentences_sent": [
+          "Audit records shall be protected from unauthorized deletion;"
+        ],
+        "est_system_tokens": 3965,
+        "est_user_tokens": 37,
+        "est_input_tokens": 4002,
+        "est_output_tokens": 180,
+        "est_cost_cold_usd": 0.0118,
+        "est_cost_warm_usd": 0.0023,
+        "kept_offline": [
+          {
+            "index": 1,
+            "text": "Only security officers may change the system configuration.",
+            "confidence": 1.0,
+            "rules": [
+              "r1",
+              "r2"
+            ]
+          },
+          {
+            "index": 3,
+            "text": "no user, including administrators, may delete audit logs.",
+            "confidence": 0.933,
+            "rules": [
+              "r4"
+            ]
+          },
+          {
+            "index": 4,
+            "text": "Users with clearance level 4 or higher may read restricted documents, and users below that level may read a restricted document only if they own it.",
+            "confidence": 0.956,
+            "rules": [
+              "r5",
+              "r6"
+            ]
+          },
+          {
+            "index": 5,
+            "text": "Employees may access internal servers only from the corporate network or when using multi-factor authentication.",
+            "confidence": 1.0,
+            "rules": [
+              "r7",
+              "r8",
+              "r9"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "nist-800-162-abac",
+      "style": "NIST SP 800-162 ABAC narrative (attribute relations, thresholds, environment)",
+      "untestable": [],
+      "offline": {
+        "checks": [
+          {
+            "request": {
+              "subject": {
+                "role": "analyst",
+                "department": "finance"
+              },
+              "action": "read",
+              "resource": {
+                "type": "document",
+                "department": "finance"
+              },
+              "environment": {}
+            },
+            "expect_allow": true,
+            "decision": "NotApplicable",
+            "ok": false,
+            "rules": []
+          },
+          {
+            "request": {
+              "subject": {
+                "role": "analyst",
+                "department": "sales"
+              },
+              "action": "read",
+              "resource": {
+                "type": "document",
+                "department": "finance"
+              },
+              "environment": {}
+            },
+            "expect_allow": false,
+            "decision": "NotApplicable",
+            "ok": true,
+            "rules": []
+          },
+          {
+            "request": {
+              "subject": {
+                "role": "intern"
+              },
+              "action": "approve",
+              "resource": {
+                "type": "purchase_requisition",
+                "amount": 10
+              },
+              "environment": {
+                "hour": 10
+              }
+            },
+            "expect_allow": false,
+            "decision": "Deny",
+            "ok": true,
+            "rules": [
+              "r2"
+            ]
+          },
+          {
+            "request": {
+              "subject": {
+                "role": "manager"
+              },
+              "action": "approve",
+              "resource": {
+                "type": "purchase_requisition",
+                "amount": 4000
+              },
+              "environment": {
+                "hour": 10
+              }
+            },
+            "expect_allow": true,
+            "decision": "Permit",
+            "ok": true,
+            "rules": [
+              "r3"
+            ]
+          },
+          {
+            "request": {
+              "subject": {
+                "role": "manager"
+              },
+              "action": "approve",
+              "resource": {
+                "type": "purchase_requisition",
+                "amount": 9000
+              },
+              "environment": {
+                "hour": 10
+              }
+            },
+            "expect_allow": false,
+            "decision": "NotApplicable",
+            "ok": true,
+            "rules": []
+          },
+          {
+            "request": {
+              "subject": {
+                "role": "cfo"
+              },
+              "action": "approve",
+              "resource": {
+                "type": "purchase_requisition",
+                "amount": 90000
+              },
+              "environment": {
+                "hour": 10
+              }
+            },
+            "expect_allow": true,
+            "decision": "NotApplicable",
+            "ok": false,
+            "rules": []
+          },
+          {
+            "request": {
+              "subject": {
+                "role": "cfo"
+              },
+              "action": "approve",
+              "resource": {
+                "type": "purchase_requisition",
+                "amount": 900
+              },
+              "environment": {
+                "hour": 22
+              }
+            },
+            "expect_allow": false,
+            "decision": "Permit",
+            "ok": false,
+            "rules": [
+              "r3"
+            ]
+          }
+        ],
+        "passed": 4,
+        "total": 7,
+        "permit_passed": 1,
+        "permit_total": 3,
+        "deny_passed": 3,
+        "deny_total": 4,
+        "sentences": [
+          {
+            "index": 0,
+            "text": "A subject may read a document when the subject's department matches the department of the document.",
+            "status": "translated",
+            "template": "permit",
+            "confidence": 0.78,
+            "notes": [
+              "Learned new candidate value: subject.role=subject (from 'subject')",
+              "Unrecognised words: subject's, matches"
+            ],
+            "rules": [
+              "r1"
+            ]
+          },
+          {
+            "index": 1,
+            "text": "Interns may not approve purchase requisitions of any amount.",
+            "status": "translated",
+            "template": "deny",
+            "confidence": 1.0,
+            "notes": [],
+            "rules": [
+              "r2"
+            ]
+          },
+          {
+            "index": 2,
+            "text": "Managers may approve purchase requisitions up to $5,000, whereas the chief financial officer may approve requisitions of any amount.",
+            "status": "translated",
+            "template": "permit-condition",
+            "confidence": 1.0,
+            "notes": [],
+            "rules": [
+              "r3"
+            ]
+          },
+          {
+            "index": 3,
+            "text": "Notwithstanding the foregoing, approvals outside business hours are not permitted for anyone.",
+            "status": "not-a-rule",
+            "template": null,
+            "confidence": 0.0,
+            "notes": [
+              "No modal verb (can/may/must/cannot...) found: not an access rule."
+            ],
+            "rules": []
+          }
+        ],
+        "rules": [
+          {
+            "id": "r1",
+            "effect": "Permit",
+            "summary": "ALLOW users whose role is subject to perform read on resources where type is document."
+          },
+          {
+            "id": "r2",
+            "effect": "Deny",
+            "summary": "DENY users whose role is intern to perform approve on resources where type is purchase requisition."
+          },
+          {
+            "id": "r3",
+            "effect": "Permit",
+            "summary": "ALLOW users whose role is manager or cfo to perform approve on resources where type is purchase requisition and amount is at most 5000."
+          }
+        ],
+        "learned": [
+          "subject"
+        ]
+      },
+      "empty_policy_baseline": {
+        "checks": [
+          {
+            "request": {
+              "subject": {
+                "role": "analyst",
+                "department": "finance"
+              },
+              "action": "read",
+              "resource": {
+                "type": "document",
+                "department": "finance"
+              },
+              "environment": {}
+            },
+            "expect_allow": true,
+            "decision": "NotApplicable",
+            "ok": false,
+            "rules": []
+          },
+          {
+            "request": {
+              "subject": {
+                "role": "analyst",
+                "department": "sales"
+              },
+              "action": "read",
+              "resource": {
+                "type": "document",
+                "department": "finance"
+              },
+              "environment": {}
+            },
+            "expect_allow": false,
+            "decision": "NotApplicable",
+            "ok": true,
+            "rules": []
+          },
+          {
+            "request": {
+              "subject": {
+                "role": "intern"
+              },
+              "action": "approve",
+              "resource": {
+                "type": "purchase_requisition",
+                "amount": 10
+              },
+              "environment": {
+                "hour": 10
+              }
+            },
+            "expect_allow": false,
+            "decision": "NotApplicable",
+            "ok": true,
+            "rules": []
+          },
+          {
+            "request": {
+              "subject": {
+                "role": "manager"
+              },
+              "action": "approve",
+              "resource": {
+                "type": "purchase_requisition",
+                "amount": 4000
+              },
+              "environment": {
+                "hour": 10
+              }
+            },
+            "expect_allow": true,
+            "decision": "NotApplicable",
+            "ok": false,
+            "rules": []
+          },
+          {
+            "request": {
+              "subject": {
+                "role": "manager"
+              },
+              "action": "approve",
+              "resource": {
+                "type": "purchase_requisition",
+                "amount": 9000
+              },
+              "environment": {
+                "hour": 10
+              }
+            },
+            "expect_allow": false,
+            "decision": "NotApplicable",
+            "ok": true,
+            "rules": []
+          },
+          {
+            "request": {
+              "subject": {
+                "role": "cfo"
+              },
+              "action": "approve",
+              "resource": {
+                "type": "purchase_requisition",
+                "amount": 90000
+              },
+              "environment": {
+                "hour": 10
+              }
+            },
+            "expect_allow": true,
+            "decision": "NotApplicable",
+            "ok": false,
+            "rules": []
+          },
+          {
+            "request": {
+              "subject": {
+                "role": "cfo"
+              },
+              "action": "approve",
+              "resource": {
+                "type": "purchase_requisition",
+                "amount": 900
+              },
+              "environment": {
+                "hour": 22
+              }
+            },
+            "expect_allow": false,
+            "decision": "NotApplicable",
+            "ok": true,
+            "rules": []
+          }
+        ],
+        "passed": 4,
+        "total": 7,
+        "permit_passed": 0,
+        "permit_total": 3,
+        "deny_passed": 4,
+        "deny_total": 4
+      },
+      "hybrid_dry_run": {
+        "requests": 1,
+        "sentences_sent": [
+          "A subject may read a document when the subject's department matches the department of the document.",
+          "Notwithstanding the foregoing, approvals outside business hours are not permitted for anyone."
+        ],
+        "est_system_tokens": 3965,
+        "est_user_tokens": 72,
+        "est_input_tokens": 4037,
+        "est_output_tokens": 360,
+        "est_cost_cold_usd": 0.0137,
+        "est_cost_warm_usd": 0.0041,
+        "kept_offline": [
+          {
+            "index": 1,
+            "text": "Interns may not approve purchase requisitions of any amount.",
+            "confidence": 1.0,
+            "rules": [
+              "r2"
+            ]
+          },
+          {
+            "index": 2,
+            "text": "Managers may approve purchase requisitions up to $5,000, whereas the chief financial officer may approve requisitions of any amount.",
+            "confidence": 1.0,
+            "rules": [
+              "r3"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "corporate-it-informal",
+      "style": "Informal corporate IT guidance (wiki / email register)",
+      "untestable": [],
+      "offline": {
+        "checks": [
+          {
+            "request": {
+              "subject": {
+                "role": "developer",
+                "department": "engineering"
+              },
+              "action": "write",
+              "resource": {
+                "type": "configuration"
+              },
+              "environment": {}
+            },
+            "expect_allow": false,
+            "decision": "NotApplicable",
+            "ok": true,
+            "rules": []
+          },
+          {
+            "request": {
+              "subject": {
+                "role": "support"
+              },
+              "action": "reset",
+              "resource": {
+                "type": "password"
+              },
+              "environment": {}
+            },
+            "expect_allow": true,
+            "decision": "Permit",
+            "ok": true,
+            "rules": [
+              "r2"
+            ]
+          },
+          {
+            "request": {
+              "subject": {
+                "employment_type": "employee"
+              },
+              "action": "read",
+              "resource": {
+                "type": "handbook"
+              },
+              "environment": {
+                "device": "unmanaged"
+              }
+            },
+            "expect_allow": true,
+            "decision": "NotApplicable",
+            "ok": false,
+            "rules": []
+          },
+          {
+            "request": {
+              "subject": {
+                "role": "developer"
+              },
+              "action": "read",
+              "resource": {
+                "type": "source_code"
+              },
+              "environment": {
+                "device": "unmanaged"
+              }
+            },
+            "expect_allow": false,
+            "decision": "NotApplicable",
+            "ok": true,
+            "rules": []
+          },
+          {
+            "request": {
+              "subject": {
+                "role": "intern"
+              },
+              "action": "read",
+              "resource": {
+                "type": "server",
+                "tier": "development"
+              },
+              "environment": {}
+            },
+            "expect_allow": true,
+            "decision": "NotApplicable",
+            "ok": false,
+            "rules": []
+          },
+          {
+            "request": {
+              "subject": {
+                "role": "intern"
+              },
+              "action": "read",
+              "resource": {
+                "type": "server",
+                "tier": "production"
+              },
+              "environment": {}
+            },
+            "expect_allow": false,
+            "decision": "NotApplicable",
+            "ok": true,
+            "rules": []
+          }
+        ],
+        "passed": 4,
+        "total": 6,
+        "permit_passed": 1,
+        "permit_total": 3,
+        "deny_passed": 3,
+        "deny_total": 3,
+        "sentences": [
+          {
+            "index": 0,
+            "text": "Look, nobody outside of IT should be messing with the system settings.",
+            "status": "translated",
+            "template": "deny-everyone",
+            "confidence": 0.78,
+            "notes": [
+              "Learned new candidate action: messing (from 'messing')",
+              "Unrecognised words: Look",
+              "'must' without 'to <action>' treated as a permission."
+            ],
+            "rules": [
+              "r1"
+            ]
+          },
+          {
+            "index": 1,
+            "text": "Help desk folks can reset passwords for staff.",
+            "status": "translated",
+            "template": "permit",
+            "confidence": 1.0,
+            "notes": [],
+            "rules": [
+              "r2"
+            ]
+          },
+          {
+            "index": 2,
+            "text": "If you're on a personal laptop you can still read the employee handbook, but you can't touch source code from it.",
+            "status": "translated",
+            "template": "permit-condition",
+            "confidence": 0.836,
+            "notes": [
+              "Learned new candidate value: subject.role=you're (from 'you're')",
+              "Unrecognised words: touch"
+            ],
+            "rules": [
+              "r3"
+            ]
+          },
+          {
+            "index": 3,
+            "text": "Interns get read access to dev environment stuff, nothing in prod.",
+            "status": "not-a-rule",
+            "template": null,
+            "confidence": 0.0,
+            "notes": [
+              "No modal verb (can/may/must/cannot...) found: not an access rule."
+            ],
+            "rules": []
+          }
+        ],
+        "rules": [
+          {
+            "id": "r1",
+            "effect": "Deny",
+            "summary": "DENY users whose department is it to perform messing on resources where type is configuration."
+          },
+          {
+            "id": "r2",
+            "effect": "Permit",
+            "summary": "ALLOW users whose role is support to perform reset on resources where type is password."
+          },
+          {
+            "id": "r3",
+            "effect": "Permit",
+            "summary": "ALLOW users whose role is you're to perform read on resources where type is handbook or source code and department is it, when device is unmanaged."
+          }
+        ],
+        "learned": [
+          "messing",
+          "you're"
+        ]
+      },
+      "empty_policy_baseline": {
+        "checks": [
+          {
+            "request": {
+              "subject": {
+                "role": "developer",
+                "department": "engineering"
+              },
+              "action": "write",
+              "resource": {
+                "type": "configuration"
+              },
+              "environment": {}
+            },
+            "expect_allow": false,
+            "decision": "NotApplicable",
+            "ok": true,
+            "rules": []
+          },
+          {
+            "request": {
+              "subject": {
+                "role": "support"
+              },
+              "action": "reset",
+              "resource": {
+                "type": "password"
+              },
+              "environment": {}
+            },
+            "expect_allow": true,
+            "decision": "NotApplicable",
+            "ok": false,
+            "rules": []
+          },
+          {
+            "request": {
+              "subject": {
+                "employment_type": "employee"
+              },
+              "action": "read",
+              "resource": {
+                "type": "handbook"
+              },
+              "environment": {
+                "device": "unmanaged"
+              }
+            },
+            "expect_allow": true,
+            "decision": "NotApplicable",
+            "ok": false,
+            "rules": []
+          },
+          {
+            "request": {
+              "subject": {
+                "role": "developer"
+              },
+              "action": "read",
+              "resource": {
+                "type": "source_code"
+              },
+              "environment": {
+                "device": "unmanaged"
+              }
+            },
+            "expect_allow": false,
+            "decision": "NotApplicable",
+            "ok": true,
+            "rules": []
+          },
+          {
+            "request": {
+              "subject": {
+                "role": "intern"
+              },
+              "action": "read",
+              "resource": {
+                "type": "server",
+                "tier": "development"
+              },
+              "environment": {}
+            },
+            "expect_allow": true,
+            "decision": "NotApplicable",
+            "ok": false,
+            "rules": []
+          },
+          {
+            "request": {
+              "subject": {
+                "role": "intern"
+              },
+              "action": "read",
+              "resource": {
+                "type": "server",
+                "tier": "production"
+              },
+              "environment": {}
+            },
+            "expect_allow": false,
+            "decision": "NotApplicable",
+            "ok": true,
+            "rules": []
+          }
+        ],
+        "passed": 3,
+        "total": 6,
+        "permit_passed": 0,
+        "permit_total": 3,
+        "deny_passed": 3,
+        "deny_total": 3
+      },
+      "hybrid_dry_run": {
+        "requests": 1,
+        "sentences_sent": [
+          "Look, nobody outside of IT should be messing with the system settings.",
+          "If you're on a personal laptop you can still read the employee handbook, but you can't touch source code from it.",
+          "Interns get read access to dev environment stuff, nothing in prod."
+        ],
+        "est_system_tokens": 3965,
+        "est_user_tokens": 87,
+        "est_input_tokens": 4052,
+        "est_output_tokens": 540,
+        "est_cost_cold_usd": 0.0155,
+        "est_cost_warm_usd": 0.006,
+        "kept_offline": [
+          {
+            "index": 1,
+            "text": "Help desk folks can reset passwords for staff.",
+            "confidence": 1.0,
+            "rules": [
+              "r2"
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

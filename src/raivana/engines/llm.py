@@ -176,10 +176,12 @@ class LLMUsage:
     requests: int = 0
     escalated: bool = False
     fallback: bool = False
+    provider: str = "anthropic"
 
     @property
     def cost_usd(self) -> float:
-        pi, po, pr, pw = PRICES.get(self.model, PRICES[DEFAULT_MODEL])
+        """Estimated at Anthropic first-party list prices. Bedrock / Vertex bill separately at partner rates."""
+        pi, po, pr, pw = PRICES.get(base_model_id(self.model), PRICES[DEFAULT_MODEL])
         return round((self.input_tokens * pi + self.output_tokens * po + self.cache_read_tokens * pr
                       + self.cache_write_tokens * pw) / 1_000_000, 6)
 
@@ -202,26 +204,113 @@ class LLMTranslation:
     errors: list[str] = field(default_factory=list)
 
 
-def llm_available() -> bool:
+# --------------------------------------------------------------------------- providers
+_CRED_HINT = {
+    "anthropic": "check ANTHROPIC_API_KEY",
+    "bedrock": "check your AWS credentials (AWS_PROFILE / access keys / role) and AWS_REGION",
+    "vertex": "run `gcloud auth application-default login` and check GOOGLE_CLOUD_PROJECT",
+    "foundry": "check ANTHROPIC_FOUNDRY_API_KEY and ANTHROPIC_FOUNDRY_RESOURCE",
+}
+PROVIDERS = ("anthropic", "bedrock", "vertex", "foundry")
+
+
+def current_provider(provider: str | None = None) -> str:
+    p = (provider or os.environ.get("RAIVANA_PROVIDER") or "anthropic").strip().lower()
+    if p not in PROVIDERS:
+        raise ValueError(f"Unknown provider '{p}'; choose from {', '.join(PROVIDERS)}")
+    return p
+
+
+def base_model_id(model: str) -> str:
+    """First-party model id for a provider-specific id ('anthropic.claude-x' / 'us.anthropic.claude-x')."""
+    if "anthropic." in model and not model.startswith("arn:"):
+        return model.split("anthropic.", 1)[1]
+    return model
+
+
+def provider_model_id(model: str, provider: str) -> str:
+    """Map a first-party model id to the id the provider expects.
+
+    Bedrock (Mantle endpoint) model ids carry an ``anthropic.`` prefix; ids that already contain a
+    provider/region prefix or are ARNs (inference profiles) are passed through unchanged.
+    Vertex AI and Foundry use the bare first-party id.
+    """
+    if provider == "bedrock" and "anthropic." not in model and not model.startswith("arn:"):
+        return f"anthropic.{model}"
+    return model
+
+
+def _region(*names: str, default: str | None = None) -> str | None:
+    for n in names:
+        if os.environ.get(n):
+            return os.environ[n]
+    return default
+
+
+def provider_status(provider: str | None = None) -> tuple[bool, str]:
+    """Is the chosen Claude endpoint usable? Returns (ready, human-readable detail). No network calls."""
     try:
-        import anthropic  # noqa: F401
+        import anthropic
     except ImportError:
-        return False
-    return bool(os.environ.get("ANTHROPIC_API_KEY") or os.environ.get("ANTHROPIC_AUTH_TOKEN")
-                or os.environ.get("RAIVANA_PROVIDER") in ("bedrock", "vertex", "foundry"))
+        return False, 'Claude SDK not installed - pip install "raivana[llm]"'
+    try:
+        p = current_provider(provider)
+    except ValueError as e:
+        return False, str(e)
+    if p == "anthropic":
+        if os.environ.get("ANTHROPIC_API_KEY") or os.environ.get("ANTHROPIC_AUTH_TOKEN"):
+            return True, "anthropic API"
+        return False, "set ANTHROPIC_API_KEY in .env to enable (offline engine still works)"
+    if p == "bedrock":
+        if not hasattr(anthropic, "AnthropicBedrockMantle"):
+            return False, "installed anthropic SDK has no Bedrock Mantle client - pip install -U \"raivana[bedrock]\""
+        region = _region("AWS_REGION", "AWS_DEFAULT_REGION")
+        if not region:
+            return False, "bedrock: set AWS_REGION (credentials come from the normal AWS chain)"
+        if not (os.environ.get("AWS_BEARER_TOKEN_BEDROCK") or os.environ.get("ANTHROPIC_AWS_API_KEY")):
+            try:
+                import boto3  # noqa: F401
+            except ImportError:
+                return False, 'bedrock: boto3 not installed - pip install "raivana[bedrock]"'
+        return True, f"bedrock ({region})"
+    if p == "vertex":
+        project = _region("GOOGLE_CLOUD_PROJECT", "ANTHROPIC_VERTEX_PROJECT_ID")
+        if not project:
+            return False, "vertex: set GOOGLE_CLOUD_PROJECT (auth uses gcloud application-default credentials)"
+        try:
+            import google.auth  # noqa: F401
+        except ImportError:
+            return False, 'vertex: google-auth not installed - pip install "raivana[vertex]"'
+        return True, f"vertex ({project}, {_region('GOOGLE_CLOUD_REGION', 'CLOUD_ML_REGION', default='global')})"
+    if not os.environ.get("ANTHROPIC_FOUNDRY_RESOURCE"):
+        return False, "foundry: set ANTHROPIC_FOUNDRY_RESOURCE and ANTHROPIC_FOUNDRY_API_KEY"
+    return True, f"foundry ({os.environ['ANTHROPIC_FOUNDRY_RESOURCE']})"
+
+
+def llm_available(provider: str | None = None) -> bool:
+    return provider_status(provider)[0]
 
 
 def make_client(provider: str | None = None) -> Any:
-    """Create an Anthropic SDK client for the chosen endpoint."""
+    """Create an Anthropic SDK client for the chosen endpoint.
+
+    Bedrock and Vertex keep traffic inside the customer's own AWS / Google Cloud account. Whether
+    prompts are retained is governed by that account's configuration, not by Raivana.
+    """
     import anthropic
 
-    provider = (provider or os.environ.get("RAIVANA_PROVIDER") or "anthropic").lower()
-    if provider == "bedrock":
-        return anthropic.AnthropicBedrockMantle(aws_region=os.environ.get("AWS_REGION", "us-east-1"))
-    if provider == "vertex":
-        return anthropic.AnthropicVertex(project_id=os.environ["GOOGLE_CLOUD_PROJECT"],
-                                         region=os.environ.get("GOOGLE_CLOUD_REGION", "global"))
-    if provider == "foundry":
+    p = current_provider(provider)
+    if p == "bedrock":
+        return anthropic.AnthropicBedrockMantle(
+            aws_region=_region("AWS_REGION", "AWS_DEFAULT_REGION", default="us-east-1"),
+            aws_profile=os.environ.get("AWS_PROFILE") or None)
+    if p == "vertex":
+        project = _region("GOOGLE_CLOUD_PROJECT", "ANTHROPIC_VERTEX_PROJECT_ID")
+        if not project:
+            raise ValueError("Vertex AI needs GOOGLE_CLOUD_PROJECT")
+        return anthropic.AnthropicVertex(
+            project_id=project, region=_region("GOOGLE_CLOUD_REGION", "CLOUD_ML_REGION", default="global"))
+    if p == "foundry":
         return anthropic.AnthropicFoundry(api_key=os.environ.get("ANTHROPIC_FOUNDRY_API_KEY"),
                                           resource=os.environ["ANTHROPIC_FOUNDRY_RESOURCE"])
     return anthropic.Anthropic()
@@ -237,7 +326,7 @@ class ClaudeEngine:
         self.policy_sets = policy_sets
         self.router = router or ModelRouter()
         self.effort = effort
-        self.provider = (provider or os.environ.get("RAIVANA_PROVIDER") or "anthropic").lower()
+        self.provider = current_provider(provider)
         self.examples = examples or []
         self._client = client
         self._system: str | None = None
@@ -265,10 +354,10 @@ class ClaudeEngine:
 
     # ------------------------------------------------------------------ call
     def _call(self, model: str, user: str) -> tuple[LLMResult | None, LLMUsage, str | None]:
-        usage = LLMUsage(model=model)
+        usage = LLMUsage(model=model, provider=self.provider)
         system = [{"type": "text", "text": self.system_prompt(), "cache_control": {"type": "ephemeral"}}]
         kwargs: dict[str, Any] = dict(
-            model=model, max_tokens=16000, system=system,
+            model=provider_model_id(model, self.provider), max_tokens=16000, system=system,
             messages=[{"role": "user", "content": user}],
             output_format=LLMResult,
             output_config={"effort": self.effort},
@@ -282,22 +371,29 @@ class ClaudeEngine:
             else:
                 resp = self.client.messages.parse(**kwargs)
         except anthropic.AuthenticationError:
-            return None, usage, "Authentication failed: check ANTHROPIC_API_KEY."
+            return None, usage, f"Authentication failed ({self.provider}): {_CRED_HINT[self.provider]}."
+        except anthropic.PermissionDeniedError as e:
+            return None, usage, (f"Permission denied by {self.provider}: {e.message} "
+                                 f"(is model access enabled for {kwargs['model']}?)")
+        except anthropic.NotFoundError:
+            return None, usage, f"Model {kwargs['model']} was not found on {self.provider} in this region/project."
         except anthropic.RateLimitError:
-            return None, usage, "Rate limited by the Claude API; try again shortly."
+            return None, usage, f"Rate limited by {self.provider}; try again shortly."
         except anthropic.BadRequestError as e:
-            return None, usage, f"Claude API rejected the request: {e.message}"
+            return None, usage, f"{self.provider} rejected the request: {e.message}"
         except anthropic.APIStatusError as e:
-            return None, usage, f"Claude API error {e.status_code}: {e.message}"
+            return None, usage, f"{self.provider} API error {e.status_code}: {e.message}"
         except anthropic.APIConnectionError:
-            return None, usage, "Could not reach the Claude API (network error)."
+            return None, usage, f"Could not reach the {self.provider} endpoint (network error)."
+        except ImportError as e:  # boto3 / google-auth are imported lazily by the SDK
+            return None, usage, f"Missing dependency for {self.provider}: {e}. Install \"raivana[{self.provider}]\"."
         u = resp.usage
         usage.requests = 1
         usage.input_tokens = u.input_tokens or 0
         usage.output_tokens = u.output_tokens or 0
         usage.cache_read_tokens = getattr(u, "cache_read_input_tokens", 0) or 0
         usage.cache_write_tokens = getattr(u, "cache_creation_input_tokens", 0) or 0
-        usage.model = getattr(resp, "model", model) or model
+        usage.model = base_model_id(getattr(resp, "model", model) or model)
         usage.fallback = usage.model != model
         if resp.stop_reason == "refusal":
             return None, usage, "The model declined to translate this text."

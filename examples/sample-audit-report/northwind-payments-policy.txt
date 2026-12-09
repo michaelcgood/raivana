@@ -1,0 +1,20 @@
+Northwind Payments - Payment Operations Access Policy (synthetic example)
+
+Tellers can approve wire transfers.
+Tellers cannot approve wire transfers over $10,000.
+Branch managers can approve wire transfers up to $250,000.
+Only compliance officers can view suspicious activity reports.
+Auditors can read audit logs.
+Audit logs may be viewed by auditors.
+Nobody may delete audit logs.
+Contractors cannot access customer accounts unless they are on the corporate network.
+Customer support agents can view customer accounts during business hours.
+Customer support agents can update customer accounts after 8pm.
+Customer support agents can update customer accounts before 6am.
+Analysts with clearance level 3 or higher can read restricted documents.
+Analysts with clearance level 2 or lower can read restricted documents unless their clearance level is below 3.
+Developers can deploy to production only between 10pm and 6am.
+Interns must not touch production databases, full stop.
+Anything involving cardholder data needs a second approver from the security team.
+Employees cannot approve their own expense reports.
+Night operators can restart payment servers after 10pm during business hours.

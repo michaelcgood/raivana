@@ -105,9 +105,11 @@ class AttributeDictionary:
         return d
 
     def load_file(self, path: str | os.PathLike[str]) -> None:
-        self.load_yaml_text(Path(path).read_text(encoding="utf-8"))
+        """Load a user / client dictionary. Its synonyms take precedence over the bundled vocabulary:
+        a surface it assigns to a value is removed from every other value of the same attribute."""
+        self.load_yaml_text(Path(path).read_text(encoding="utf-8"), override=True)
 
-    def load_yaml_text(self, text: str) -> None:
+    def load_yaml_text(self, text: str, override: bool = False) -> None:
         data = yaml.safe_load(text) or {}
         domain = data.get("domain", "core")
         kws = self.domain_keywords.setdefault(domain, set())
@@ -126,7 +128,7 @@ class AttributeDictionary:
                 domain=domain,
                 learned=bool(raw.get("learned", False)),
             )
-            self._merge_attribute(attr)
+            self._merge_attribute(attr, override)
             for surfaces in attr.values.values():
                 for s in surfaces:
                     kws.add(stem(s.split()[-1]))
@@ -140,7 +142,7 @@ class AttributeDictionary:
         self.nobody_subjects += [s for s in data.get("nobody_subjects", []) if s not in self.nobody_subjects]
         self._index = None
 
-    def _merge_attribute(self, attr: AttributeDef) -> None:
+    def _merge_attribute(self, attr: AttributeDef, override: bool = False) -> None:
         cur = self.attributes.get(attr.id)
         if cur is None:
             self.attributes[attr.id] = attr
@@ -156,6 +158,11 @@ class AttributeDictionary:
             for s in surfaces:
                 if s not in bucket:
                     bucket.append(s)
+            if override:
+                taken = {x.lower() for x in surfaces}
+                for other, osurf in cur.values.items():
+                    if other != val:
+                        osurf[:] = [x for x in osurf if x.lower() not in taken]
         cur.xacml_id = cur.xacml_id or attr.xacml_id
         cur.description = cur.description or attr.description
 

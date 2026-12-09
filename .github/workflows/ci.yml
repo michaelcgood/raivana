@@ -29,7 +29,7 @@ jobs:
       - name: Install OPA (for Rego differential verification)
         uses: open-policy-agent/setup-opa@v2
         with:
-          version: latest
+          version: 1.23.0
       - name: Install
         run: python -m pip install -e ".[dev]"
       - name: Lint
@@ -43,3 +43,28 @@ jobs:
           raivana demo --example hospital
           raivana demo --example bank
           raivana demo --example cloud
+      - name: Verification gates (fail the build on any Cedar/OPA mismatch)
+        shell: bash
+        run: |
+          for e in hospital bank cloud; do raivana verify examples/$e/$e.raivana.json; done
+          opa check --strict examples/*/*.rego
+      - name: Audit report smoke test (includes OASIS XACML schema validation)
+        run: raivana report examples/hospital/policy.txt -o hospital-audit.html -n 200
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build image
+        run: docker build -t raivana:ci .
+      - name: Offline smoke test (network disabled, no API key)
+        run: |
+          docker run --rm --network none raivana:ci doctor
+          docker run --rm --network none raivana:ci demo
+          docker run --rm --network none -v "$PWD/examples:/work/examples:ro" raivana:ci verify examples/bank/bank.raivana.json
+      - name: Web UI health
+        run: |
+          docker run -d --name ui -p 127.0.0.1:8000:8000 raivana:ci
+          for i in $(seq 1 30); do curl -sf http://127.0.0.1:8000/api/health && break; sleep 1; done
+          curl -sf http://127.0.0.1:8000/ | grep -q raivana
+          docker rm -f ui

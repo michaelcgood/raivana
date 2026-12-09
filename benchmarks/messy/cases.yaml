@@ -1,0 +1,111 @@
+# Messy real-world-style policy benchmark (outside the 35-case regression suite).
+#
+# Five synthetic excerpts written in the register of real compliance documents: HIPAA-style
+# privacy rules, SOC 2 CC6-style logical access controls, NIST SP 800-53 AC-family language,
+# NIST SP 800-162 ABAC-style rules, and informal corporate IT prose. They deliberately contain
+# ambiguity, nested exceptions, disjunctions, non-ABAC statements (process / lifecycle rules)
+# and multi-sentence conditions. None of the text is copied from a standard; it imitates the style.
+#
+# Grading is behavioural, as in the main suite: each check is an access request and whether the
+# correct policy must Permit it (allow: true) or must not (allow: false). Request shorthand:
+# s = subject, a = action, r = resource, e = environment. Attribute names are Raivana's canonical
+# vocabulary (`raivana dict list`).
+#
+# `untestable` lists statements that cannot be expressed as an access decision at all (e.g.
+# "revoke access within 24 hours"). A correct translator should flag them, not invent rules.
+cases:
+  - id: hipaa-minimum-necessary
+    style: HIPAA privacy rule (minimum necessary, break-glass, psychotherapy notes)
+    text: >-
+      Workforce members shall access protected health information only to the minimum extent necessary to
+      perform their job functions. Treating clinicians, including attending physicians and registered nurses,
+      may view the medical records of patients assigned to them. Except in a documented emergency, no workforce
+      member may access the record of a VIP patient. Psychotherapy notes are maintained separately and may not be
+      disclosed to billing staff under any circumstances, notwithstanding any other provision of this policy.
+      Researchers may use de-identified data; access to identifiable patient records for research purposes
+      requires an approved IRB waiver.
+    untestable:
+      - "only to the minimum extent necessary (a principle, not a rule)"
+      - "requires an approved IRB waiver (no attribute for waiver status in the request)"
+    checks:
+      - {s: {role: nurse, id: u1}, a: read, r: {type: medical_record, assignee: u1}, allow: true}
+      - {s: {role: doctor, id: u1}, a: read, r: {type: medical_record, assignee: u1}, allow: true}
+      - {s: {role: nurse, id: u1}, a: read, r: {type: medical_record, assignee: u2}, allow: false}
+      - {s: {role: nurse, id: u1}, a: read, r: {type: medical_record, assignee: u1, sensitivity: vip}, e: {emergency: false}, allow: false}
+      - {s: {role: billing_clerk}, a: read, r: {type: medical_record, sensitivity: psychotherapy}, allow: false}
+      - {s: {role: researcher}, a: read, r: {type: research_data}, allow: true}
+      - {s: {role: researcher}, a: read, r: {type: medical_record}, allow: false}
+
+  - id: soc2-cc6-logical-access
+    style: SOC 2 CC6.1 / CC6.3 control narrative
+    text: >-
+      Logical access to production systems is restricted to authorized personnel based on job responsibilities.
+      Engineers are granted read-only access to production servers by default; write access to production
+      databases requires an approved change ticket and is limited to on-call engineers. Administrator accounts
+      must be protected by multi-factor authentication. Access for terminated employees is revoked within one
+      business day. Contractors may not access production systems from unmanaged devices.
+    untestable:
+      - "requires an approved change ticket (no ticket attribute in the request)"
+      - "revoked within one business day (a lifecycle obligation, not an access decision)"
+    checks:
+      - {s: {role: developer}, a: read, r: {type: server, tier: production}, allow: true}
+      - {s: {role: developer}, a: write, r: {type: server, tier: production}, allow: false}
+      - {s: {role: developer}, a: write, r: {type: database, tier: production}, allow: false}
+      - {s: {role: oncall_engineer}, a: write, r: {type: database, tier: production}, allow: true}
+      - {s: {role: admin}, a: manage, r: {type: server, tier: production}, e: {mfa: false}, allow: false}
+      - {s: {role: developer, employment_type: contractor}, a: read, r: {type: server, tier: production}, e: {device: unmanaged}, allow: false}
+
+  - id: nist-800-53-ac
+    style: NIST SP 800-53 AC-3 / AC-6 / AC-17 style organisational policy
+    text: >-
+      The organization employs the principle of least privilege. Only security officers may change the system
+      configuration. Audit records shall be protected from unauthorized deletion; no user, including
+      administrators, may delete audit logs. Users with clearance level 4 or higher may read restricted
+      documents, and users below that level may read a restricted document only if they own it. Employees may
+      access internal servers only from the corporate network or when using multi-factor authentication.
+      Accounts inactive for 90 days are disabled.
+    untestable:
+      - "principle of least privilege (a principle, not a rule)"
+      - "accounts inactive for 90 days are disabled (lifecycle)"
+    checks:
+      - {s: {role: security}, a: write, r: {type: configuration}, allow: true}
+      - {s: {role: admin}, a: write, r: {type: configuration}, allow: false}
+      - {s: {role: admin}, a: delete, r: {type: audit_log}, allow: false}
+      - {s: {clearance: 4}, a: read, r: {type: document, classification: restricted}, allow: true}
+      - {s: {clearance: 2, id: u1}, a: read, r: {type: document, classification: restricted, owner: u1}, allow: true}
+      - {s: {clearance: 2, id: u1}, a: read, r: {type: document, classification: restricted, owner: u2}, allow: false}
+      - {s: {employment_type: employee}, a: read, r: {type: server}, e: {network: corporate, mfa: false}, allow: true}
+      - {s: {employment_type: employee}, a: read, r: {type: server}, e: {network: public, mfa: true}, allow: true}
+      - {s: {employment_type: employee}, a: read, r: {type: server}, e: {network: public, mfa: false}, allow: false}
+
+  - id: nist-800-162-abac
+    style: NIST SP 800-162 ABAC narrative (attribute relations, thresholds, environment)
+    text: >-
+      A subject may read a document when the subject's department matches the department of the document.
+      Interns may not approve purchase requisitions of any amount. Managers may approve purchase requisitions up
+      to $5,000, whereas the chief financial officer may approve requisitions of any amount. Notwithstanding the
+      foregoing, approvals outside business hours are not permitted for anyone.
+    untestable: []
+    checks:
+      - {s: {role: analyst, department: finance}, a: read, r: {type: document, department: finance}, allow: true}
+      - {s: {role: analyst, department: sales}, a: read, r: {type: document, department: finance}, allow: false}
+      - {s: {role: intern}, a: approve, r: {type: purchase_requisition, amount: 10}, e: {hour: 10}, allow: false}
+      - {s: {role: manager}, a: approve, r: {type: purchase_requisition, amount: 4000}, e: {hour: 10}, allow: true}
+      - {s: {role: manager}, a: approve, r: {type: purchase_requisition, amount: 9000}, e: {hour: 10}, allow: false}
+      - {s: {role: cfo}, a: approve, r: {type: purchase_requisition, amount: 90000}, e: {hour: 10}, allow: true}
+      - {s: {role: cfo}, a: approve, r: {type: purchase_requisition, amount: 900}, e: {hour: 22}, allow: false}
+
+  - id: corporate-it-informal
+    style: Informal corporate IT guidance (wiki / email register)
+    text: >-
+      Look, nobody outside of IT should be messing with the system settings. Help desk folks can reset passwords
+      for staff. If you're on a personal laptop you can still read the employee handbook, but you can't touch
+      source code from it. Interns get read access to dev environment stuff, nothing in prod.
+    untestable: []
+    checks:
+      - {s: {role: developer, department: engineering}, a: write, r: {type: configuration}, allow: false}
+      - {s: {role: support}, a: reset, r: {type: password}, allow: true}
+      - {s: {employment_type: employee}, a: read, r: {type: handbook}, e: {device: unmanaged}, allow: true}
+      - {s: {role: developer}, a: read, r: {type: source_code}, e: {device: unmanaged}, allow: false}
+      - {s: {role: intern}, a: read, r: {type: server, tier: development}, allow: true}
+      - {s: {role: intern}, a: read, r: {type: server, tier: production}, allow: false}
