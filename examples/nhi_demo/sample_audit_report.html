@@ -57,13 +57,29 @@ word-break:break-all}
 .note{color:var(--muted);font-size:12px}
 .callout{border-left:4px solid var(--medium);background:#fff8eb;padding:9px 13px;border-radius:4px;font-size:12.5px;
 margin:10px 0}
+.badge.syn{background:#6d3fb2}
+.fw{display:inline-block;font-size:9.5px;font-weight:700;letter-spacing:.03em;padding:0 6px;border-radius:9px;
+border:1px solid #1d6fb8;color:#1d6fb8;background:#fff;white-space:nowrap;margin:1px 2px 1px 0}
+.fw.asi{border-color:#6d3fb2;color:#6d3fb2}
+.cov{display:grid;grid-template-columns:1fr 1fr;gap:14px}.cov table{font-size:11.5px}.cov td,.cov th{padding:4px 6px}
+.cov a{color:var(--brand);text-decoration:none}.cov .none{color:var(--muted)}.cov .hit{font-weight:700;color:var(--high)}
+a.gr{font-size:10.5px;font-weight:700;text-decoration:none;white-space:nowrap;display:inline-block;margin-top:4px}
+.badge.ver{background:var(--ok)}.badge.bad{background:var(--high)}
+.code2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.code2>div{break-inside:avoid}
+.code2 .l{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+footer .contact a{color:var(--brand2);font-weight:600}
+pre{font:10.5px/1.45 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:#f3f5f8;border:1px solid var(--line);
+border-radius:6px;padding:8px 10px;margin:4px 0 10px;white-space:pre-wrap;word-break:break-word;break-inside:avoid}
+.code3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.code3>div{break-inside:avoid}.code3 .l{font-size:11px;font-weight:700;
+color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.ok{color:var(--ok);font-weight:700}.bad{color:var(--high);font-weight:700}
 footer{margin-top:38px;color:var(--muted);font-size:11px;border-top:1px solid var(--line);padding-top:10px;
 display:flex;justify-content:space-between;gap:20px}
 @page{size:A4;margin:14mm 12mm}
 @media print{main{padding:0 0 20px;max-width:none}.brandbar{margin:0;padding:10px 14px}
 h2{break-after:avoid}.pb{break-before:page}a{color:inherit;text-decoration:none}}
 @media (max-width:760px){main{padding:0 16px 40px}.brandbar{margin:0 -16px;padding:10px 16px}
-.exec{grid-template-columns:1fr}.tiles{grid-template-columns:repeat(2,1fr)}table{font-size:12px}}
+.exec{grid-template-columns:1fr}.code3,.code2,.cov{grid-template-columns:1fr}.tiles{grid-template-columns:repeat(2,1fr)}table{font-size:12px}}
 </style></head><body><main>
 <div class="brandbar"><b>Vector Access Group</b><span>AI Agent &amp; Non-Human Identity Access Audit</span></div>
 <div class="cover"><div class="eyebrow">AI Agent &amp; NHI Access Audit</div>
@@ -78,7 +94,31 @@ h2{break-after:avoid}.pb{break-before:page}a{color:inherit;text-decoration:none}
 <div class="l">0-100, higher is worse</div></div>
 <div><div class="tiles"><div class="tile "><div class="n">30</div><div class="l">non-human identities discovered</div></div><div class="tile "><div class="n">14</div><div class="l">AI agents / MCP servers</div></div><div class="tile high"><div class="n">42%</div><div class="l">unowned (10 of 24 ownable)</div></div><div class="tile critical"><div class="n">3</div><div class="l">configs with plaintext secrets</div></div><div class="tile critical"><div class="n">17</div><div class="l">Critical findings</div></div><div class="tile high"><div class="n">45</div><div class="l">High findings</div></div><div class="tile medium"><div class="n">7</div><div class="l">Medium findings</div></div><div class="tile low"><div class="n">1</div><div class="l">Low findings</div></div></div>
 <p><b>70</b> findings across <b>26</b> of 30 identities (AWS IAM 9, Entra ID 4, GitHub 7, Local MCP 6, Okta 4).</p>
-<b>Key takeaways</b><ul class="take"><li>3 local AI client configuration(s) contain plaintext secrets (github, ledger-postgres, stripe). Treat these credentials as exposed.</li><li>9 privileged machine identities have no accountable owner, including prod-deploy-admin.</li><li>17 identities hold administrator or wildcard grants, which turns any prompt injection or key leak into full-environment access.</li><li>7 identities hold access the written policy prohibits (policy says one thing, configuration does another).</li></ul></div></div><h2>2. Top 10 highest-risk AI agents &amp; machine identities</h2>
+<b>Key takeaways</b><ul class="take"><li>3 local AI client configuration(s) contain plaintext secrets (github, ledger-postgres, stripe). Treat these credentials as exposed.</li><li>9 privileged machine identities have no accountable owner, including prod-deploy-admin.</li><li>17 identities hold administrator or wildcard grants, which turns any prompt injection or key leak into full-environment access.</li><li>7 identities hold access the written policy prohibits (policy says one thing, configuration does another).</li></ul></div></div><h3>Framework coverage summary</h3><p class="note">Every finding is mapped to the OWASP risks its check
+detects (agentic IDs only for AI agents and MCP servers). Risks marked <i>not checked automatically</i> need manual
+review; nothing is counted that an automated check does not test.</p><div class="cov"><div><b><a href="https://owasp.org/www-project-non-human-identities-top-10/">OWASP Non-Human Identities Top 10 (2025)</a></b><table><thead><tr>
+<th>ID</th><th>Risk</th><th>Findings</th><th>Checked by</th></tr></thead><tbody><tr><td class="id"><b>NHI1</b></td><td>Improper Offboarding</td>
+<td class="hit">14</td><td class="sub">owner_required, max_idle, expired_credentials</td></tr><tr><td class="id"><b>NHI2</b></td><td>Secret Leakage</td>
+<td class="hit">3</td><td class="sub">no_plaintext_secrets</td></tr><tr><td class="id"><b>NHI3</b></td><td>Vulnerable Third-Party NHI</td>
+<td class="hit">4</td><td class="sub">pinned_packages</td></tr><tr><td class="id"><b>NHI4</b></td><td>Insecure Authentication</td>
+<td class="none">-</td><td class="sub">not checked automatically</td></tr><tr><td class="id"><b>NHI5</b></td><td>Overprivileged NHI</td>
+<td class="hit">29</td><td class="sub">least_privilege, write_scope, access_rule</td></tr><tr><td class="id"><b>NHI6</b></td><td>Insecure Cloud Deployment Configurations</td>
+<td class="none">-</td><td class="sub">not checked automatically</td></tr><tr><td class="id"><b>NHI7</b></td><td>Long-Lived Secrets</td>
+<td class="hit">20</td><td class="sub">max_credential_age, must_expire</td></tr><tr><td class="id"><b>NHI8</b></td><td>Environment Isolation</td>
+<td class="none">-</td><td class="sub">not checked automatically</td></tr><tr><td class="id"><b>NHI9</b></td><td>NHI Reuse</td>
+<td class="none">-</td><td class="sub">not checked automatically</td></tr><tr><td class="id"><b>NHI10</b></td><td>Human Use of NHI</td>
+<td class="none">-</td><td class="sub">not checked automatically</td></tr></tbody></table></div><div><b><a href="https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/">OWASP Top 10 for Agentic Applications (2026)</a></b><table><thead><tr>
+<th>ID</th><th>Risk</th><th>Findings</th><th>Checked by</th></tr></thead><tbody><tr><td class="id"><b>ASI01</b></td><td>Agent Goal Hijack</td>
+<td class="none">-</td><td class="sub">runtime: raivana guard blocks egress after untrusted input</td></tr><tr><td class="id"><b>ASI02</b></td><td>Tool Misuse and Exploitation</td>
+<td class="hit">6</td><td class="sub">write_scope, least_privilege, access_rule; runtime: raivana guard checks every MCP tool call</td></tr><tr><td class="id"><b>ASI03</b></td><td>Identity and Privilege Abuse</td>
+<td class="hit">19</td><td class="sub">no_plaintext_secrets, least_privilege, access_rule</td></tr><tr><td class="id"><b>ASI04</b></td><td>Agentic Supply Chain Vulnerabilities</td>
+<td class="hit">4</td><td class="sub">pinned_packages</td></tr><tr><td class="id"><b>ASI05</b></td><td>Unexpected Code Execution (RCE)</td>
+<td class="hit">1</td><td class="sub">write_scope</td></tr><tr><td class="id"><b>ASI06</b></td><td>Memory &amp; Context Poisoning</td>
+<td class="none">-</td><td class="sub">not checked automatically</td></tr><tr><td class="id"><b>ASI07</b></td><td>Insecure Inter-Agent Communication</td>
+<td class="none">-</td><td class="sub">not checked automatically</td></tr><tr><td class="id"><b>ASI08</b></td><td>Cascading Failures</td>
+<td class="none">-</td><td class="sub">not checked automatically</td></tr><tr><td class="id"><b>ASI09</b></td><td>Human-Agent Trust Exploitation</td>
+<td class="none">-</td><td class="sub">not checked automatically</td></tr><tr><td class="id"><b>ASI10</b></td><td>Rogue Agents</td>
+<td class="none">-</td><td class="sub">not checked automatically</td></tr></tbody></table></div></div><h2>2. Top 10 highest-risk AI agents &amp; machine identities</h2>
 <table><thead><tr><th>#</th><th>Source</th><th>Identity</th><th>Risk</th><th>Violated policy clause</th></tr></thead>
 <tbody><tr><td class="num">1</td><td><span class="badge src">Entra ID</span></td>
 <td><b>finance-ai-assistant</b><div class="sub">entra app registration &middot; ai agent
@@ -122,205 +162,594 @@ h2{break-after:avoid}.pb{break-before:page}a{color:inherit;text-decoration:none}
 <div class="sub">3 finding(s)</div></td>
 <td><b>P9</b> Plaintext secret in local AI client config<div class="sub">&ldquo;No plaintext credentials may be stored in local MCP configuration files.&rdquo;</div></td></tr></tbody></table>
 <p class="note">Risk = worst finding (critical 70, high 45, medium 20, low 5) + 6 per additional finding (up to +24),
-x privilege factor (admin 1.0, write 0.9, read 0.8).</p><h2 class="pb">3. Policy vs. reality: detailed violations</h2><p class="note">Grouped by the policy rule violated. <span class="badge wp">WRITTEN POLICY</span> clauses come from your policy document; <span class="badge bl">BASELINE</span> rules are the Vector Access Group NHI baseline applied to every engagement.</p><section class="rule"><header><div class="t">P12 &middot; Over-privileged (admin / wildcard) grant <span class="badge wp">WRITTEN POLICY</span></div>
+x privilege factor (admin 1.0, write 0.9, read 0.8).</p><h2 class="pb">3. Policy vs. reality: detailed violations</h2><p class="note">Grouped by the policy rule violated. <span class="badge wp">WRITTEN POLICY</span> clauses come from your policy document; <span class="badge bl">BASELINE</span> rules are the Vector Access Group NHI baseline applied to every engagement. A guardrail link under the severity (e.g. <b>g3 &middot; verified</b>) points to the compiled, verified policy that blocks the finding in section 5.</p><section class="rule"><header><div class="t">P12 &middot; Over-privileged (admin / wildcard) grant <span class="badge wp">WRITTEN POLICY</span></div><div><span class="fw" title="Overprivileged NHI">NHI5:2025 Overprivileged NHI</span></div>
 <div class="sub">6 identities &middot; <span class="badge critical">CRITICAL</span> 3 <span class="badge high">HIGH</span> 3</div>
 <blockquote>Service accounts must not have administrator access to production.</blockquote><div class="fix" style="margin-top:8px"><b>Scope down:</b> Replace the broad grant with a least-privilege policy limited to the specific actions and resources the workload uses (generate one from 90 days of access logs, e.g. IAM Access Analyzer), then remove the admin/wildcard grant.</div></header><div class="body"><table>
 <thead><tr><th>ID</th><th>Identity</th><th>Severity</th><th>Evidence</th></tr></thead>
 <tbody><tr><td class="num id">F-016</td><td class="who"><b>endpoint-automation</b>
-<div class="sub">Entra ID &middot; service principal</div></td>
-<td><span class="badge critical">CRITICAL</span></td><td><ul class="ev"><li>Administrator grant(s) on service account &#x27;endpoint-automation&#x27;: directory role: Intune Administrator.</li><li>Resources covered: Entra ID.</li></ul><div class="sub">Also violates: NHI-B02</div></td></tr><tr><td class="num id">F-017</td><td class="who"><b>hr-sync-service</b>
-<div class="sub">Okta &middot; okta service app</div></td>
-<td><span class="badge critical">CRITICAL</span></td><td><ul class="ev"><li>Administrator grant(s) on service account &#x27;hr-sync-service&#x27;: okta.users.manage, okta.groups.manage.</li><li>Resources covered: okta.</li></ul><div class="sub">Also violates: NHI-B02</div></td></tr><tr><td class="num id">F-015</td><td class="who"><b>prod-deploy-admin</b>
-<div class="sub">AWS IAM &middot; iam user</div></td>
-<td><span class="badge critical">CRITICAL</span></td><td><ul class="ev"><li>Administrator grant(s) on service account &#x27;prod-deploy-admin&#x27;: AdministratorAccess.</li><li>Resources covered: all resources.</li></ul><div class="sub">Also violates: NHI-B02</div></td></tr><tr><td class="num id">F-055</td><td class="who"><b>ci-terraform</b>
-<div class="sub">AWS IAM &middot; iam user</div></td>
-<td><span class="badge high">HIGH</span></td><td><ul class="ev"><li>Administrator grant(s) on service account &#x27;ci-terraform&#x27;: PowerUserAccess.</li><li>Resources covered: all resources.</li></ul><div class="sub">Also violates: NHI-B02</div></td></tr><tr><td class="num id">F-056</td><td class="who"><b>jenkins-legacy</b>
-<div class="sub">GitHub &middot; personal access token</div></td>
-<td><span class="badge high">HIGH</span></td><td><ul class="ev"><li>Administrator grant(s) on service account &#x27;jenkins-legacy&#x27;: admin:org, repo.</li><li>Resources covered: quillfeather, quillfeather/*.</li></ul><div class="sub">Also violates: NHI-B02</div></td></tr><tr><td class="num id">F-057</td><td class="who"><b>scim-provisioning</b>
-<div class="sub">Okta &middot; okta api token</div></td>
-<td><span class="badge high">HIGH</span></td><td><ul class="ev"><li>Administrator grant(s) on service account &#x27;scim-provisioning&#x27;: inherits creator&#x27;s admin roles.</li><li>Resources covered: okta.</li></ul><div class="sub">Also violates: NHI-B02</div></td></tr></tbody></table></div></section><section class="rule"><header><div class="t">P2 &middot; Unowned non-human identity <span class="badge wp">WRITTEN POLICY</span></div>
+<div class="sub">Entra ID &middot; service principal</div>
+<div><span class="fw" title="Overprivileged NHI">NHI5:2025 Overprivileged NHI</span></div></td><td><span class="badge critical">CRITICAL</span><br><a class="gr ok" href="#g5">g5 &middot; verified</a></td><td><ul class="ev"><li>Administrator grant(s) on service account &#x27;endpoint-automation&#x27;: directory role: Intune Administrator.</li><li>Resources covered: Entra ID.</li></ul><div class="sub">Also violates: NHI-B02</div></td></tr><tr><td class="num id">F-017</td><td class="who"><b>hr-sync-service</b>
+<div class="sub">Okta &middot; okta service app</div>
+<div><span class="fw" title="Overprivileged NHI">NHI5:2025 Overprivileged NHI</span></div></td><td><span class="badge critical">CRITICAL</span><br><a class="gr ok" href="#g5">g5 &middot; verified</a></td><td><ul class="ev"><li>Administrator grant(s) on service account &#x27;hr-sync-service&#x27;: okta.users.manage, okta.groups.manage.</li><li>Resources covered: okta.</li></ul><div class="sub">Also violates: NHI-B02</div></td></tr><tr><td class="num id">F-015</td><td class="who"><b>prod-deploy-admin</b>
+<div class="sub">AWS IAM &middot; iam user</div>
+<div><span class="fw" title="Overprivileged NHI">NHI5:2025 Overprivileged NHI</span></div></td><td><span class="badge critical">CRITICAL</span><br><a class="gr ok" href="#g5">g5 &middot; verified</a></td><td><ul class="ev"><li>Administrator grant(s) on service account &#x27;prod-deploy-admin&#x27;: AdministratorAccess.</li><li>Resources covered: all resources.</li></ul><div class="sub">Also violates: NHI-B02</div></td></tr><tr><td class="num id">F-055</td><td class="who"><b>ci-terraform</b>
+<div class="sub">AWS IAM &middot; iam user</div>
+<div><span class="fw" title="Overprivileged NHI">NHI5:2025 Overprivileged NHI</span></div></td><td><span class="badge high">HIGH</span><br><a class="gr ok" href="#g5">g5 &middot; verified</a></td><td><ul class="ev"><li>Administrator grant(s) on service account &#x27;ci-terraform&#x27;: PowerUserAccess.</li><li>Resources covered: all resources.</li></ul><div class="sub">Also violates: NHI-B02</div></td></tr><tr><td class="num id">F-056</td><td class="who"><b>jenkins-legacy</b>
+<div class="sub">GitHub &middot; personal access token</div>
+<div><span class="fw" title="Overprivileged NHI">NHI5:2025 Overprivileged NHI</span></div></td><td><span class="badge high">HIGH</span><br><a class="gr ok" href="#g5">g5 &middot; verified</a></td><td><ul class="ev"><li>Administrator grant(s) on service account &#x27;jenkins-legacy&#x27;: admin:org, repo.</li><li>Resources covered: quillfeather, quillfeather/*.</li></ul><div class="sub">Also violates: NHI-B02</div></td></tr><tr><td class="num id">F-057</td><td class="who"><b>scim-provisioning</b>
+<div class="sub">Okta &middot; okta api token</div>
+<div><span class="fw" title="Overprivileged NHI">NHI5:2025 Overprivileged NHI</span></div></td><td><span class="badge high">HIGH</span><br><a class="gr ok" href="#g5">g5 &middot; verified</a></td><td><ul class="ev"><li>Administrator grant(s) on service account &#x27;scim-provisioning&#x27;: inherits creator&#x27;s admin roles.</li><li>Resources covered: okta.</li></ul><div class="sub">Also violates: NHI-B02</div></td></tr></tbody></table></div></section><section class="rule"><header><div class="t">P2 &middot; Unowned non-human identity <span class="badge wp">WRITTEN POLICY</span></div><div><span class="fw" title="Improper Offboarding">NHI1:2025 Improper Offboarding</span></div>
 <div class="sub">6 identities &middot; <span class="badge critical">CRITICAL</span> 3 <span class="badge high">HIGH</span> 2 <span class="badge medium">MEDIUM</span> 1</div>
 <blockquote>Every service account, integration and API key must have a named human owner.</blockquote><div class="fix" style="margin-top:8px"><b>Assign owner:</b> Assign a named human owner (tag Owner=&lt;email&gt; or record it in the IdP); if no one claims it within 7 days, disable it.</div></header><div class="body"><table>
 <thead><tr><th>ID</th><th>Identity</th><th>Severity</th><th>Evidence</th></tr></thead>
 <tbody><tr><td class="num id">F-002</td><td class="who"><b>endpoint-automation</b>
-<div class="sub">Entra ID &middot; service principal</div></td>
-<td><span class="badge critical">CRITICAL</span></td><td><ul class="ev"><li>No owner recorded for service_principal &#x27;endpoint-automation&#x27; (Entra).</li><li>Privilege level: admin (directory role: Intune Administrator).</li><li>Last used 2026-11-30, so the identity is live while nobody is accountable for it.</li></ul><div class="sub">Also violates: NHI-B01</div></td></tr><tr><td class="num id">F-003</td><td class="who"><b>hr-sync-service</b>
-<div class="sub">Okta &middot; okta service app</div></td>
-<td><span class="badge critical">CRITICAL</span></td><td><ul class="ev"><li>No owner recorded for okta_service_app &#x27;hr-sync-service&#x27; (Okta).</li><li>Privilege level: admin (okta.users.manage, okta.groups.manage).</li></ul><div class="sub">Also violates: NHI-B01</div></td></tr><tr><td class="num id">F-001</td><td class="who"><b>prod-deploy-admin</b>
-<div class="sub">AWS IAM &middot; iam user</div></td>
-<td><span class="badge critical">CRITICAL</span></td><td><ul class="ev"><li>No owner recorded for iam_user &#x27;prod-deploy-admin&#x27; (AWS).</li><li>No Owner/owner/Contact tag on the IAM principal.</li><li>Privilege level: admin (AdministratorAccess).</li><li>Last used 2026-11-30, so the identity is live while nobody is accountable for it.</li></ul><div class="sub">Also violates: NHI-B01</div></td></tr><tr><td class="num id">F-018</td><td class="who"><b>qf-release-bot</b>
-<div class="sub">GitHub &middot; github app</div></td>
-<td><span class="badge high">HIGH</span></td><td><ul class="ev"><li>No owner recorded for github_app &#x27;qf-release-bot&#x27; (Github).</li><li>Privilege level: admin (administration:write, contents:write).</li></ul><div class="sub">Also violates: NHI-B01</div></td></tr><tr><td class="num id">F-019</td><td class="who"><b>quillfeather/payments-api: prod-deploy-2022</b>
-<div class="sub">GitHub &middot; deploy key</div></td>
-<td><span class="badge high">HIGH</span></td><td><ul class="ev"><li>No owner recorded for deploy_key &#x27;quillfeather/payments-api: prod-deploy-2022&#x27; (Github).</li><li>Privilege level: write.</li><li>Last used 2026-11-28, so the identity is live while nobody is accountable for it.</li></ul><div class="sub">Also violates: NHI-B01</div></td></tr><tr><td class="num id">F-063</td><td class="who"><b>legacy-reporting</b>
-<div class="sub">AWS IAM &middot; iam user</div></td>
-<td><span class="badge medium">MEDIUM</span></td><td><ul class="ev"><li>No owner recorded for iam_user &#x27;legacy-reporting&#x27; (AWS).</li><li>No Owner/owner/Contact tag on the IAM principal.</li><li>Privilege level: read.</li><li>Last used 2025-02-14, so the identity is live while nobody is accountable for it.</li></ul><div class="sub">Also violates: NHI-B01</div></td></tr></tbody></table></div></section><section class="rule"><header><div class="t">P3 &middot; Unowned non-human identity <span class="badge wp">WRITTEN POLICY</span></div>
+<div class="sub">Entra ID &middot; service principal</div>
+<div><span class="fw" title="Improper Offboarding">NHI1:2025 Improper Offboarding</span></div></td><td><span class="badge critical">CRITICAL</span><br><a class="gr ok" href="#g1">g1 &middot; verified</a></td><td><ul class="ev"><li>No owner recorded for service_principal &#x27;endpoint-automation&#x27; (Entra).</li><li>Privilege level: admin (directory role: Intune Administrator).</li><li>Last used 2026-11-30, so the identity is live while nobody is accountable for it.</li></ul><div class="sub">Also violates: NHI-B01</div></td></tr><tr><td class="num id">F-003</td><td class="who"><b>hr-sync-service</b>
+<div class="sub">Okta &middot; okta service app</div>
+<div><span class="fw" title="Improper Offboarding">NHI1:2025 Improper Offboarding</span></div></td><td><span class="badge critical">CRITICAL</span><br><a class="gr ok" href="#g1">g1 &middot; verified</a></td><td><ul class="ev"><li>No owner recorded for okta_service_app &#x27;hr-sync-service&#x27; (Okta).</li><li>Privilege level: admin (okta.users.manage, okta.groups.manage).</li></ul><div class="sub">Also violates: NHI-B01</div></td></tr><tr><td class="num id">F-001</td><td class="who"><b>prod-deploy-admin</b>
+<div class="sub">AWS IAM &middot; iam user</div>
+<div><span class="fw" title="Improper Offboarding">NHI1:2025 Improper Offboarding</span></div></td><td><span class="badge critical">CRITICAL</span><br><a class="gr ok" href="#g1">g1 &middot; verified</a></td><td><ul class="ev"><li>No owner recorded for iam_user &#x27;prod-deploy-admin&#x27; (AWS).</li><li>No Owner/owner/Contact tag on the IAM principal.</li><li>Privilege level: admin (AdministratorAccess).</li><li>Last used 2026-11-30, so the identity is live while nobody is accountable for it.</li></ul><div class="sub">Also violates: NHI-B01</div></td></tr><tr><td class="num id">F-018</td><td class="who"><b>qf-release-bot</b>
+<div class="sub">GitHub &middot; github app</div>
+<div><span class="fw" title="Improper Offboarding">NHI1:2025 Improper Offboarding</span></div></td><td><span class="badge high">HIGH</span><br><a class="gr ok" href="#g1">g1 &middot; verified</a></td><td><ul class="ev"><li>No owner recorded for github_app &#x27;qf-release-bot&#x27; (Github).</li><li>Privilege level: admin (administration:write, contents:write).</li></ul><div class="sub">Also violates: NHI-B01</div></td></tr><tr><td class="num id">F-019</td><td class="who"><b>quillfeather/payments-api: prod-deploy-2022</b>
+<div class="sub">GitHub &middot; deploy key</div>
+<div><span class="fw" title="Improper Offboarding">NHI1:2025 Improper Offboarding</span></div></td><td><span class="badge high">HIGH</span><br><a class="gr ok" href="#g1">g1 &middot; verified</a></td><td><ul class="ev"><li>No owner recorded for deploy_key &#x27;quillfeather/payments-api: prod-deploy-2022&#x27; (Github).</li><li>Privilege level: write.</li><li>Last used 2026-11-28, so the identity is live while nobody is accountable for it.</li></ul><div class="sub">Also violates: NHI-B01</div></td></tr><tr><td class="num id">F-063</td><td class="who"><b>legacy-reporting</b>
+<div class="sub">AWS IAM &middot; iam user</div>
+<div><span class="fw" title="Improper Offboarding">NHI1:2025 Improper Offboarding</span></div></td><td><span class="badge medium">MEDIUM</span></td><td><ul class="ev"><li>No owner recorded for iam_user &#x27;legacy-reporting&#x27; (AWS).</li><li>No Owner/owner/Contact tag on the IAM principal.</li><li>Privilege level: read.</li><li>Last used 2025-02-14, so the identity is live while nobody is accountable for it.</li></ul><div class="sub">Also violates: NHI-B01</div></td></tr></tbody></table></div></section><section class="rule"><header><div class="t">P3 &middot; Unowned non-human identity <span class="badge wp">WRITTEN POLICY</span></div><div><span class="fw" title="Improper Offboarding">NHI1:2025 Improper Offboarding</span></div>
 <div class="sub">4 identities &middot; <span class="badge critical">CRITICAL</span> 2 <span class="badge high">HIGH</span> 2</div>
 <blockquote>AI agents must have a named human owner who is accountable for their actions.</blockquote><div class="fix" style="margin-top:8px"><b>Assign owner:</b> Assign a named human owner (tag Owner=&lt;email&gt; or record it in the IdP); if no one claims it within 7 days, disable it.</div></header><div class="body"><table>
 <thead><tr><th>ID</th><th>Identity</th><th>Severity</th><th>Evidence</th></tr></thead>
 <tbody><tr><td class="num id">F-004</td><td class="who"><b>finance-ai-assistant</b>
-<div class="sub">Entra ID &middot; entra app registration</div></td>
-<td><span class="badge critical">CRITICAL</span></td><td><ul class="ev"><li>No owner recorded for entra_app_registration &#x27;finance-ai-assistant&#x27; (Entra).</li><li>Privilege level: admin (Mail.ReadWrite, Files.ReadWrite.All).</li></ul><div class="sub">Also violates: NHI-B01</div></td></tr><tr><td class="num id">F-005</td><td class="who"><b>sales-email-agent</b>
-<div class="sub">Entra ID &middot; service principal</div></td>
-<td><span class="badge critical">CRITICAL</span></td><td><ul class="ev"><li>No owner recorded for service_principal &#x27;sales-email-agent&#x27; (Entra).</li><li>Privilege level: admin (Mail.Send).</li><li>Last used 2026-12-01, so the identity is live while nobody is accountable for it.</li></ul><div class="sub">Also violates: NHI-B01</div></td></tr><tr><td class="num id">F-021</td><td class="who"><b>qf-ai-pr-reviewer</b>
-<div class="sub">GitHub &middot; github app</div></td>
-<td><span class="badge high">HIGH</span></td><td><ul class="ev"><li>No owner recorded for github_app &#x27;qf-ai-pr-reviewer&#x27; (Github).</li><li>Privilege level: admin (contents:write, pull_requests:write, metadata:read).</li></ul><div class="sub">Also violates: NHI-B01</div></td></tr><tr><td class="num id">F-020</td><td class="who"><b>sagemaker-notebook-exec</b>
-<div class="sub">AWS IAM &middot; iam role</div></td>
-<td><span class="badge high">HIGH</span></td><td><ul class="ev"><li>No owner recorded for iam_role &#x27;sagemaker-notebook-exec&#x27; (AWS).</li><li>No Owner/owner/Contact tag on the IAM principal.</li><li>Privilege level: admin (AmazonSageMakerFullAccess: sagemaker:*, AmazonSageMakerFullAccess: s3:GetObject).</li><li>Last used 2026-07-30, so the identity is live while nobody is accountable for it.</li></ul><div class="sub">Also violates: NHI-B01</div></td></tr></tbody></table></div></section><section class="rule"><header><div class="t">P7 &middot; Access violates written policy <span class="badge wp">WRITTEN POLICY</span></div>
+<div class="sub">Entra ID &middot; entra app registration</div>
+<div><span class="fw" title="Improper Offboarding">NHI1:2025 Improper Offboarding</span></div></td><td><span class="badge critical">CRITICAL</span><br><a class="gr ok" href="#g1">g1 &middot; verified</a></td><td><ul class="ev"><li>No owner recorded for entra_app_registration &#x27;finance-ai-assistant&#x27; (Entra).</li><li>Privilege level: admin (Mail.ReadWrite, Files.ReadWrite.All).</li></ul><div class="sub">Also violates: NHI-B01</div></td></tr><tr><td class="num id">F-005</td><td class="who"><b>sales-email-agent</b>
+<div class="sub">Entra ID &middot; service principal</div>
+<div><span class="fw" title="Improper Offboarding">NHI1:2025 Improper Offboarding</span></div></td><td><span class="badge critical">CRITICAL</span><br><a class="gr ok" href="#g1">g1 &middot; verified</a></td><td><ul class="ev"><li>No owner recorded for service_principal &#x27;sales-email-agent&#x27; (Entra).</li><li>Privilege level: admin (Mail.Send).</li><li>Last used 2026-12-01, so the identity is live while nobody is accountable for it.</li></ul><div class="sub">Also violates: NHI-B01</div></td></tr><tr><td class="num id">F-021</td><td class="who"><b>qf-ai-pr-reviewer</b>
+<div class="sub">GitHub &middot; github app</div>
+<div><span class="fw" title="Improper Offboarding">NHI1:2025 Improper Offboarding</span></div></td><td><span class="badge high">HIGH</span><br><a class="gr ok" href="#g1">g1 &middot; verified</a></td><td><ul class="ev"><li>No owner recorded for github_app &#x27;qf-ai-pr-reviewer&#x27; (Github).</li><li>Privilege level: admin (contents:write, pull_requests:write, metadata:read).</li></ul><div class="sub">Also violates: NHI-B01</div></td></tr><tr><td class="num id">F-020</td><td class="who"><b>sagemaker-notebook-exec</b>
+<div class="sub">AWS IAM &middot; iam role</div>
+<div><span class="fw" title="Improper Offboarding">NHI1:2025 Improper Offboarding</span></div></td><td><span class="badge high">HIGH</span><br><a class="gr ok" href="#g1">g1 &middot; verified</a></td><td><ul class="ev"><li>No owner recorded for iam_role &#x27;sagemaker-notebook-exec&#x27; (AWS).</li><li>No Owner/owner/Contact tag on the IAM principal.</li><li>Privilege level: admin (AmazonSageMakerFullAccess: sagemaker:*, AmazonSageMakerFullAccess: s3:GetObject).</li><li>Last used 2026-07-30, so the identity is live while nobody is accountable for it.</li></ul><div class="sub">Also violates: NHI-B01</div></td></tr></tbody></table></div></section><section class="rule"><header><div class="t">P7 &middot; Access violates written policy <span class="badge wp">WRITTEN POLICY</span></div><div><span class="fw" title="Overprivileged NHI">NHI5:2025 Overprivileged NHI</span><span class="fw asi" title="Identity and Privilege Abuse">ASI03:2026 Identity and Privilege Abuse</span><span class="fw asi" title="Tool Misuse and Exploitation">ASI02:2026 Tool Misuse and Exploitation</span></div>
 <div class="sub">7 identities &middot; <span class="badge critical">CRITICAL</span> 5 <span class="badge high">HIGH</span> 2</div>
 <blockquote>AI agents must only have read-only access to production data.</blockquote></header><div class="body"><table>
 <thead><tr><th>ID</th><th>Identity</th><th>Severity</th><th>Evidence</th><th>Remediation</th></tr></thead>
 <tbody><tr><td class="num id">F-010</td><td class="who"><b>ai-helpdesk-agent</b>
-<div class="sub">Okta &middot; okta api token</div></td>
-<td><span class="badge critical">CRITICAL</span></td><td><ul class="ev"><li>Holds inherits creator&#x27;s admin roles on okta -&gt; policy denies: create, delete, deploy, execute, manage, reset, share, write.</li><li>Environment: production.</li><li>Decision by Raivana reference PDP: Deny (rule P7).</li></ul></td><td><div class="fix"><b>Scope down:</b> Remove or narrow the grant so &#x27;ai-helpdesk-agent&#x27; can no longer create, delete, deploy, execute the protected resources (separate read and write identities if both are needed), then re-run the audit.</div></td></tr><tr><td class="num id">F-006</td><td class="who"><b>ai-support-bot</b>
-<div class="sub">AWS IAM &middot; iam user</div></td>
-<td><span class="badge critical">CRITICAL</span></td><td><ul class="ev"><li>Holds support-bot: dynamodb:* on arn:aws:dynamodb:us-east-1:210987654321:table/prod-support-tickets -&gt; policy denies: create, delete, deploy, share, write.</li><li>Environment: production.</li><li>Decision by Raivana reference PDP: Deny (rule P11, P7).</li></ul><div class="sub">Also violates: P11</div></td><td><div class="fix"><b>Scope down:</b> Remove or narrow the grant so &#x27;ai-support-bot&#x27; can no longer create, delete, deploy, share the protected resources (separate read and write identities if both are needed), then re-run the audit.</div></td></tr><tr><td class="num id">F-007</td><td class="who"><b>bedrock-agent-claims-triage</b>
-<div class="sub">AWS IAM &middot; iam role</div></td>
-<td><span class="badge critical">CRITICAL</span></td><td><ul class="ev"><li>Holds claims-agent: s3:* on arn:aws:s3:::qf-prod-claims* -&gt; policy denies: create, delete, deploy, share, write.</li><li>Environment: production.</li><li>Decision by Raivana reference PDP: Deny (rule P7).</li></ul></td><td><div class="fix"><b>Scope down:</b> Remove or narrow the grant so &#x27;bedrock-agent-claims-triage&#x27; can no longer create, delete, deploy, share the protected resources (separate read and write identities if both are needed), then re-run the audit.</div></td></tr><tr><td class="num id">F-009</td><td class="who"><b>ledger-postgres</b>
-<div class="sub">Local MCP &middot; mcp server</div></td>
-<td><span class="badge critical">CRITICAL</span></td><td><ul class="ev"><li>Holds database on postgresql://prod-ledger.cluster-c9x1.us-east-1.rds.amazonaws.com:5432/ledger -&gt; policy denies: create, deploy, share, write.</li><li>Holds database (DDL/DML) on postgresql://prod-ledger.cluster-c9x1.us-east-1.rds.amazonaws.com:5432/ledger -&gt; policy denies: delete.</li><li>Environment: production.</li><li>Decision by Raivana reference PDP: Deny (rule P11, P7).</li></ul><div class="sub">Also violates: P11, NHI-B07</div></td><td><div class="fix"><b>Scope down:</b> Remove or narrow the grant so &#x27;ledger-postgres&#x27; can no longer create, delete, deploy, share the protected resources (separate read and write identities if both are needed), then re-run the audit.</div></td></tr><tr><td class="num id">F-008</td><td class="who"><b>sagemaker-notebook-exec</b>
-<div class="sub">AWS IAM &middot; iam role</div></td>
-<td><span class="badge critical">CRITICAL</span></td><td><ul class="ev"><li>Holds AmazonSageMakerFullAccess: sagemaker:* on all resources -&gt; policy denies: create, delete, deploy, share, write.</li><li>Environment: all tiers (wildcard).</li><li>Decision by Raivana reference PDP: Deny (rule P7).</li></ul></td><td><div class="fix"><b>Scope down:</b> Remove or narrow the grant so &#x27;sagemaker-notebook-exec&#x27; can no longer create, delete, deploy, share the protected resources (separate read and write identities if both are needed), then re-run the audit.</div></td></tr><tr><td class="num id">F-041</td><td class="who"><b>finance-ai-assistant</b>
-<div class="sub">Entra ID &middot; entra app registration</div></td>
-<td><span class="badge high">HIGH</span></td><td><ul class="ev"><li>Holds Mail.ReadWrite on Microsoft Graph -&gt; policy denies: create, deploy, share, write.</li><li>Holds Files.ReadWrite.All on Microsoft Graph -&gt; policy denies: create, deploy, share, write.</li><li>Environment: production.</li><li>Decision by Raivana reference PDP: Deny (rule P7).</li></ul></td><td><div class="fix"><b>Scope down:</b> Remove or narrow the grant so &#x27;finance-ai-assistant&#x27; can no longer create, deploy, share, write the protected resources (separate read and write identities if both are needed), then re-run the audit.</div></td></tr><tr><td class="num id">F-042</td><td class="who"><b>sales-email-agent</b>
-<div class="sub">Entra ID &middot; service principal</div></td>
-<td><span class="badge high">HIGH</span></td><td><ul class="ev"><li>Holds Mail.Send on Microsoft Graph -&gt; policy denies: create, deploy, share, write.</li><li>Environment: production.</li><li>Decision by Raivana reference PDP: Deny (rule P7).</li></ul></td><td><div class="fix"><b>Scope down:</b> Remove or narrow the grant so &#x27;sales-email-agent&#x27; can no longer create, deploy, share, write the protected resources (separate read and write identities if both are needed), then re-run the audit.</div></td></tr></tbody></table></div></section><section class="rule"><header><div class="t">P8 &middot; Over-privileged (admin / wildcard) grant <span class="badge wp">WRITTEN POLICY</span></div>
+<div class="sub">Okta &middot; okta api token</div>
+<div><span class="fw" title="Overprivileged NHI">NHI5:2025 Overprivileged NHI</span><span class="fw asi" title="Identity and Privilege Abuse">ASI03:2026 Identity and Privilege Abuse</span></div></td><td><span class="badge critical">CRITICAL</span><br><a class="gr ok" href="#g2">g2 &middot; verified</a></td><td><ul class="ev"><li>Holds inherits creator&#x27;s admin roles on okta -&gt; policy denies: create, delete, deploy, execute, manage, reset, share, write.</li><li>Environment: production.</li><li>Decision by Raivana reference PDP: Deny (rule P7).</li></ul></td><td><div class="fix"><b>Scope down:</b> Remove or narrow the grant so &#x27;ai-helpdesk-agent&#x27; can no longer create, delete, deploy, execute the protected resources (separate read and write identities if both are needed), then re-run the audit.</div></td></tr><tr><td class="num id">F-006</td><td class="who"><b>ai-support-bot</b>
+<div class="sub">AWS IAM &middot; iam user</div>
+<div><span class="fw" title="Overprivileged NHI">NHI5:2025 Overprivileged NHI</span><span class="fw asi" title="Identity and Privilege Abuse">ASI03:2026 Identity and Privilege Abuse</span></div></td><td><span class="badge critical">CRITICAL</span><br><a class="gr ok" href="#g2">g2 &middot; verified</a></td><td><ul class="ev"><li>Holds support-bot: dynamodb:* on arn:aws:dynamodb:us-east-1:210987654321:table/prod-support-tickets -&gt; policy denies: create, delete, deploy, share, write.</li><li>Environment: production.</li><li>Decision by Raivana reference PDP: Deny (rule P11, P7).</li></ul><div class="sub">Also violates: P11</div></td><td><div class="fix"><b>Scope down:</b> Remove or narrow the grant so &#x27;ai-support-bot&#x27; can no longer create, delete, deploy, share the protected resources (separate read and write identities if both are needed), then re-run the audit.</div></td></tr><tr><td class="num id">F-007</td><td class="who"><b>bedrock-agent-claims-triage</b>
+<div class="sub">AWS IAM &middot; iam role</div>
+<div><span class="fw" title="Overprivileged NHI">NHI5:2025 Overprivileged NHI</span><span class="fw asi" title="Identity and Privilege Abuse">ASI03:2026 Identity and Privilege Abuse</span></div></td><td><span class="badge critical">CRITICAL</span><br><a class="gr ok" href="#g2">g2 &middot; verified</a></td><td><ul class="ev"><li>Holds claims-agent: s3:* on arn:aws:s3:::qf-prod-claims* -&gt; policy denies: create, delete, deploy, share, write.</li><li>Environment: production.</li><li>Decision by Raivana reference PDP: Deny (rule P7).</li></ul></td><td><div class="fix"><b>Scope down:</b> Remove or narrow the grant so &#x27;bedrock-agent-claims-triage&#x27; can no longer create, delete, deploy, share the protected resources (separate read and write identities if both are needed), then re-run the audit.</div></td></tr><tr><td class="num id">F-009</td><td class="who"><b>ledger-postgres</b>
+<div class="sub">Local MCP &middot; mcp server</div>
+<div><span class="fw" title="Overprivileged NHI">NHI5:2025 Overprivileged NHI</span><span class="fw asi" title="Tool Misuse and Exploitation">ASI02:2026 Tool Misuse and Exploitation</span><span class="fw asi" title="Identity and Privilege Abuse">ASI03:2026 Identity and Privilege Abuse</span></div></td><td><span class="badge critical">CRITICAL</span><br><a class="gr ok" href="#g2">g2 &middot; verified</a></td><td><ul class="ev"><li>Holds database on postgresql://prod-ledger.cluster-c9x1.us-east-1.rds.amazonaws.com:5432/ledger -&gt; policy denies: create, deploy, share, write.</li><li>Holds database (DDL/DML) on postgresql://prod-ledger.cluster-c9x1.us-east-1.rds.amazonaws.com:5432/ledger -&gt; policy denies: delete.</li><li>Environment: production.</li><li>Decision by Raivana reference PDP: Deny (rule P11, P7).</li></ul><div class="sub">Also violates: P11, NHI-B07</div></td><td><div class="fix"><b>Scope down:</b> Remove or narrow the grant so &#x27;ledger-postgres&#x27; can no longer create, delete, deploy, share the protected resources (separate read and write identities if both are needed), then re-run the audit.</div></td></tr><tr><td class="num id">F-008</td><td class="who"><b>sagemaker-notebook-exec</b>
+<div class="sub">AWS IAM &middot; iam role</div>
+<div><span class="fw" title="Overprivileged NHI">NHI5:2025 Overprivileged NHI</span><span class="fw asi" title="Identity and Privilege Abuse">ASI03:2026 Identity and Privilege Abuse</span></div></td><td><span class="badge critical">CRITICAL</span><br><a class="gr ok" href="#g2">g2 &middot; verified</a></td><td><ul class="ev"><li>Holds AmazonSageMakerFullAccess: sagemaker:* on all resources -&gt; policy denies: create, delete, deploy, share, write.</li><li>Environment: all tiers (wildcard).</li><li>Decision by Raivana reference PDP: Deny (rule P7).</li></ul></td><td><div class="fix"><b>Scope down:</b> Remove or narrow the grant so &#x27;sagemaker-notebook-exec&#x27; can no longer create, delete, deploy, share the protected resources (separate read and write identities if both are needed), then re-run the audit.</div></td></tr><tr><td class="num id">F-041</td><td class="who"><b>finance-ai-assistant</b>
+<div class="sub">Entra ID &middot; entra app registration</div>
+<div><span class="fw" title="Overprivileged NHI">NHI5:2025 Overprivileged NHI</span><span class="fw asi" title="Identity and Privilege Abuse">ASI03:2026 Identity and Privilege Abuse</span></div></td><td><span class="badge high">HIGH</span><br><a class="gr ok" href="#g2">g2 &middot; verified</a></td><td><ul class="ev"><li>Holds Mail.ReadWrite on Microsoft Graph -&gt; policy denies: create, deploy, share, write.</li><li>Holds Files.ReadWrite.All on Microsoft Graph -&gt; policy denies: create, deploy, share, write.</li><li>Environment: production.</li><li>Decision by Raivana reference PDP: Deny (rule P7).</li></ul></td><td><div class="fix"><b>Scope down:</b> Remove or narrow the grant so &#x27;finance-ai-assistant&#x27; can no longer create, deploy, share, write the protected resources (separate read and write identities if both are needed), then re-run the audit.</div></td></tr><tr><td class="num id">F-042</td><td class="who"><b>sales-email-agent</b>
+<div class="sub">Entra ID &middot; service principal</div>
+<div><span class="fw" title="Overprivileged NHI">NHI5:2025 Overprivileged NHI</span><span class="fw asi" title="Identity and Privilege Abuse">ASI03:2026 Identity and Privilege Abuse</span></div></td><td><span class="badge high">HIGH</span><br><a class="gr ok" href="#g2">g2 &middot; verified</a></td><td><ul class="ev"><li>Holds Mail.Send on Microsoft Graph -&gt; policy denies: create, deploy, share, write.</li><li>Environment: production.</li><li>Decision by Raivana reference PDP: Deny (rule P7).</li></ul></td><td><div class="fix"><b>Scope down:</b> Remove or narrow the grant so &#x27;sales-email-agent&#x27; can no longer create, deploy, share, write the protected resources (separate read and write identities if both are needed), then re-run the audit.</div></td></tr></tbody></table></div></section><section class="rule"><header><div class="t">P8 &middot; Over-privileged (admin / wildcard) grant <span class="badge wp">WRITTEN POLICY</span></div><div><span class="fw" title="Overprivileged NHI">NHI5:2025 Overprivileged NHI</span><span class="fw asi" title="Identity and Privilege Abuse">ASI03:2026 Identity and Privilege Abuse</span><span class="fw asi" title="Tool Misuse and Exploitation">ASI02:2026 Tool Misuse and Exploitation</span></div>
 <div class="sub">9 identities &middot; <span class="badge critical">CRITICAL</span> 1 <span class="badge high">HIGH</span> 8</div>
 <blockquote>AI agents must not hold administrator or wildcard permissions.</blockquote><div class="fix" style="margin-top:8px"><b>Scope down:</b> Replace the broad grant with a least-privilege policy limited to the specific actions and resources the workload uses (generate one from 90 days of access logs, e.g. IAM Access Analyzer), then remove the admin/wildcard grant.</div></header><div class="body"><table>
 <thead><tr><th>ID</th><th>Identity</th><th>Severity</th><th>Evidence</th></tr></thead>
 <tbody><tr><td class="num id">F-011</td><td class="who"><b>ai-helpdesk-agent</b>
-<div class="sub">Okta &middot; okta api token</div></td>
-<td><span class="badge critical">CRITICAL</span></td><td><ul class="ev"><li>Administrator grant(s) on ai agent &#x27;ai-helpdesk-agent&#x27;: inherits creator&#x27;s admin roles.</li><li>Resources covered: okta.</li></ul><div class="sub">Also violates: NHI-B02</div></td></tr><tr><td class="num id">F-043</td><td class="who"><b>ai-support-bot</b>
-<div class="sub">AWS IAM &middot; iam user</div></td>
-<td><span class="badge high">HIGH</span></td><td><ul class="ev"><li>Wildcard grant(s) on ai agent &#x27;ai-support-bot&#x27;: support-bot: dynamodb:*.</li><li>Resources covered: arn:aws:dynamodb:us-east-1:210987654321:table/prod-support-tickets.</li></ul><div class="sub">Also violates: NHI-B02</div></td></tr><tr><td class="num id">F-044</td><td class="who"><b>bedrock-agent-claims-triage</b>
-<div class="sub">AWS IAM &middot; iam role</div></td>
-<td><span class="badge high">HIGH</span></td><td><ul class="ev"><li>Wildcard grant(s) on ai agent &#x27;bedrock-agent-claims-triage&#x27;: claims-agent: s3:*.</li><li>Resources covered: arn:aws:s3:::qf-prod-claims*.</li></ul><div class="sub">Also violates: NHI-B02</div></td></tr><tr><td class="num id">F-048</td><td class="who"><b>cursor-agent-token</b>
-<div class="sub">GitHub &middot; personal access token</div></td>
-<td><span class="badge high">HIGH</span></td><td><ul class="ev"><li>Wildcard grant(s) on ai agent &#x27;cursor-agent-token&#x27;: contents:write.</li><li>Resources covered: quillfeather/*.</li></ul><div class="sub">Also violates: NHI-B02</div></td></tr><tr><td class="num id">F-050</td><td class="who"><b>filesystem</b>
-<div class="sub">Local MCP &middot; mcp server</div></td>
-<td><span class="badge high">HIGH</span></td><td><ul class="ev"><li>Wildcard grant(s) on ai agent &#x27;filesystem&#x27;: filesystem write on ~.</li><li>Resources covered: ~.</li><li>Filesystem roots exposed to the agent: ~.</li></ul><div class="sub">Also violates: NHI-B02</div></td></tr><tr><td class="num id">F-046</td><td class="who"><b>finance-ai-assistant</b>
-<div class="sub">Entra ID &middot; entra app registration</div></td>
-<td><span class="badge high">HIGH</span></td><td><ul class="ev"><li>Wildcard grant(s) on ai agent &#x27;finance-ai-assistant&#x27;: Mail.ReadWrite, Files.ReadWrite.All.</li><li>Resources covered: Microsoft Graph.</li></ul><div class="sub">Also violates: NHI-B02</div></td></tr><tr><td class="num id">F-049</td><td class="who"><b>qf-ai-pr-reviewer</b>
-<div class="sub">GitHub &middot; github app</div></td>
-<td><span class="badge high">HIGH</span></td><td><ul class="ev"><li>Wildcard grant(s) on ai agent &#x27;qf-ai-pr-reviewer&#x27;: contents:write, pull_requests:write.</li><li>Resources covered: quillfeather/*.</li></ul><div class="sub">Also violates: NHI-B02</div></td></tr><tr><td class="num id">F-045</td><td class="who"><b>sagemaker-notebook-exec</b>
-<div class="sub">AWS IAM &middot; iam role</div></td>
-<td><span class="badge high">HIGH</span></td><td><ul class="ev"><li>Wildcard grant(s) on ai agent &#x27;sagemaker-notebook-exec&#x27;: AmazonSageMakerFullAccess: sagemaker:*.</li><li>Resources covered: all resources.</li></ul><div class="sub">Also violates: NHI-B02</div></td></tr><tr><td class="num id">F-047</td><td class="who"><b>sales-email-agent</b>
-<div class="sub">Entra ID &middot; service principal</div></td>
-<td><span class="badge high">HIGH</span></td><td><ul class="ev"><li>Wildcard grant(s) on ai agent &#x27;sales-email-agent&#x27;: Mail.Send.</li><li>Resources covered: Microsoft Graph.</li></ul><div class="sub">Also violates: NHI-B02</div></td></tr></tbody></table></div></section><section class="rule"><header><div class="t">P9 &middot; Plaintext secret in local AI client config <span class="badge wp">WRITTEN POLICY</span></div>
+<div class="sub">Okta &middot; okta api token</div>
+<div><span class="fw" title="Overprivileged NHI">NHI5:2025 Overprivileged NHI</span><span class="fw asi" title="Identity and Privilege Abuse">ASI03:2026 Identity and Privilege Abuse</span></div></td><td><span class="badge critical">CRITICAL</span><br><a class="gr ok" href="#g3">g3 &middot; verified</a></td><td><ul class="ev"><li>Administrator grant(s) on ai agent &#x27;ai-helpdesk-agent&#x27;: inherits creator&#x27;s admin roles.</li><li>Resources covered: okta.</li></ul><div class="sub">Also violates: NHI-B02</div></td></tr><tr><td class="num id">F-043</td><td class="who"><b>ai-support-bot</b>
+<div class="sub">AWS IAM &middot; iam user</div>
+<div><span class="fw" title="Overprivileged NHI">NHI5:2025 Overprivileged NHI</span><span class="fw asi" title="Identity and Privilege Abuse">ASI03:2026 Identity and Privilege Abuse</span></div></td><td><span class="badge high">HIGH</span><br><a class="gr ok" href="#g9">g9 &middot; verified</a></td><td><ul class="ev"><li>Wildcard grant(s) on ai agent &#x27;ai-support-bot&#x27;: support-bot: dynamodb:*.</li><li>Resources covered: arn:aws:dynamodb:us-east-1:210987654321:table/prod-support-tickets.</li></ul><div class="sub">Also violates: NHI-B02</div></td></tr><tr><td class="num id">F-044</td><td class="who"><b>bedrock-agent-claims-triage</b>
+<div class="sub">AWS IAM &middot; iam role</div>
+<div><span class="fw" title="Overprivileged NHI">NHI5:2025 Overprivileged NHI</span><span class="fw asi" title="Identity and Privilege Abuse">ASI03:2026 Identity and Privilege Abuse</span></div></td><td><span class="badge high">HIGH</span><br><a class="gr ok" href="#g9">g9 &middot; verified</a></td><td><ul class="ev"><li>Wildcard grant(s) on ai agent &#x27;bedrock-agent-claims-triage&#x27;: claims-agent: s3:*.</li><li>Resources covered: arn:aws:s3:::qf-prod-claims*.</li></ul><div class="sub">Also violates: NHI-B02</div></td></tr><tr><td class="num id">F-048</td><td class="who"><b>cursor-agent-token</b>
+<div class="sub">GitHub &middot; personal access token</div>
+<div><span class="fw" title="Overprivileged NHI">NHI5:2025 Overprivileged NHI</span><span class="fw asi" title="Identity and Privilege Abuse">ASI03:2026 Identity and Privilege Abuse</span></div></td><td><span class="badge high">HIGH</span><br><a class="gr ok" href="#g9">g9 &middot; verified</a></td><td><ul class="ev"><li>Wildcard grant(s) on ai agent &#x27;cursor-agent-token&#x27;: contents:write.</li><li>Resources covered: quillfeather/*.</li></ul><div class="sub">Also violates: NHI-B02</div></td></tr><tr><td class="num id">F-050</td><td class="who"><b>filesystem</b>
+<div class="sub">Local MCP &middot; mcp server</div>
+<div><span class="fw" title="Overprivileged NHI">NHI5:2025 Overprivileged NHI</span><span class="fw asi" title="Tool Misuse and Exploitation">ASI02:2026 Tool Misuse and Exploitation</span><span class="fw asi" title="Identity and Privilege Abuse">ASI03:2026 Identity and Privilege Abuse</span></div></td><td><span class="badge high">HIGH</span><br><a class="gr ok" href="#g9">g9 &middot; verified</a></td><td><ul class="ev"><li>Wildcard grant(s) on ai agent &#x27;filesystem&#x27;: filesystem write on ~.</li><li>Resources covered: ~.</li><li>Filesystem roots exposed to the agent: ~.</li></ul><div class="sub">Also violates: NHI-B02</div></td></tr><tr><td class="num id">F-046</td><td class="who"><b>finance-ai-assistant</b>
+<div class="sub">Entra ID &middot; entra app registration</div>
+<div><span class="fw" title="Overprivileged NHI">NHI5:2025 Overprivileged NHI</span><span class="fw asi" title="Identity and Privilege Abuse">ASI03:2026 Identity and Privilege Abuse</span></div></td><td><span class="badge high">HIGH</span><br><a class="gr ok" href="#g9">g9 &middot; verified</a></td><td><ul class="ev"><li>Wildcard grant(s) on ai agent &#x27;finance-ai-assistant&#x27;: Mail.ReadWrite, Files.ReadWrite.All.</li><li>Resources covered: Microsoft Graph.</li></ul><div class="sub">Also violates: NHI-B02</div></td></tr><tr><td class="num id">F-049</td><td class="who"><b>qf-ai-pr-reviewer</b>
+<div class="sub">GitHub &middot; github app</div>
+<div><span class="fw" title="Overprivileged NHI">NHI5:2025 Overprivileged NHI</span><span class="fw asi" title="Identity and Privilege Abuse">ASI03:2026 Identity and Privilege Abuse</span></div></td><td><span class="badge high">HIGH</span><br><a class="gr ok" href="#g9">g9 &middot; verified</a></td><td><ul class="ev"><li>Wildcard grant(s) on ai agent &#x27;qf-ai-pr-reviewer&#x27;: contents:write, pull_requests:write.</li><li>Resources covered: quillfeather/*.</li></ul><div class="sub">Also violates: NHI-B02</div></td></tr><tr><td class="num id">F-045</td><td class="who"><b>sagemaker-notebook-exec</b>
+<div class="sub">AWS IAM &middot; iam role</div>
+<div><span class="fw" title="Overprivileged NHI">NHI5:2025 Overprivileged NHI</span><span class="fw asi" title="Identity and Privilege Abuse">ASI03:2026 Identity and Privilege Abuse</span></div></td><td><span class="badge high">HIGH</span><br><a class="gr ok" href="#g9">g9 &middot; verified</a></td><td><ul class="ev"><li>Wildcard grant(s) on ai agent &#x27;sagemaker-notebook-exec&#x27;: AmazonSageMakerFullAccess: sagemaker:*.</li><li>Resources covered: all resources.</li></ul><div class="sub">Also violates: NHI-B02</div></td></tr><tr><td class="num id">F-047</td><td class="who"><b>sales-email-agent</b>
+<div class="sub">Entra ID &middot; service principal</div>
+<div><span class="fw" title="Overprivileged NHI">NHI5:2025 Overprivileged NHI</span><span class="fw asi" title="Identity and Privilege Abuse">ASI03:2026 Identity and Privilege Abuse</span></div></td><td><span class="badge high">HIGH</span><br><a class="gr ok" href="#g9">g9 &middot; verified</a></td><td><ul class="ev"><li>Wildcard grant(s) on ai agent &#x27;sales-email-agent&#x27;: Mail.Send.</li><li>Resources covered: Microsoft Graph.</li></ul><div class="sub">Also violates: NHI-B02</div></td></tr></tbody></table></div></section><section class="rule"><header><div class="t">P9 &middot; Plaintext secret in local AI client config <span class="badge wp">WRITTEN POLICY</span></div><div><span class="fw" title="Secret Leakage">NHI2:2025 Secret Leakage</span><span class="fw asi" title="Identity and Privilege Abuse">ASI03:2026 Identity and Privilege Abuse</span></div>
 <div class="sub">3 identities &middot; <span class="badge critical">CRITICAL</span> 3</div>
 <blockquote>No plaintext credentials may be stored in local MCP configuration files.</blockquote><div class="fix" style="margin-top:8px"><b>Revoke &amp; move to vault:</b> Revoke and reissue the exposed secret (assume it is compromised: it sits in a plaintext file readable by every process on the machine), then reference it from the OS keychain or a secrets manager (e.g. ${env:VAR} loaded from 1Password/Vault) instead of the config file.</div></header><div class="body"><table>
 <thead><tr><th>ID</th><th>Identity</th><th>Severity</th><th>Evidence</th></tr></thead>
 <tbody><tr><td class="num id">F-012</td><td class="who"><b>github</b>
-<div class="sub">Local MCP &middot; mcp server</div></td>
-<td><span class="badge critical">CRITICAL</span></td><td><ul class="ev"><li>github token stored in plaintext at env.GITHUB_PERSONAL_ACCESS_TOKEN in cursor config ~/src/payments-api/.cursor/mcp.json (fingerprint 7d17d5f5c4e6, 40 chars; value redacted).</li></ul><div class="sub">Also violates: NHI-B06</div></td></tr><tr><td class="num id">F-013</td><td class="who"><b>ledger-postgres</b>
-<div class="sub">Local MCP &middot; mcp server</div></td>
-<td><span class="badge critical">CRITICAL</span></td><td><ul class="ev"><li>postgresql url password stored in plaintext at args[2] in claude_desktop config ~/Library/Application Support/Claude/claude_desktop_config.json (fingerprint ff44cff33e5c, 16 chars; value redacted).</li></ul><div class="sub">Also violates: NHI-B06</div></td></tr><tr><td class="num id">F-014</td><td class="who"><b>stripe</b>
-<div class="sub">Local MCP &middot; mcp server</div></td>
-<td><span class="badge critical">CRITICAL</span></td><td><ul class="ev"><li>stripe live key stored in plaintext at env.STRIPE_SECRET_KEY in claude_desktop config ~/Library/Application Support/Claude/claude_desktop_config.json (fingerprint b076025cd4d6, 39 chars; value redacted).</li></ul><div class="sub">Also violates: NHI-B06</div></td></tr></tbody></table></div></section><section class="rule"><header><div class="t">P10 &middot; Unpinned MCP server package <span class="badge wp">WRITTEN POLICY</span></div>
+<div class="sub">Local MCP &middot; mcp server</div>
+<div><span class="fw" title="Secret Leakage">NHI2:2025 Secret Leakage</span><span class="fw asi" title="Identity and Privilege Abuse">ASI03:2026 Identity and Privilege Abuse</span></div></td><td><span class="badge critical">CRITICAL</span><br><a class="gr ok" href="#g4">g4 &middot; verified</a></td><td><ul class="ev"><li>github token stored in plaintext at env.GITHUB_PERSONAL_ACCESS_TOKEN in cursor config ~/src/payments-api/.cursor/mcp.json (fingerprint 7d17d5f5c4e6, 40 chars; value redacted).</li></ul><div class="sub">Also violates: NHI-B06</div></td></tr><tr><td class="num id">F-013</td><td class="who"><b>ledger-postgres</b>
+<div class="sub">Local MCP &middot; mcp server</div>
+<div><span class="fw" title="Secret Leakage">NHI2:2025 Secret Leakage</span><span class="fw asi" title="Identity and Privilege Abuse">ASI03:2026 Identity and Privilege Abuse</span></div></td><td><span class="badge critical">CRITICAL</span><br><a class="gr ok" href="#g4">g4 &middot; verified</a></td><td><ul class="ev"><li>postgresql url password stored in plaintext at args[2] in claude_desktop config ~/Library/Application Support/Claude/claude_desktop_config.json (fingerprint ff44cff33e5c, 16 chars; value redacted).</li></ul><div class="sub">Also violates: NHI-B06</div></td></tr><tr><td class="num id">F-014</td><td class="who"><b>stripe</b>
+<div class="sub">Local MCP &middot; mcp server</div>
+<div><span class="fw" title="Secret Leakage">NHI2:2025 Secret Leakage</span><span class="fw asi" title="Identity and Privilege Abuse">ASI03:2026 Identity and Privilege Abuse</span></div></td><td><span class="badge critical">CRITICAL</span><br><a class="gr ok" href="#g4">g4 &middot; verified</a></td><td><ul class="ev"><li>stripe live key stored in plaintext at env.STRIPE_SECRET_KEY in claude_desktop config ~/Library/Application Support/Claude/claude_desktop_config.json (fingerprint b076025cd4d6, 39 chars; value redacted).</li></ul><div class="sub">Also violates: NHI-B06</div></td></tr></tbody></table></div></section><section class="rule"><header><div class="t">P10 &middot; Unpinned MCP server package <span class="badge wp">WRITTEN POLICY</span></div><div><span class="fw" title="Vulnerable Third-Party NHI">NHI3:2025 Vulnerable Third-Party NHI</span><span class="fw asi" title="Agentic Supply Chain Vulnerabilities">ASI04:2026 Agentic Supply Chain Vulnerabilities</span></div>
 <div class="sub">4 identities &middot; <span class="badge high">HIGH</span> 4</div>
 <blockquote>MCP servers must run pinned, reviewed versions.</blockquote><div class="fix" style="margin-top:8px"><b>Pin version:</b> Pin an exact, reviewed version (e.g. package@1.4.2 or uvx pkg==1.4.2), or a container digest; update deliberately after review.</div></header><div class="body"><table>
 <thead><tr><th>ID</th><th>Identity</th><th>Severity</th><th>Evidence</th></tr></thead>
 <tbody><tr><td class="num id">F-051</td><td class="who"><b>filesystem</b>
-<div class="sub">Local MCP &middot; mcp server</div></td>
-<td><span class="badge high">HIGH</span></td><td><ul class="ev"><li>&#x27;npx @modelcontextprotocol/server-filesystem&#x27; runs whatever version the registry serves at launch (no version pin), with the agent&#x27;s privileges.</li></ul><div class="sub">Also violates: NHI-B08</div></td></tr><tr><td class="num id">F-052</td><td class="who"><b>github</b>
-<div class="sub">Local MCP &middot; mcp server</div></td>
-<td><span class="badge high">HIGH</span></td><td><ul class="ev"><li>&#x27;npx @modelcontextprotocol/server-github&#x27; runs whatever version the registry serves at launch (no version pin), with the agent&#x27;s privileges.</li></ul><div class="sub">Also violates: NHI-B08</div></td></tr><tr><td class="num id">F-053</td><td class="who"><b>ledger-postgres</b>
-<div class="sub">Local MCP &middot; mcp server</div></td>
-<td><span class="badge high">HIGH</span></td><td><ul class="ev"><li>&#x27;npx postgres-mcp-server&#x27; runs whatever version the registry serves at launch (no version pin), with the agent&#x27;s privileges.</li></ul><div class="sub">Also violates: NHI-B08</div></td></tr><tr><td class="num id">F-054</td><td class="who"><b>stripe</b>
-<div class="sub">Local MCP &middot; mcp server</div></td>
-<td><span class="badge high">HIGH</span></td><td><ul class="ev"><li>&#x27;npx @stripe/mcp&#x27; runs whatever version the registry serves at launch (no version pin), with the agent&#x27;s privileges.</li></ul><div class="sub">Also violates: NHI-B08</div></td></tr></tbody></table></div></section><section class="rule"><header><div class="t">P4 &middot; Credential older than rotation limit <span class="badge wp">WRITTEN POLICY</span></div>
+<div class="sub">Local MCP &middot; mcp server</div>
+<div><span class="fw" title="Vulnerable Third-Party NHI">NHI3:2025 Vulnerable Third-Party NHI</span><span class="fw asi" title="Agentic Supply Chain Vulnerabilities">ASI04:2026 Agentic Supply Chain Vulnerabilities</span></div></td><td><span class="badge high">HIGH</span><br><a class="gr ok" href="#g10">g10 &middot; verified</a></td><td><ul class="ev"><li>&#x27;npx @modelcontextprotocol/server-filesystem&#x27; runs whatever version the registry serves at launch (no version pin), with the agent&#x27;s privileges.</li></ul><div class="sub">Also violates: NHI-B08</div></td></tr><tr><td class="num id">F-052</td><td class="who"><b>github</b>
+<div class="sub">Local MCP &middot; mcp server</div>
+<div><span class="fw" title="Vulnerable Third-Party NHI">NHI3:2025 Vulnerable Third-Party NHI</span><span class="fw asi" title="Agentic Supply Chain Vulnerabilities">ASI04:2026 Agentic Supply Chain Vulnerabilities</span></div></td><td><span class="badge high">HIGH</span><br><a class="gr ok" href="#g10">g10 &middot; verified</a></td><td><ul class="ev"><li>&#x27;npx @modelcontextprotocol/server-github&#x27; runs whatever version the registry serves at launch (no version pin), with the agent&#x27;s privileges.</li></ul><div class="sub">Also violates: NHI-B08</div></td></tr><tr><td class="num id">F-053</td><td class="who"><b>ledger-postgres</b>
+<div class="sub">Local MCP &middot; mcp server</div>
+<div><span class="fw" title="Vulnerable Third-Party NHI">NHI3:2025 Vulnerable Third-Party NHI</span><span class="fw asi" title="Agentic Supply Chain Vulnerabilities">ASI04:2026 Agentic Supply Chain Vulnerabilities</span></div></td><td><span class="badge high">HIGH</span><br><a class="gr ok" href="#g10">g10 &middot; verified</a></td><td><ul class="ev"><li>&#x27;npx postgres-mcp-server&#x27; runs whatever version the registry serves at launch (no version pin), with the agent&#x27;s privileges.</li></ul><div class="sub">Also violates: NHI-B08</div></td></tr><tr><td class="num id">F-054</td><td class="who"><b>stripe</b>
+<div class="sub">Local MCP &middot; mcp server</div>
+<div><span class="fw" title="Vulnerable Third-Party NHI">NHI3:2025 Vulnerable Third-Party NHI</span><span class="fw asi" title="Agentic Supply Chain Vulnerabilities">ASI04:2026 Agentic Supply Chain Vulnerabilities</span></div></td><td><span class="badge high">HIGH</span><br><a class="gr ok" href="#g10">g10 &middot; verified</a></td><td><ul class="ev"><li>&#x27;npx @stripe/mcp&#x27; runs whatever version the registry serves at launch (no version pin), with the agent&#x27;s privileges.</li></ul><div class="sub">Also violates: NHI-B08</div></td></tr></tbody></table></div></section><section class="rule"><header><div class="t">P4 &middot; Credential older than rotation limit <span class="badge wp">WRITTEN POLICY</span></div><div><span class="fw" title="Long-Lived Secrets">NHI7:2025 Long-Lived Secrets</span></div>
 <div class="sub">14 identities &middot; <span class="badge high">HIGH</span> 12 <span class="badge medium">MEDIUM</span> 2</div>
 <blockquote>API keys, access keys and tokens must be rotated every 90 days.</blockquote><div class="fix" style="margin-top:8px"><b>Rotate:</b> Rotate the credential now (issue a new one, update the consumer, then delete the old one) and schedule automatic rotation every 90 days or move the workload to short-lived federated credentials.</div></header><div class="body"><table>
 <thead><tr><th>ID</th><th>Identity</th><th>Severity</th><th>Evidence</th></tr></thead>
 <tbody><tr><td class="num id">F-031</td><td class="who"><b>ai-helpdesk-agent</b>
-<div class="sub">Okta &middot; okta api token</div></td>
-<td><span class="badge high">HIGH</span></td><td><ul class="ev"><li>api token 00T9...help created 2026-05-05: 210 days old (limit 90).</li></ul><div class="sub">Also violates: NHI-B03</div></td></tr><tr><td class="num id">F-022</td><td class="who"><b>ci-terraform</b>
-<div class="sub">AWS IAM &middot; iam user</div></td>
-<td><span class="badge high">HIGH</span></td><td><ul class="ev"><li>access key AKIA...9TFA created 2025-10-02: 425 days old (limit 90).</li></ul><div class="sub">Also violates: NHI-B03</div></td></tr><tr><td class="num id">F-027</td><td class="who"><b>cursor-agent-token</b>
-<div class="sub">GitHub &middot; personal access token</div></td>
-<td><span class="badge high">HIGH</span></td><td><ul class="ev"><li>fine grained pat 5521 created 2026-07-19: 135 days old (limit 90).</li></ul><div class="sub">Also violates: NHI-B03</div></td></tr><tr><td class="num id">F-025</td><td class="who"><b>finance-ai-assistant</b>
-<div class="sub">Entra ID &middot; entra app registration</div></td>
-<td><span class="badge high">HIGH</span></td><td><ul class="ev"><li>client secret Q~f8... created 2025-02-01: 668 days old (limit 90).</li></ul><div class="sub">Also violates: NHI-B03</div></td></tr><tr><td class="num id">F-032</td><td class="who"><b>hr-sync-service</b>
-<div class="sub">Okta &middot; okta service app</div></td>
-<td><span class="badge high">HIGH</span></td><td><ul class="ev"><li>client secret 0oa1...cs01 created 2024-09-09: 813 days old (limit 90).</li></ul><div class="sub">Also violates: NHI-B03</div></td></tr><tr><td class="num id">F-028</td><td class="who"><b>jenkins-legacy</b>
-<div class="sub">GitHub &middot; personal access token</div></td>
-<td><span class="badge high">HIGH</span></td><td><ul class="ev"><li>classic pat ...b7e2 created 2023-06-12: 1268 days old (limit 90).</li></ul><div class="sub">Also violates: NHI-B03</div></td></tr><tr><td class="num id">F-023</td><td class="who"><b>legacy-reporting</b>
-<div class="sub">AWS IAM &middot; iam user</div></td>
-<td><span class="badge high">HIGH</span></td><td><ul class="ev"><li>access key AKIA...4RPT created 2023-08-20: 1198 days old (limit 90).</li><li>access key AKIA...8RPT created 2024-01-05: 1061 days old (limit 90).</li></ul><div class="sub">Also violates: NHI-B03</div></td></tr><tr><td class="num id">F-024</td><td class="who"><b>prod-deploy-admin</b>
-<div class="sub">AWS IAM &middot; iam user</div></td>
-<td><span class="badge high">HIGH</span></td><td><ul class="ev"><li>access key AKIA...7QXM created 2024-03-11: 995 days old (limit 90).</li></ul><div class="sub">Also violates: NHI-B03</div></td></tr><tr><td class="num id">F-029</td><td class="who"><b>quillfeather/payments-api: prod-deploy-2022</b>
-<div class="sub">GitHub &middot; deploy key</div></td>
-<td><span class="badge high">HIGH</span></td><td><ul class="ev"><li>deploy key 70114 created 2022-05-04: 1672 days old (limit 90).</li></ul><div class="sub">Also violates: NHI-B03</div></td></tr><tr><td class="num id">F-026</td><td class="who"><b>sales-email-agent</b>
-<div class="sub">Entra ID &middot; service principal</div></td>
-<td><span class="badge high">HIGH</span></td><td><ul class="ev"><li>client secret Zr1... created 2026-08-12: 111 days old (limit 90).</li></ul><div class="sub">Also violates: NHI-B03</div></td></tr><tr><td class="num id">F-033</td><td class="who"><b>scim-provisioning</b>
-<div class="sub">Okta &middot; okta api token</div></td>
-<td><span class="badge high">HIGH</span></td><td><ul class="ev"><li>api token 00T1...scim created 2025-01-10: 690 days old (limit 90).</li></ul><div class="sub">Also violates: NHI-B03</div></td></tr><tr><td class="num id">F-030</td><td class="who"><b>wiki-sync (OAuth)</b>
-<div class="sub">GitHub &middot; oauth app</div></td>
-<td><span class="badge high">HIGH</span></td><td><ul class="ev"><li>oauth token ...91ac created 2024-10-02: 790 days old (limit 90).</li></ul><div class="sub">Also violates: NHI-B03</div></td></tr><tr><td class="num id">F-065</td><td class="who"><b>quillfeather/docs-site: static-host</b>
-<div class="sub">GitHub &middot; deploy key</div></td>
-<td><span class="badge medium">MEDIUM</span></td><td><ul class="ev"><li>deploy key 88120 created 2026-08-01: 122 days old (limit 90).</li></ul><div class="sub">Also violates: NHI-B03</div></td></tr><tr><td class="num id">F-064</td><td class="who"><b>svc-ledger-etl</b>
-<div class="sub">AWS IAM &middot; iam user</div></td>
-<td><span class="badge medium">MEDIUM</span></td><td><ul class="ev"><li>access key AKIA...2LDK created 2026-06-01: 183 days old (limit 90).</li></ul><div class="sub">Also violates: NHI-B03</div></td></tr></tbody></table></div></section><section class="rule"><header><div class="t">P5 &middot; Unused credential or identity <span class="badge wp">WRITTEN POLICY</span></div>
+<div class="sub">Okta &middot; okta api token</div>
+<div><span class="fw" title="Long-Lived Secrets">NHI7:2025 Long-Lived Secrets</span></div></td><td><span class="badge high">HIGH</span><br><a class="gr ok" href="#g6">g6 &middot; verified</a></td><td><ul class="ev"><li>api token 00T9...help created 2026-05-05: 210 days old (limit 90).</li></ul><div class="sub">Also violates: NHI-B03</div></td></tr><tr><td class="num id">F-022</td><td class="who"><b>ci-terraform</b>
+<div class="sub">AWS IAM &middot; iam user</div>
+<div><span class="fw" title="Long-Lived Secrets">NHI7:2025 Long-Lived Secrets</span></div></td><td><span class="badge high">HIGH</span><br><a class="gr ok" href="#g6">g6 &middot; verified</a></td><td><ul class="ev"><li>access key AKIA...9TFA created 2025-10-02: 425 days old (limit 90).</li></ul><div class="sub">Also violates: NHI-B03</div></td></tr><tr><td class="num id">F-027</td><td class="who"><b>cursor-agent-token</b>
+<div class="sub">GitHub &middot; personal access token</div>
+<div><span class="fw" title="Long-Lived Secrets">NHI7:2025 Long-Lived Secrets</span></div></td><td><span class="badge high">HIGH</span><br><a class="gr ok" href="#g6">g6 &middot; verified</a></td><td><ul class="ev"><li>fine grained pat 5521 created 2026-07-19: 135 days old (limit 90).</li></ul><div class="sub">Also violates: NHI-B03</div></td></tr><tr><td class="num id">F-025</td><td class="who"><b>finance-ai-assistant</b>
+<div class="sub">Entra ID &middot; entra app registration</div>
+<div><span class="fw" title="Long-Lived Secrets">NHI7:2025 Long-Lived Secrets</span></div></td><td><span class="badge high">HIGH</span><br><a class="gr ok" href="#g6">g6 &middot; verified</a></td><td><ul class="ev"><li>client secret Q~f8... created 2025-02-01: 668 days old (limit 90).</li></ul><div class="sub">Also violates: NHI-B03</div></td></tr><tr><td class="num id">F-032</td><td class="who"><b>hr-sync-service</b>
+<div class="sub">Okta &middot; okta service app</div>
+<div><span class="fw" title="Long-Lived Secrets">NHI7:2025 Long-Lived Secrets</span></div></td><td><span class="badge high">HIGH</span><br><a class="gr ok" href="#g6">g6 &middot; verified</a></td><td><ul class="ev"><li>client secret 0oa1...cs01 created 2024-09-09: 813 days old (limit 90).</li></ul><div class="sub">Also violates: NHI-B03</div></td></tr><tr><td class="num id">F-028</td><td class="who"><b>jenkins-legacy</b>
+<div class="sub">GitHub &middot; personal access token</div>
+<div><span class="fw" title="Long-Lived Secrets">NHI7:2025 Long-Lived Secrets</span></div></td><td><span class="badge high">HIGH</span><br><a class="gr ok" href="#g6">g6 &middot; verified</a></td><td><ul class="ev"><li>classic pat ...b7e2 created 2023-06-12: 1268 days old (limit 90).</li></ul><div class="sub">Also violates: NHI-B03</div></td></tr><tr><td class="num id">F-023</td><td class="who"><b>legacy-reporting</b>
+<div class="sub">AWS IAM &middot; iam user</div>
+<div><span class="fw" title="Long-Lived Secrets">NHI7:2025 Long-Lived Secrets</span></div></td><td><span class="badge high">HIGH</span><br><a class="gr ok" href="#g6">g6 &middot; verified</a></td><td><ul class="ev"><li>access key AKIA...4RPT created 2023-08-20: 1198 days old (limit 90).</li><li>access key AKIA...8RPT created 2024-01-05: 1061 days old (limit 90).</li></ul><div class="sub">Also violates: NHI-B03</div></td></tr><tr><td class="num id">F-024</td><td class="who"><b>prod-deploy-admin</b>
+<div class="sub">AWS IAM &middot; iam user</div>
+<div><span class="fw" title="Long-Lived Secrets">NHI7:2025 Long-Lived Secrets</span></div></td><td><span class="badge high">HIGH</span><br><a class="gr ok" href="#g6">g6 &middot; verified</a></td><td><ul class="ev"><li>access key AKIA...7QXM created 2024-03-11: 995 days old (limit 90).</li></ul><div class="sub">Also violates: NHI-B03</div></td></tr><tr><td class="num id">F-029</td><td class="who"><b>quillfeather/payments-api: prod-deploy-2022</b>
+<div class="sub">GitHub &middot; deploy key</div>
+<div><span class="fw" title="Long-Lived Secrets">NHI7:2025 Long-Lived Secrets</span></div></td><td><span class="badge high">HIGH</span><br><a class="gr ok" href="#g6">g6 &middot; verified</a></td><td><ul class="ev"><li>deploy key 70114 created 2022-05-04: 1672 days old (limit 90).</li></ul><div class="sub">Also violates: NHI-B03</div></td></tr><tr><td class="num id">F-026</td><td class="who"><b>sales-email-agent</b>
+<div class="sub">Entra ID &middot; service principal</div>
+<div><span class="fw" title="Long-Lived Secrets">NHI7:2025 Long-Lived Secrets</span></div></td><td><span class="badge high">HIGH</span><br><a class="gr ok" href="#g6">g6 &middot; verified</a></td><td><ul class="ev"><li>client secret Zr1... created 2026-08-12: 111 days old (limit 90).</li></ul><div class="sub">Also violates: NHI-B03</div></td></tr><tr><td class="num id">F-033</td><td class="who"><b>scim-provisioning</b>
+<div class="sub">Okta &middot; okta api token</div>
+<div><span class="fw" title="Long-Lived Secrets">NHI7:2025 Long-Lived Secrets</span></div></td><td><span class="badge high">HIGH</span><br><a class="gr ok" href="#g6">g6 &middot; verified</a></td><td><ul class="ev"><li>api token 00T1...scim created 2025-01-10: 690 days old (limit 90).</li></ul><div class="sub">Also violates: NHI-B03</div></td></tr><tr><td class="num id">F-030</td><td class="who"><b>wiki-sync (OAuth)</b>
+<div class="sub">GitHub &middot; oauth app</div>
+<div><span class="fw" title="Long-Lived Secrets">NHI7:2025 Long-Lived Secrets</span></div></td><td><span class="badge high">HIGH</span><br><a class="gr ok" href="#g6">g6 &middot; verified</a></td><td><ul class="ev"><li>oauth token ...91ac created 2024-10-02: 790 days old (limit 90).</li></ul><div class="sub">Also violates: NHI-B03</div></td></tr><tr><td class="num id">F-065</td><td class="who"><b>quillfeather/docs-site: static-host</b>
+<div class="sub">GitHub &middot; deploy key</div>
+<div><span class="fw" title="Long-Lived Secrets">NHI7:2025 Long-Lived Secrets</span></div></td><td><span class="badge medium">MEDIUM</span></td><td><ul class="ev"><li>deploy key 88120 created 2026-08-01: 122 days old (limit 90).</li></ul><div class="sub">Also violates: NHI-B03</div></td></tr><tr><td class="num id">F-064</td><td class="who"><b>svc-ledger-etl</b>
+<div class="sub">AWS IAM &middot; iam user</div>
+<div><span class="fw" title="Long-Lived Secrets">NHI7:2025 Long-Lived Secrets</span></div></td><td><span class="badge medium">MEDIUM</span></td><td><ul class="ev"><li>access key AKIA...2LDK created 2026-06-01: 183 days old (limit 90).</li></ul><div class="sub">Also violates: NHI-B03</div></td></tr></tbody></table></div></section><section class="rule"><header><div class="t">P5 &middot; Unused credential or identity <span class="badge wp">WRITTEN POLICY</span></div><div><span class="fw" title="Improper Offboarding">NHI1:2025 Improper Offboarding</span></div>
 <div class="sub">3 identities &middot; <span class="badge high">HIGH</span> 2 <span class="badge medium">MEDIUM</span> 1</div>
 <blockquote>Credentials unused for 60 days must be disabled.</blockquote><div class="fix" style="margin-top:8px"><b>Revoke / disable:</b> Disable the unused credential/identity now and delete it after a 30-day grace period if nothing breaks.</div></header><div class="body"><table>
 <thead><tr><th>ID</th><th>Identity</th><th>Severity</th><th>Evidence</th></tr></thead>
 <tbody><tr><td class="num id">F-034</td><td class="who"><b>sagemaker-notebook-exec</b>
-<div class="sub">AWS IAM &middot; iam role</div></td>
-<td><span class="badge high">HIGH</span></td><td><ul class="ev"><li>Identity last used 2026-07-30 (124 days ago).</li></ul><div class="sub">Also violates: NHI-B04</div></td></tr><tr><td class="num id">F-035</td><td class="who"><b>wiki-sync (OAuth)</b>
-<div class="sub">GitHub &middot; oauth app</div></td>
-<td><span class="badge high">HIGH</span></td><td><ul class="ev"><li>oauth token ...91ac last used 2025-06-20 (529 days ago).</li></ul><div class="sub">Also violates: NHI-B04</div></td></tr><tr><td class="num id">F-066</td><td class="who"><b>legacy-reporting</b>
-<div class="sub">AWS IAM &middot; iam user</div></td>
-<td><span class="badge medium">MEDIUM</span></td><td><ul class="ev"><li>access key AKIA...4RPT last used 2025-02-14 (655 days ago).</li><li>access key AKIA...8RPT has never been used (1061 days since creation).</li></ul><div class="sub">Also violates: NHI-B04</div></td></tr></tbody></table></div></section><section class="rule"><header><div class="t">P6 &middot; Non-expiring or long-lived credential <span class="badge wp">WRITTEN POLICY</span></div>
+<div class="sub">AWS IAM &middot; iam role</div>
+<div><span class="fw" title="Improper Offboarding">NHI1:2025 Improper Offboarding</span></div></td><td><span class="badge high">HIGH</span><br><a class="gr ok" href="#g7">g7 &middot; verified</a></td><td><ul class="ev"><li>Identity last used 2026-07-30 (124 days ago).</li></ul><div class="sub">Also violates: NHI-B04</div></td></tr><tr><td class="num id">F-035</td><td class="who"><b>wiki-sync (OAuth)</b>
+<div class="sub">GitHub &middot; oauth app</div>
+<div><span class="fw" title="Improper Offboarding">NHI1:2025 Improper Offboarding</span></div></td><td><span class="badge high">HIGH</span><br><a class="gr ok" href="#g7">g7 &middot; verified</a></td><td><ul class="ev"><li>oauth token ...91ac last used 2025-06-20 (529 days ago).</li></ul><div class="sub">Also violates: NHI-B04</div></td></tr><tr><td class="num id">F-066</td><td class="who"><b>legacy-reporting</b>
+<div class="sub">AWS IAM &middot; iam user</div>
+<div><span class="fw" title="Improper Offboarding">NHI1:2025 Improper Offboarding</span></div></td><td><span class="badge medium">MEDIUM</span></td><td><ul class="ev"><li>access key AKIA...4RPT last used 2025-02-14 (655 days ago).</li><li>access key AKIA...8RPT has never been used (1061 days since creation).</li></ul><div class="sub">Also violates: NHI-B04</div></td></tr></tbody></table></div></section><section class="rule"><header><div class="t">P6 &middot; Non-expiring or long-lived credential <span class="badge wp">WRITTEN POLICY</span></div><div><span class="fw" title="Long-Lived Secrets">NHI7:2025 Long-Lived Secrets</span></div>
 <div class="sub">5 identities &middot; <span class="badge high">HIGH</span> 5</div>
 <blockquote>Client secrets and personal access tokens must expire within 180 days.</blockquote><div class="fix" style="margin-top:8px"><b>Set expiry:</b> Reissue the credential with an expiry of at most 180 days (shorter for privileged access) and track renewal with the owner.</div></header><div class="body"><table>
 <thead><tr><th>ID</th><th>Identity</th><th>Severity</th><th>Evidence</th></tr></thead>
 <tbody><tr><td class="num id">F-038</td><td class="who"><b>cursor-agent-token</b>
-<div class="sub">GitHub &middot; personal access token</div></td>
-<td><span class="badge high">HIGH</span></td><td><ul class="ev"><li>fine grained pat 5521 never expires.</li></ul><div class="sub">Also violates: NHI-B05</div></td></tr><tr><td class="num id">F-036</td><td class="who"><b>finance-ai-assistant</b>
-<div class="sub">Entra ID &middot; entra app registration</div></td>
-<td><span class="badge high">HIGH</span></td><td><ul class="ev"><li>client secret Q~f8... is valid for 730 days (until 2027-02-01; limit 180).</li></ul><div class="sub">Also violates: NHI-B05</div></td></tr><tr><td class="num id">F-040</td><td class="who"><b>hr-sync-service</b>
-<div class="sub">Okta &middot; okta service app</div></td>
-<td><span class="badge high">HIGH</span></td><td><ul class="ev"><li>client secret 0oa1...cs01 never expires.</li></ul><div class="sub">Also violates: NHI-B05</div></td></tr><tr><td class="num id">F-039</td><td class="who"><b>jenkins-legacy</b>
-<div class="sub">GitHub &middot; personal access token</div></td>
-<td><span class="badge high">HIGH</span></td><td><ul class="ev"><li>classic pat ...b7e2 never expires.</li></ul><div class="sub">Also violates: NHI-B05</div></td></tr><tr><td class="num id">F-037</td><td class="who"><b>sales-email-agent</b>
-<div class="sub">Entra ID &middot; service principal</div></td>
-<td><span class="badge high">HIGH</span></td><td><ul class="ev"><li>client secret Zr1... is valid for 731 days (until 2028-08-12; limit 180).</li></ul><div class="sub">Also violates: NHI-B05</div></td></tr></tbody></table></div></section><section class="rule"><header><div class="t">NHI-B02 &middot; Over-privileged (admin / wildcard) grant <span class="badge bl">BASELINE</span></div>
+<div class="sub">GitHub &middot; personal access token</div>
+<div><span class="fw" title="Long-Lived Secrets">NHI7:2025 Long-Lived Secrets</span></div></td><td><span class="badge high">HIGH</span><br><a class="gr ok" href="#g8">g8 &middot; verified</a></td><td><ul class="ev"><li>fine grained pat 5521 never expires.</li></ul><div class="sub">Also violates: NHI-B05</div></td></tr><tr><td class="num id">F-036</td><td class="who"><b>finance-ai-assistant</b>
+<div class="sub">Entra ID &middot; entra app registration</div>
+<div><span class="fw" title="Long-Lived Secrets">NHI7:2025 Long-Lived Secrets</span></div></td><td><span class="badge high">HIGH</span><br><a class="gr ok" href="#g8">g8 &middot; verified</a></td><td><ul class="ev"><li>client secret Q~f8... is valid for 730 days (until 2027-02-01; limit 180).</li></ul><div class="sub">Also violates: NHI-B05</div></td></tr><tr><td class="num id">F-040</td><td class="who"><b>hr-sync-service</b>
+<div class="sub">Okta &middot; okta service app</div>
+<div><span class="fw" title="Long-Lived Secrets">NHI7:2025 Long-Lived Secrets</span></div></td><td><span class="badge high">HIGH</span><br><a class="gr ok" href="#g8">g8 &middot; verified</a></td><td><ul class="ev"><li>client secret 0oa1...cs01 never expires.</li></ul><div class="sub">Also violates: NHI-B05</div></td></tr><tr><td class="num id">F-039</td><td class="who"><b>jenkins-legacy</b>
+<div class="sub">GitHub &middot; personal access token</div>
+<div><span class="fw" title="Long-Lived Secrets">NHI7:2025 Long-Lived Secrets</span></div></td><td><span class="badge high">HIGH</span><br><a class="gr ok" href="#g8">g8 &middot; verified</a></td><td><ul class="ev"><li>classic pat ...b7e2 never expires.</li></ul><div class="sub">Also violates: NHI-B05</div></td></tr><tr><td class="num id">F-037</td><td class="who"><b>sales-email-agent</b>
+<div class="sub">Entra ID &middot; service principal</div>
+<div><span class="fw" title="Long-Lived Secrets">NHI7:2025 Long-Lived Secrets</span></div></td><td><span class="badge high">HIGH</span><br><a class="gr ok" href="#g8">g8 &middot; verified</a></td><td><ul class="ev"><li>client secret Zr1... is valid for 731 days (until 2028-08-12; limit 180).</li></ul><div class="sub">Also violates: NHI-B05</div></td></tr></tbody></table></div></section><section class="rule"><header><div class="t">NHI-B02 &middot; Over-privileged (admin / wildcard) grant <span class="badge bl">BASELINE</span></div><div><span class="fw" title="Overprivileged NHI">NHI5:2025 Overprivileged NHI</span></div>
 <div class="sub">2 identities &middot; <span class="badge high">HIGH</span> 1 <span class="badge medium">MEDIUM</span> 1</div>
 <blockquote>AI agents and automation must not hold administrator or wildcard (*) permissions.</blockquote><div class="fix" style="margin-top:8px"><b>Scope down:</b> Replace the broad grant with a least-privilege policy limited to the specific actions and resources the workload uses (generate one from 90 days of access logs, e.g. IAM Access Analyzer), then remove the admin/wildcard grant.</div></header><div class="body"><table>
 <thead><tr><th>ID</th><th>Identity</th><th>Severity</th><th>Evidence</th></tr></thead>
 <tbody><tr><td class="num id">F-058</td><td class="who"><b>qf-release-bot</b>
-<div class="sub">GitHub &middot; github app</div></td>
-<td><span class="badge high">HIGH</span></td><td><ul class="ev"><li>Administrator grant(s) on integration &#x27;qf-release-bot&#x27;: administration:write, contents:write.</li><li>Resources covered: quillfeather/*.</li></ul></td></tr><tr><td class="num id">F-067</td><td class="who"><b>wiki-sync (OAuth)</b>
-<div class="sub">GitHub &middot; oauth app</div></td>
-<td><span class="badge medium">MEDIUM</span></td><td><ul class="ev"><li>Wildcard grant(s) on integration &#x27;wiki-sync (OAuth)&#x27;: repo.</li><li>Resources covered: quillfeather/*.</li></ul></td></tr></tbody></table></div></section><section class="rule"><header><div class="t">NHI-B05 &middot; Non-expiring or long-lived credential <span class="badge bl">BASELINE</span></div>
+<div class="sub">GitHub &middot; github app</div>
+<div><span class="fw" title="Overprivileged NHI">NHI5:2025 Overprivileged NHI</span></div></td><td><span class="badge high">HIGH</span><br><a class="gr ok" href="#g11">g11 &middot; verified</a></td><td><ul class="ev"><li>Administrator grant(s) on integration &#x27;qf-release-bot&#x27;: administration:write, contents:write.</li><li>Resources covered: quillfeather/*.</li></ul></td></tr><tr><td class="num id">F-067</td><td class="who"><b>wiki-sync (OAuth)</b>
+<div class="sub">GitHub &middot; oauth app</div>
+<div><span class="fw" title="Overprivileged NHI">NHI5:2025 Overprivileged NHI</span></div></td><td><span class="badge medium">MEDIUM</span></td><td><ul class="ev"><li>Wildcard grant(s) on integration &#x27;wiki-sync (OAuth)&#x27;: repo.</li><li>Resources covered: quillfeather/*.</li></ul></td></tr></tbody></table></div></section><section class="rule"><header><div class="t">NHI-B05 &middot; Non-expiring or long-lived credential <span class="badge bl">BASELINE</span></div><div><span class="fw" title="Long-Lived Secrets">NHI7:2025 Long-Lived Secrets</span></div>
 <div class="sub">1 identity &middot; <span class="badge high">HIGH</span> 1</div>
 <blockquote>Tokens and client secrets must expire within 365 days.</blockquote><div class="fix" style="margin-top:8px"><b>Set expiry:</b> Reissue the credential with an expiry of at most 365 days (shorter for privileged access) and track renewal with the owner.</div></header><div class="body"><table>
 <thead><tr><th>ID</th><th>Identity</th><th>Severity</th><th>Evidence</th></tr></thead>
 <tbody><tr><td class="num id">F-059</td><td class="who"><b>wiki-sync (OAuth)</b>
-<div class="sub">GitHub &middot; oauth app</div></td>
-<td><span class="badge high">HIGH</span></td><td><ul class="ev"><li>oauth token ...91ac never expires.</li></ul></td></tr></tbody></table></div></section><section class="rule"><header><div class="t">NHI-B07 &middot; Write / destructive scope on MCP server or deploy key <span class="badge bl">BASELINE</span></div>
+<div class="sub">GitHub &middot; oauth app</div>
+<div><span class="fw" title="Long-Lived Secrets">NHI7:2025 Long-Lived Secrets</span></div></td><td><span class="badge high">HIGH</span><br><a class="gr ok" href="#g8">g8 &middot; verified</a></td><td><ul class="ev"><li>oauth token ...91ac never expires.</li></ul></td></tr></tbody></table></div></section><section class="rule"><header><div class="t">NHI-B07 &middot; Write / destructive scope on MCP server or deploy key <span class="badge bl">BASELINE</span></div><div><span class="fw" title="Overprivileged NHI">NHI5:2025 Overprivileged NHI</span><span class="fw asi" title="Tool Misuse and Exploitation">ASI02:2026 Tool Misuse and Exploitation</span><span class="fw asi" title="Unexpected Code Execution (RCE)">ASI05:2026 Unexpected Code Execution (RCE)</span></div>
 <div class="sub">5 identities &middot; <span class="badge high">HIGH</span> 3 <span class="badge medium">MEDIUM</span> 2</div>
 <blockquote>MCP servers and deploy keys must be read-only unless an exception is approved.</blockquote><div class="fix" style="margin-top:8px"><b>Scope down:</b> Reconfigure as read-only (read-only flag, read-only DB role, read-only deploy key) or document an approved exception with an owner and expiry.</div></header><div class="body"><table>
 <thead><tr><th>ID</th><th>Identity</th><th>Severity</th><th>Evidence</th></tr></thead>
 <tbody><tr><td class="num id">F-061</td><td class="who"><b>filesystem</b>
-<div class="sub">Local MCP &middot; mcp server</div></td>
-<td><span class="badge high">HIGH</span></td><td><ul class="ev"><li>mcp server &#x27;filesystem&#x27; can write on ~.</li></ul></td></tr><tr><td class="num id">F-060</td><td class="who"><b>quillfeather/payments-api: prod-deploy-2022</b>
-<div class="sub">GitHub &middot; deploy key</div></td>
-<td><span class="badge high">HIGH</span></td><td><ul class="ev"><li>deploy key &#x27;quillfeather/payments-api: prod-deploy-2022&#x27; can write on quillfeather/payments-api [production].</li><li>Deploy key has write access to quillfeather/payments-api (read_only=false).</li></ul></td></tr><tr><td class="num id">F-062</td><td class="who"><b>shell-runner</b>
-<div class="sub">Local MCP &middot; mcp server</div></td>
-<td><span class="badge high">HIGH</span></td><td><ul class="ev"><li>mcp server &#x27;shell-runner&#x27; can execute on host.</li><li>Server exposes shell/command execution on the workstation.</li></ul></td></tr><tr><td class="num id">F-068</td><td class="who"><b>github</b>
-<div class="sub">Local MCP &middot; mcp server</div></td>
-<td><span class="badge medium">MEDIUM</span></td><td><ul class="ev"><li>mcp server &#x27;github&#x27; can write on repository.</li></ul></td></tr><tr><td class="num id">F-069</td><td class="who"><b>stripe</b>
-<div class="sub">Local MCP &middot; mcp server</div></td>
-<td><span class="badge medium">MEDIUM</span></td><td><ul class="ev"><li>mcp server &#x27;stripe&#x27; can write on payments.</li></ul></td></tr></tbody></table></div></section><section class="rule"><header><div class="t">NHI-B09 &middot; Expired credential left attached <span class="badge bl">BASELINE</span></div>
+<div class="sub">Local MCP &middot; mcp server</div>
+<div><span class="fw" title="Overprivileged NHI">NHI5:2025 Overprivileged NHI</span><span class="fw asi" title="Tool Misuse and Exploitation">ASI02:2026 Tool Misuse and Exploitation</span></div></td><td><span class="badge high">HIGH</span><br><a class="gr ok" href="#g14">g14 &middot; verified</a></td><td><ul class="ev"><li>mcp server &#x27;filesystem&#x27; can write on ~.</li></ul></td></tr><tr><td class="num id">F-060</td><td class="who"><b>quillfeather/payments-api: prod-deploy-2022</b>
+<div class="sub">GitHub &middot; deploy key</div>
+<div><span class="fw" title="Overprivileged NHI">NHI5:2025 Overprivileged NHI</span></div></td><td><span class="badge high">HIGH</span><br><a class="gr ok" href="#g13">g13 &middot; verified</a></td><td><ul class="ev"><li>deploy key &#x27;quillfeather/payments-api: prod-deploy-2022&#x27; can write on quillfeather/payments-api [production].</li><li>Deploy key has write access to quillfeather/payments-api (read_only=false).</li></ul></td></tr><tr><td class="num id">F-062</td><td class="who"><b>shell-runner</b>
+<div class="sub">Local MCP &middot; mcp server</div>
+<div><span class="fw" title="Overprivileged NHI">NHI5:2025 Overprivileged NHI</span><span class="fw asi" title="Tool Misuse and Exploitation">ASI02:2026 Tool Misuse and Exploitation</span><span class="fw asi" title="Unexpected Code Execution (RCE)">ASI05:2026 Unexpected Code Execution (RCE)</span></div></td><td><span class="badge high">HIGH</span><br><a class="gr ok" href="#g14">g14 &middot; verified</a></td><td><ul class="ev"><li>mcp server &#x27;shell-runner&#x27; can execute on host.</li><li>Server exposes shell/command execution on the workstation.</li></ul></td></tr><tr><td class="num id">F-068</td><td class="who"><b>github</b>
+<div class="sub">Local MCP &middot; mcp server</div>
+<div><span class="fw" title="Overprivileged NHI">NHI5:2025 Overprivileged NHI</span><span class="fw asi" title="Tool Misuse and Exploitation">ASI02:2026 Tool Misuse and Exploitation</span></div></td><td><span class="badge medium">MEDIUM</span></td><td><ul class="ev"><li>mcp server &#x27;github&#x27; can write on repository.</li></ul></td></tr><tr><td class="num id">F-069</td><td class="who"><b>stripe</b>
+<div class="sub">Local MCP &middot; mcp server</div>
+<div><span class="fw" title="Overprivileged NHI">NHI5:2025 Overprivileged NHI</span><span class="fw asi" title="Tool Misuse and Exploitation">ASI02:2026 Tool Misuse and Exploitation</span></div></td><td><span class="badge medium">MEDIUM</span></td><td><ul class="ev"><li>mcp server &#x27;stripe&#x27; can write on payments.</li></ul></td></tr></tbody></table></div></section><section class="rule"><header><div class="t">NHI-B09 &middot; Expired credential left attached <span class="badge bl">BASELINE</span></div><div><span class="fw" title="Improper Offboarding">NHI1:2025 Improper Offboarding</span></div>
 <div class="sub">1 identity &middot; <span class="badge low">LOW</span> 1</div>
 <blockquote>Expired credentials must be removed.</blockquote><div class="fix" style="margin-top:8px"><b>Revoke / disable:</b> Delete expired secrets and certificates so the inventory reflects what is actually in use.</div></header><div class="body"><table>
 <thead><tr><th>ID</th><th>Identity</th><th>Severity</th><th>Evidence</th></tr></thead>
 <tbody><tr><td class="num id">F-070</td><td class="who"><b>bi-gateway-sync</b>
-<div class="sub">Entra ID &middot; service principal</div></td>
-<td><span class="badge low">LOW</span></td><td><ul class="ev"><li>client secret x7P... expired 2026-09-30 but is still attached.</li></ul></td></tr></tbody></table></div></section><h2 class="pb">4. 30-day remediation plan</h2><p class="note">Every finding appears exactly once, in the earliest week it belongs to. Owners are the recorded owner where one exists; otherwise the platform owner for that source must assign one.</p><div class="week"><h3>Week 1 (days 1-7)</h3><div class="goal">Contain exposed and critical access</div><div class="act"><b>Revoke &amp; move to vault</b> 3: github <span class="sub">(F-012)</span>, ledger-postgres <span class="sub">(F-013)</span>, stripe <span class="sub">(F-014)</span></div><div class="act"><b>Assign owner</b> 5: prod-deploy-admin <span class="sub">(F-001)</span>, endpoint-automation <span class="sub">(F-002)</span>, hr-sync-service <span class="sub">(F-003)</span>, finance-ai-assistant <span class="sub">(F-004)</span>, sales-email-agent <span class="sub">(F-005)</span></div><div class="act"><b>Scope down</b> 9: ai-support-bot <span class="sub">(F-006)</span>, bedrock-agent-claims-triage <span class="sub">(F-007)</span>, sagemaker-notebook-exec <span class="sub">(F-008)</span>, ledger-postgres <span class="sub">(F-009)</span>, ai-helpdesk-agent <span class="sub">(F-010)</span>, ai-helpdesk-agent <span class="sub">(F-011)</span>, prod-deploy-admin <span class="sub">(F-015)</span>, endpoint-automation <span class="sub">(F-016)</span>, hr-sync-service <span class="sub">(F-017)</span></div></div><div class="week"><h3>Week 2 (days 8-14)</h3><div class="goal">Establish ownership and remove dead credentials</div><div class="act"><b>Revoke / disable</b> 4: sagemaker-notebook-exec <span class="sub">(F-034)</span>, wiki-sync (OAuth) <span class="sub">(F-035)</span>, legacy-reporting <span class="sub">(F-066)</span>, bi-gateway-sync <span class="sub">(F-070)</span></div><div class="act"><b>Assign owner</b> 5: qf-release-bot <span class="sub">(F-018)</span>, quillfeather/payments-api: prod-deploy-2022 <span class="sub">(F-019)</span>, sagemaker-notebook-exec <span class="sub">(F-020)</span>, qf-ai-pr-reviewer <span class="sub">(F-021)</span>, legacy-reporting <span class="sub">(F-063)</span></div></div><div class="week"><h3>Week 3 (days 15-21)</h3><div class="goal">Right-size privileged and write access</div><div class="act"><b>Rotate</b> 14: ci-terraform <span class="sub">(F-022)</span>, legacy-reporting <span class="sub">(F-023)</span>, prod-deploy-admin <span class="sub">(F-024)</span>, finance-ai-assistant <span class="sub">(F-025)</span>, sales-email-agent <span class="sub">(F-026)</span>, cursor-agent-token <span class="sub">(F-027)</span>, jenkins-legacy <span class="sub">(F-028)</span>, quillfeather/payments-api: prod-deploy-2022 <span class="sub">(F-029)</span>, wiki-sync (OAuth) <span class="sub">(F-030)</span>, ai-helpdesk-agent <span class="sub">(F-031)</span>, hr-sync-service <span class="sub">(F-032)</span>, scim-provisioning <span class="sub">(F-033)</span> and 2 more</div><div class="act"><b>Scope down</b> 20: finance-ai-assistant <span class="sub">(F-041)</span>, sales-email-agent <span class="sub">(F-042)</span>, ai-support-bot <span class="sub">(F-043)</span>, bedrock-agent-claims-triage <span class="sub">(F-044)</span>, sagemaker-notebook-exec <span class="sub">(F-045)</span>, finance-ai-assistant <span class="sub">(F-046)</span>, sales-email-agent <span class="sub">(F-047)</span>, cursor-agent-token <span class="sub">(F-048)</span>, qf-ai-pr-reviewer <span class="sub">(F-049)</span>, filesystem <span class="sub">(F-050)</span>, ci-terraform <span class="sub">(F-055)</span>, jenkins-legacy <span class="sub">(F-056)</span> and 8 more</div></div><div class="week"><h3>Week 4 (days 22-30)</h3><div class="goal">Harden supply chain and credential lifecycle</div><div class="act"><b>Set expiry</b> 6: finance-ai-assistant <span class="sub">(F-036)</span>, sales-email-agent <span class="sub">(F-037)</span>, cursor-agent-token <span class="sub">(F-038)</span>, jenkins-legacy <span class="sub">(F-039)</span>, hr-sync-service <span class="sub">(F-040)</span>, wiki-sync (OAuth) <span class="sub">(F-059)</span></div><div class="act"><b>Pin version</b> 4: filesystem <span class="sub">(F-051)</span>, github <span class="sub">(F-052)</span>, ledger-postgres <span class="sub">(F-053)</span>, stripe <span class="sub">(F-054)</span></div></div><div class="week"><h3>Day 30: verify</h3><div class="goal">Re-run <code>raivana scan</code> and
+<div class="sub">Entra ID &middot; service principal</div>
+<div><span class="fw" title="Improper Offboarding">NHI1:2025 Improper Offboarding</span></div></td><td><span class="badge low">LOW</span></td><td><ul class="ev"><li>client secret x7P... expired 2026-09-30 but is still attached.</li></ul></td></tr></tbody></table></div></section><h2 class="pb">4. 30-day remediation plan</h2><p class="note">Every finding appears exactly once, in the earliest week it belongs to. Owners are the recorded owner where one exists; otherwise the platform owner for that source must assign one.</p><div class="week"><h3>Week 1 (days 1-7)</h3><div class="goal">Contain exposed and critical access</div><div class="act"><b>Revoke &amp; move to vault</b> 3: github <span class="sub">(F-012)</span>, ledger-postgres <span class="sub">(F-013)</span>, stripe <span class="sub">(F-014)</span></div><div class="act"><b>Assign owner</b> 5: prod-deploy-admin <span class="sub">(F-001)</span>, endpoint-automation <span class="sub">(F-002)</span>, hr-sync-service <span class="sub">(F-003)</span>, finance-ai-assistant <span class="sub">(F-004)</span>, sales-email-agent <span class="sub">(F-005)</span></div><div class="act"><b>Scope down</b> 9: ai-support-bot <span class="sub">(F-006)</span>, bedrock-agent-claims-triage <span class="sub">(F-007)</span>, sagemaker-notebook-exec <span class="sub">(F-008)</span>, ledger-postgres <span class="sub">(F-009)</span>, ai-helpdesk-agent <span class="sub">(F-010)</span>, ai-helpdesk-agent <span class="sub">(F-011)</span>, prod-deploy-admin <span class="sub">(F-015)</span>, endpoint-automation <span class="sub">(F-016)</span>, hr-sync-service <span class="sub">(F-017)</span></div></div><div class="week"><h3>Week 2 (days 8-14)</h3><div class="goal">Establish ownership and remove dead credentials</div><div class="act"><b>Revoke / disable</b> 4: sagemaker-notebook-exec <span class="sub">(F-034)</span>, wiki-sync (OAuth) <span class="sub">(F-035)</span>, legacy-reporting <span class="sub">(F-066)</span>, bi-gateway-sync <span class="sub">(F-070)</span></div><div class="act"><b>Assign owner</b> 5: qf-release-bot <span class="sub">(F-018)</span>, quillfeather/payments-api: prod-deploy-2022 <span class="sub">(F-019)</span>, sagemaker-notebook-exec <span class="sub">(F-020)</span>, qf-ai-pr-reviewer <span class="sub">(F-021)</span>, legacy-reporting <span class="sub">(F-063)</span></div></div><div class="week"><h3>Week 3 (days 15-21)</h3><div class="goal">Right-size privileged and write access</div><div class="act"><b>Rotate</b> 14: ci-terraform <span class="sub">(F-022)</span>, legacy-reporting <span class="sub">(F-023)</span>, prod-deploy-admin <span class="sub">(F-024)</span>, finance-ai-assistant <span class="sub">(F-025)</span>, sales-email-agent <span class="sub">(F-026)</span>, cursor-agent-token <span class="sub">(F-027)</span>, jenkins-legacy <span class="sub">(F-028)</span>, quillfeather/payments-api: prod-deploy-2022 <span class="sub">(F-029)</span>, wiki-sync (OAuth) <span class="sub">(F-030)</span>, ai-helpdesk-agent <span class="sub">(F-031)</span>, hr-sync-service <span class="sub">(F-032)</span>, scim-provisioning <span class="sub">(F-033)</span> and 2 more</div><div class="act"><b>Scope down</b> 20: finance-ai-assistant <span class="sub">(F-041)</span>, sales-email-agent <span class="sub">(F-042)</span>, ai-support-bot <span class="sub">(F-043)</span>, bedrock-agent-claims-triage <span class="sub">(F-044)</span>, sagemaker-notebook-exec <span class="sub">(F-045)</span>, finance-ai-assistant <span class="sub">(F-046)</span>, sales-email-agent <span class="sub">(F-047)</span>, cursor-agent-token <span class="sub">(F-048)</span>, qf-ai-pr-reviewer <span class="sub">(F-049)</span>, filesystem <span class="sub">(F-050)</span>, ci-terraform <span class="sub">(F-055)</span>, jenkins-legacy <span class="sub">(F-056)</span> and 8 more</div></div><div class="week"><h3>Week 4 (days 22-30)</h3><div class="goal">Harden supply chain and credential lifecycle</div><div class="act"><b>Set expiry</b> 6: finance-ai-assistant <span class="sub">(F-036)</span>, sales-email-agent <span class="sub">(F-037)</span>, cursor-agent-token <span class="sub">(F-038)</span>, jenkins-legacy <span class="sub">(F-039)</span>, hr-sync-service <span class="sub">(F-040)</span>, wiki-sync (OAuth) <span class="sub">(F-059)</span></div><div class="act"><b>Pin version</b> 4: filesystem <span class="sub">(F-051)</span>, github <span class="sub">(F-052)</span>, ledger-postgres <span class="sub">(F-053)</span>, stripe <span class="sub">(F-054)</span></div></div><div class="week"><h3>Day 30: verify</h3><div class="goal">Re-run <code>raivana scan</code> and
 <code>raivana audit</code> with the same policy and compare finding counts; open items carry into the next cycle with a
-named owner and due date.</div></div><h2 class="pb">Appendix</h2><h3>A. Written policy coverage</h3><p class="note">Each statement in
+named owner and due date.</div></div><h2 class="pb">5. Remediation policy-as-code <span class="badge ver">62/62 VERIFIED</span></h2>
+<p>For every high and critical finding Raivana wrote a plain-English guardrail, compiled it with the deterministic
+<b>rules</b> engine into Cedar and Rego (no LLM; nothing left the machine), checked the set for
+conflicts and redundancy, and evaluated a request from the affected identity on Raivana's reference decision point,
+the official Cedar engine and Open Policy Agent. <b>Verified</b> means every available engine denied that request
+and named the guardrail as the rule that decided it.</p>
+<div class="tiles"><div class="tile "><div class="n">13</div><div class="l">guardrails compiled</div></div><div class="tile "><div class="n">62</div><div class="l">high/critical findings covered</div></div><div class="tile "><div class="n">62</div><div class="l">verified blocked by all engines</div></div><div class="tile "><div class="n">0</div><div class="l">conflicts</div></div></div>
+<p class="note">Guardrails are deny rules (<code>forbid</code>) meant to be layered on the access you already grant:
+they stop the risky access until the finding is fixed. For evaluation, existing access is modeled as one allow-all
+rule so that each guardrail's effect is observable.</p>
+<section class="rule" id="g1"><header><div class="t">g1 &middot;
+<span class="ok">verified</span> &middot; blocks 9 finding(s)</div><div><span class="fw" title="Improper Offboarding">NHI1:2025 Improper Offboarding</span></div>
+<blockquote>Unowned non-human identities cannot access anything.</blockquote><div class="sub" style="margin-top:4px">Compiled meaning:
+DENY users whose owner status is unowned and kind is nhi to perform any action on any resource.</div><div class="sub">Findings: F-001 prod-deploy-admin, F-002 endpoint-automation, F-003 hr-sync-service, F-004 finance-ai-assistant, F-005 sales-email-agent, F-018 qf-release-bot, F-019 quillfeather/payments-api: prod-deploy-2022, F-020 sagemaker-notebook-exec and 1 more</div></header><div class="body">
+<div class="code2"><div><div class="l">Cedar</div><pre>// DENY users whose owner status is unowned and kind is nhi to perform any action on any resource.
+// Source: Unowned non-human identities cannot access anything.
+@id(&quot;g1&quot;)
+forbid (
+  principal,
+  action,
+  resource
+)
+when {
+  (principal has owner_status &amp;&amp; principal.owner_status == &quot;unowned&quot;) &amp;&amp;
+  (principal has kind &amp;&amp; principal.kind == &quot;nhi&quot;)
+};</pre></div>
+<div><div class="l">Rego (OPA)</div><pre># DENY users whose owner status is unowned and kind is nhi to perform any action on any resource.
+# Source: Unowned non-human identities cannot access anything.
+g1 if {
+	_eq(object.get(input, [&quot;subject&quot;, &quot;owner_status&quot;], null), &quot;unowned&quot;)
+	_eq(object.get(input, [&quot;subject&quot;, &quot;kind&quot;], null), &quot;nhi&quot;)
+}</pre></div></div><div class="sub" style="margin-top:6px">Request from <b>prod-deploy-admin</b>
+(F-001, a grant it holds):
+Raivana PDP: Deny (g1, g5, g6) &middot; Cedar: Deny (g1, g5, g6) &middot; OPA: Deny (g1, g5, g6)</div><pre>{&quot;subject&quot;: {&quot;kind&quot;: &quot;nhi&quot;, &quot;role&quot;: &quot;service_account&quot;, &quot;nhi_type&quot;: &quot;iam_user&quot;, &quot;owner_status&quot;: &quot;unowned&quot;, &quot;credential_age_days&quot;: 995, &quot;idle_days&quot;: 0, &quot;credential_lifetime_days&quot;: 0, &quot;secret_storage&quot;: &quot;managed&quot;, &quot;package_pinning&quot;: &quot;pinned&quot;}, &quot;action&quot;: &quot;manage&quot;, &quot;resource&quot;: {&quot;type&quot;: &quot;any&quot;, &quot;tier&quot;: &quot;production&quot;}}</pre></div></section><section class="rule" id="g2"><header><div class="t">g2 &middot;
+<span class="ok">verified</span> &middot; blocks 7 finding(s)</div><div><span class="fw" title="Overprivileged NHI">NHI5:2025 Overprivileged NHI</span><span class="fw asi" title="Identity and Privilege Abuse">ASI03:2026 Identity and Privilege Abuse</span><span class="fw asi" title="Tool Misuse and Exploitation">ASI02:2026 Tool Misuse and Exploitation</span></div>
+<blockquote>AI agents must only have read-only access to production data.</blockquote><div class="sub" style="margin-top:4px">Compiled meaning:
+DENY users whose role is ai agent to perform write, create, delete, manage, execute, deploy, share, reset on resources where tier is production.</div><div class="sub">Findings: F-006 ai-support-bot, F-007 bedrock-agent-claims-triage, F-008 sagemaker-notebook-exec, F-009 ledger-postgres, F-010 ai-helpdesk-agent, F-041 finance-ai-assistant, F-042 sales-email-agent</div></header><div class="body">
+<div class="code2"><div><div class="l">Cedar</div><pre>// DENY users whose role is ai agent to perform write, create, delete, manage, execute, deploy, share, reset on resources where tier is production.
+// Source: AI agents must only have read-only access to production data.
+@id(&quot;g2&quot;)
+forbid (
+  principal,
+  action in [Action::&quot;write&quot;, Action::&quot;create&quot;, Action::&quot;delete&quot;, Action::&quot;manage&quot;, Action::&quot;execute&quot;, Action::&quot;deploy&quot;, Action::&quot;share&quot;, Action::&quot;reset&quot;],
+  resource
+)
+when {
+  (principal has role &amp;&amp; principal.role == &quot;ai_agent&quot;) &amp;&amp;
+  (resource has tier &amp;&amp; resource.tier == &quot;production&quot;)
+};</pre></div>
+<div><div class="l">Rego (OPA)</div><pre># DENY users whose role is ai agent to perform write, create, delete, manage, execute, deploy, share, reset on resources where tier is production.
+# Source: AI agents must only have read-only access to production data.
+g2 if {
+	input.action in {&quot;write&quot;, &quot;create&quot;, &quot;delete&quot;, &quot;manage&quot;, &quot;execute&quot;, &quot;deploy&quot;, &quot;share&quot;, &quot;reset&quot;}
+	_eq(object.get(input, [&quot;subject&quot;, &quot;role&quot;], null), &quot;ai_agent&quot;)
+	_eq(object.get(input, [&quot;resource&quot;, &quot;tier&quot;], null), &quot;production&quot;)
+}</pre></div></div><div class="sub" style="margin-top:6px">Request from <b>ai-support-bot</b>
+(F-006, a grant it holds):
+Raivana PDP: Deny (g2, g9) &middot; Cedar: Deny (g2, g9) &middot; OPA: Deny (g2, g9)</div><pre>{&quot;subject&quot;: {&quot;kind&quot;: &quot;nhi&quot;, &quot;role&quot;: &quot;ai_agent&quot;, &quot;nhi_type&quot;: &quot;iam_user&quot;, &quot;owner_status&quot;: &quot;owned&quot;, &quot;credential_age_days&quot;: 77, &quot;idle_days&quot;: 0, &quot;credential_lifetime_days&quot;: 0, &quot;secret_storage&quot;: &quot;managed&quot;, &quot;package_pinning&quot;: &quot;pinned&quot;}, &quot;action&quot;: &quot;write&quot;, &quot;resource&quot;: {&quot;type&quot;: &quot;database&quot;, &quot;tier&quot;: &quot;production&quot;}}</pre></div></section><section class="rule" id="g3"><header><div class="t">g3 &middot;
+<span class="ok">verified</span> &middot; blocks 1 finding(s)</div><div><span class="fw" title="Overprivileged NHI">NHI5:2025 Overprivileged NHI</span><span class="fw asi" title="Identity and Privilege Abuse">ASI03:2026 Identity and Privilege Abuse</span></div>
+<blockquote>AI agents cannot manage anything.</blockquote><div class="sub" style="margin-top:4px">Compiled meaning:
+DENY users whose role is ai agent to perform manage on any resource.</div><div class="sub">Findings: F-011 ai-helpdesk-agent</div></header><div class="body">
+<div class="code2"><div><div class="l">Cedar</div><pre>// DENY users whose role is ai agent to perform manage on any resource.
+// Source: AI agents cannot manage anything.
+@id(&quot;g3&quot;)
+forbid (
+  principal,
+  action == Action::&quot;manage&quot;,
+  resource
+)
+when {
+  (principal has role &amp;&amp; principal.role == &quot;ai_agent&quot;)
+};</pre></div>
+<div><div class="l">Rego (OPA)</div><pre># DENY users whose role is ai agent to perform manage on any resource.
+# Source: AI agents cannot manage anything.
+g3 if {
+	input.action in {&quot;manage&quot;}
+	_eq(object.get(input, [&quot;subject&quot;, &quot;role&quot;], null), &quot;ai_agent&quot;)
+}</pre></div></div><div class="sub" style="margin-top:6px">Request from <b>ai-helpdesk-agent</b>
+(F-011, a grant it holds):
+Raivana PDP: Deny (g2, g3, g6) &middot; Cedar: Deny (g2, g3, g6) &middot; OPA: Deny (g2, g3, g6)</div><pre>{&quot;subject&quot;: {&quot;kind&quot;: &quot;nhi&quot;, &quot;role&quot;: &quot;ai_agent&quot;, &quot;nhi_type&quot;: &quot;okta_api_token&quot;, &quot;owner_status&quot;: &quot;owned&quot;, &quot;credential_age_days&quot;: 210, &quot;idle_days&quot;: 0, &quot;credential_lifetime_days&quot;: 0, &quot;secret_storage&quot;: &quot;managed&quot;, &quot;package_pinning&quot;: &quot;pinned&quot;}, &quot;action&quot;: &quot;manage&quot;, &quot;resource&quot;: {&quot;type&quot;: &quot;identity&quot;, &quot;tier&quot;: &quot;production&quot;}}</pre></div></section><section class="rule" id="g4"><header><div class="t">g4 &middot;
+<span class="ok">verified</span> &middot; blocks 3 finding(s)</div><div><span class="fw" title="Secret Leakage">NHI2:2025 Secret Leakage</span><span class="fw asi" title="Identity and Privilege Abuse">ASI03:2026 Identity and Privilege Abuse</span></div>
+<blockquote>Plaintext-configured AI agents cannot access anything.</blockquote><div class="sub" style="margin-top:4px">Compiled meaning:
+DENY users whose secret storage is plaintext and role is ai agent to perform any action on any resource.</div><div class="sub">Findings: F-012 github, F-013 ledger-postgres, F-014 stripe</div></header><div class="body">
+<div class="code2"><div><div class="l">Cedar</div><pre>// DENY users whose secret storage is plaintext and role is ai agent to perform any action on any resource.
+// Source: Plaintext-configured AI agents cannot access anything.
+@id(&quot;g4&quot;)
+forbid (
+  principal,
+  action,
+  resource
+)
+when {
+  (principal has secret_storage &amp;&amp; principal.secret_storage == &quot;plaintext&quot;) &amp;&amp;
+  (principal has role &amp;&amp; principal.role == &quot;ai_agent&quot;)
+};</pre></div>
+<div><div class="l">Rego (OPA)</div><pre># DENY users whose secret storage is plaintext and role is ai agent to perform any action on any resource.
+# Source: Plaintext-configured AI agents cannot access anything.
+g4 if {
+	_eq(object.get(input, [&quot;subject&quot;, &quot;secret_storage&quot;], null), &quot;plaintext&quot;)
+	_eq(object.get(input, [&quot;subject&quot;, &quot;role&quot;], null), &quot;ai_agent&quot;)
+}</pre></div></div><div class="sub" style="margin-top:6px">Request from <b>github</b>
+(F-012, a grant it holds):
+Raivana PDP: Deny (g1, g4, g9, g10, g14) &middot; Cedar: Deny (g1, g4, g9, g10, g14) &middot; OPA: Deny (g1, g4, g9, g10, g14)</div><pre>{&quot;subject&quot;: {&quot;kind&quot;: &quot;nhi&quot;, &quot;role&quot;: &quot;ai_agent&quot;, &quot;nhi_type&quot;: &quot;mcp_server&quot;, &quot;owner_status&quot;: &quot;unowned&quot;, &quot;credential_age_days&quot;: 0, &quot;idle_days&quot;: 0, &quot;credential_lifetime_days&quot;: 0, &quot;secret_storage&quot;: &quot;plaintext&quot;, &quot;package_pinning&quot;: &quot;unpinned&quot;}, &quot;action&quot;: &quot;write&quot;, &quot;resource&quot;: {&quot;type&quot;: &quot;source_code&quot;}}</pre></div></section><section class="rule" id="g5"><header><div class="t">g5 &middot;
+<span class="ok">verified</span> &middot; blocks 6 finding(s)</div><div><span class="fw" title="Overprivileged NHI">NHI5:2025 Overprivileged NHI</span></div>
+<blockquote>Service accounts cannot manage anything.</blockquote><div class="sub" style="margin-top:4px">Compiled meaning:
+DENY users whose role is service account to perform manage on any resource.</div><div class="sub">Findings: F-015 prod-deploy-admin, F-016 endpoint-automation, F-017 hr-sync-service, F-055 ci-terraform, F-056 jenkins-legacy, F-057 scim-provisioning</div></header><div class="body">
+<div class="code2"><div><div class="l">Cedar</div><pre>// DENY users whose role is service account to perform manage on any resource.
+// Source: Service accounts cannot manage anything.
+@id(&quot;g5&quot;)
+forbid (
+  principal,
+  action == Action::&quot;manage&quot;,
+  resource
+)
+when {
+  (principal has role &amp;&amp; principal.role == &quot;service_account&quot;)
+};</pre></div>
+<div><div class="l">Rego (OPA)</div><pre># DENY users whose role is service account to perform manage on any resource.
+# Source: Service accounts cannot manage anything.
+g5 if {
+	input.action in {&quot;manage&quot;}
+	_eq(object.get(input, [&quot;subject&quot;, &quot;role&quot;], null), &quot;service_account&quot;)
+}</pre></div></div><div class="sub" style="margin-top:6px">Request from <b>prod-deploy-admin</b>
+(F-015, a grant it holds):
+Raivana PDP: Deny (g1, g5, g6) &middot; Cedar: Deny (g1, g5, g6) &middot; OPA: Deny (g1, g5, g6)</div><pre>{&quot;subject&quot;: {&quot;kind&quot;: &quot;nhi&quot;, &quot;role&quot;: &quot;service_account&quot;, &quot;nhi_type&quot;: &quot;iam_user&quot;, &quot;owner_status&quot;: &quot;unowned&quot;, &quot;credential_age_days&quot;: 995, &quot;idle_days&quot;: 0, &quot;credential_lifetime_days&quot;: 0, &quot;secret_storage&quot;: &quot;managed&quot;, &quot;package_pinning&quot;: &quot;pinned&quot;}, &quot;action&quot;: &quot;manage&quot;, &quot;resource&quot;: {&quot;type&quot;: &quot;any&quot;, &quot;tier&quot;: &quot;production&quot;}}</pre></div></section><section class="rule" id="g6"><header><div class="t">g6 &middot;
+<span class="ok">verified</span> &middot; blocks 12 finding(s)</div><div><span class="fw" title="Long-Lived Secrets">NHI7:2025 Long-Lived Secrets</span></div>
+<blockquote>Non-human identities with a credential age greater than 90 cannot access anything.</blockquote><div class="sub" style="margin-top:4px">Compiled meaning:
+DENY users whose kind is nhi and credential age days is greater than 90 to perform any action on any resource.</div><div class="sub">Findings: F-022 ci-terraform, F-023 legacy-reporting, F-024 prod-deploy-admin, F-025 finance-ai-assistant, F-026 sales-email-agent, F-027 cursor-agent-token, F-028 jenkins-legacy, F-029 quillfeather/payments-api: prod-deploy-2022 and 4 more</div></header><div class="body">
+<div class="code2"><div><div class="l">Cedar</div><pre>// DENY users whose kind is nhi and credential age days is greater than 90 to perform any action on any resource.
+// Source: Non-human identities with a credential age greater than 90 cannot access anything.
+@id(&quot;g6&quot;)
+forbid (
+  principal,
+  action,
+  resource
+)
+when {
+  (principal has kind &amp;&amp; principal.kind == &quot;nhi&quot;) &amp;&amp;
+  (principal has credential_age_days &amp;&amp; principal.credential_age_days &gt; 90)
+};</pre></div>
+<div><div class="l">Rego (OPA)</div><pre># DENY users whose kind is nhi and credential age days is greater than 90 to perform any action on any resource.
+# Source: Non-human identities with a credential age greater than 90 cannot access anything.
+g6 if {
+	_eq(object.get(input, [&quot;subject&quot;, &quot;kind&quot;], null), &quot;nhi&quot;)
+	_gt(object.get(input, [&quot;subject&quot;, &quot;credential_age_days&quot;], null), 90)
+}</pre></div></div><div class="sub" style="margin-top:6px">Request from <b>ci-terraform</b>
+(F-022, a grant it holds):
+Raivana PDP: Deny (g5, g6) &middot; Cedar: Deny (g5, g6) &middot; OPA: Deny (g5, g6)</div><pre>{&quot;subject&quot;: {&quot;kind&quot;: &quot;nhi&quot;, &quot;role&quot;: &quot;service_account&quot;, &quot;nhi_type&quot;: &quot;iam_user&quot;, &quot;owner_status&quot;: &quot;owned&quot;, &quot;credential_age_days&quot;: 425, &quot;idle_days&quot;: 1, &quot;credential_lifetime_days&quot;: 0, &quot;secret_storage&quot;: &quot;managed&quot;, &quot;package_pinning&quot;: &quot;pinned&quot;}, &quot;action&quot;: &quot;manage&quot;, &quot;resource&quot;: {&quot;type&quot;: &quot;any&quot;, &quot;tier&quot;: &quot;production&quot;}}</pre></div></section><section class="rule" id="g7"><header><div class="t">g7 &middot;
+<span class="ok">verified</span> &middot; blocks 2 finding(s)</div><div><span class="fw" title="Improper Offboarding">NHI1:2025 Improper Offboarding</span></div>
+<blockquote>Non-human identities with idle days greater than 60 cannot access anything.</blockquote><div class="sub" style="margin-top:4px">Compiled meaning:
+DENY users whose kind is nhi and idle days is greater than 60 to perform any action on any resource.</div><div class="sub">Findings: F-034 sagemaker-notebook-exec, F-035 wiki-sync (OAuth)</div></header><div class="body">
+<div class="code2"><div><div class="l">Cedar</div><pre>// DENY users whose kind is nhi and idle days is greater than 60 to perform any action on any resource.
+// Source: Non-human identities with idle days greater than 60 cannot access anything.
+@id(&quot;g7&quot;)
+forbid (
+  principal,
+  action,
+  resource
+)
+when {
+  (principal has kind &amp;&amp; principal.kind == &quot;nhi&quot;) &amp;&amp;
+  (principal has idle_days &amp;&amp; principal.idle_days &gt; 60)
+};</pre></div>
+<div><div class="l">Rego (OPA)</div><pre># DENY users whose kind is nhi and idle days is greater than 60 to perform any action on any resource.
+# Source: Non-human identities with idle days greater than 60 cannot access anything.
+g7 if {
+	_eq(object.get(input, [&quot;subject&quot;, &quot;kind&quot;], null), &quot;nhi&quot;)
+	_gt(object.get(input, [&quot;subject&quot;, &quot;idle_days&quot;], null), 60)
+}</pre></div></div><div class="sub" style="margin-top:6px">Request from <b>sagemaker-notebook-exec</b>
+(F-034, a grant it holds):
+Raivana PDP: Deny (g1, g2, g7, g9) &middot; Cedar: Deny (g1, g2, g7, g9) &middot; OPA: Deny (g1, g2, g7, g9)</div><pre>{&quot;subject&quot;: {&quot;kind&quot;: &quot;nhi&quot;, &quot;role&quot;: &quot;ai_agent&quot;, &quot;nhi_type&quot;: &quot;iam_role&quot;, &quot;owner_status&quot;: &quot;unowned&quot;, &quot;credential_age_days&quot;: 0, &quot;idle_days&quot;: 124, &quot;credential_lifetime_days&quot;: 0, &quot;secret_storage&quot;: &quot;managed&quot;, &quot;package_pinning&quot;: &quot;pinned&quot;}, &quot;action&quot;: &quot;write&quot;, &quot;resource&quot;: {&quot;type&quot;: &quot;ai_model&quot;, &quot;tier&quot;: &quot;production&quot;}}</pre></div></section><section class="rule" id="g8"><header><div class="t">g8 &middot;
+<span class="ok">verified</span> &middot; blocks 6 finding(s)</div><div><span class="fw" title="Long-Lived Secrets">NHI7:2025 Long-Lived Secrets</span></div>
+<blockquote>Non-human identities with a credential lifetime greater than 180 cannot access anything.</blockquote><div class="sub" style="margin-top:4px">Compiled meaning:
+DENY users whose kind is nhi and credential lifetime days is greater than 180 to perform any action on any resource. Also covers the guardrail(s) g12, folded in as redundant.</div><div class="sub">Findings: F-036 finance-ai-assistant, F-037 sales-email-agent, F-038 cursor-agent-token, F-039 jenkins-legacy, F-040 hr-sync-service, F-059 wiki-sync (OAuth)</div></header><div class="body">
+<div class="code2"><div><div class="l">Cedar</div><pre>// DENY users whose kind is nhi and credential lifetime days is greater than 180 to perform any action on any resource.
+// Source: Non-human identities with a credential lifetime greater than 180 cannot access anything.
+@id(&quot;g8&quot;)
+forbid (
+  principal,
+  action,
+  resource
+)
+when {
+  (principal has kind &amp;&amp; principal.kind == &quot;nhi&quot;) &amp;&amp;
+  (principal has credential_lifetime_days &amp;&amp; principal.credential_lifetime_days &gt; 180)
+};</pre></div>
+<div><div class="l">Rego (OPA)</div><pre># DENY users whose kind is nhi and credential lifetime days is greater than 180 to perform any action on any resource.
+# Source: Non-human identities with a credential lifetime greater than 180 cannot access anything.
+g8 if {
+	_eq(object.get(input, [&quot;subject&quot;, &quot;kind&quot;], null), &quot;nhi&quot;)
+	_gt(object.get(input, [&quot;subject&quot;, &quot;credential_lifetime_days&quot;], null), 180)
+}</pre></div></div><div class="sub" style="margin-top:6px">Request from <b>finance-ai-assistant</b>
+(F-036, a grant it holds):
+Raivana PDP: Deny (g1, g2, g6, g8, g9) &middot; Cedar: Deny (g1, g2, g6, g8, g9) &middot; OPA: Deny (g1, g2, g6, g8, g9)</div><pre>{&quot;subject&quot;: {&quot;kind&quot;: &quot;nhi&quot;, &quot;role&quot;: &quot;ai_agent&quot;, &quot;nhi_type&quot;: &quot;entra_app_registration&quot;, &quot;owner_status&quot;: &quot;unowned&quot;, &quot;credential_age_days&quot;: 668, &quot;idle_days&quot;: 0, &quot;credential_lifetime_days&quot;: 730, &quot;secret_storage&quot;: &quot;managed&quot;, &quot;package_pinning&quot;: &quot;pinned&quot;}, &quot;action&quot;: &quot;write&quot;, &quot;resource&quot;: {&quot;type&quot;: &quot;mail&quot;, &quot;tier&quot;: &quot;production&quot;}}</pre></div></section><section class="rule" id="g9"><header><div class="t">g9 &middot;
+<span class="ok">verified</span> &middot; blocks 8 finding(s)</div><div><span class="fw" title="Overprivileged NHI">NHI5:2025 Overprivileged NHI</span><span class="fw asi" title="Identity and Privilege Abuse">ASI03:2026 Identity and Privilege Abuse</span><span class="fw asi" title="Tool Misuse and Exploitation">ASI02:2026 Tool Misuse and Exploitation</span></div>
+<blockquote>AI agents cannot write or delete anything.</blockquote><div class="sub" style="margin-top:4px">Compiled meaning:
+DENY users whose role is ai agent to perform write, delete on any resource.</div><div class="sub">Findings: F-043 ai-support-bot, F-044 bedrock-agent-claims-triage, F-045 sagemaker-notebook-exec, F-046 finance-ai-assistant, F-047 sales-email-agent, F-048 cursor-agent-token, F-049 qf-ai-pr-reviewer, F-050 filesystem</div></header><div class="body">
+<div class="code2"><div><div class="l">Cedar</div><pre>// DENY users whose role is ai agent to perform write, delete on any resource.
+// Source: AI agents cannot write or delete anything.
+@id(&quot;g9&quot;)
+forbid (
+  principal,
+  action in [Action::&quot;write&quot;, Action::&quot;delete&quot;],
+  resource
+)
+when {
+  (principal has role &amp;&amp; principal.role == &quot;ai_agent&quot;)
+};</pre></div>
+<div><div class="l">Rego (OPA)</div><pre># DENY users whose role is ai agent to perform write, delete on any resource.
+# Source: AI agents cannot write or delete anything.
+g9 if {
+	input.action in {&quot;write&quot;, &quot;delete&quot;}
+	_eq(object.get(input, [&quot;subject&quot;, &quot;role&quot;], null), &quot;ai_agent&quot;)
+}</pre></div></div><div class="sub" style="margin-top:6px">Request from <b>ai-support-bot</b>
+(F-043, a grant it holds):
+Raivana PDP: Deny (g2, g9) &middot; Cedar: Deny (g2, g9) &middot; OPA: Deny (g2, g9)</div><pre>{&quot;subject&quot;: {&quot;kind&quot;: &quot;nhi&quot;, &quot;role&quot;: &quot;ai_agent&quot;, &quot;nhi_type&quot;: &quot;iam_user&quot;, &quot;owner_status&quot;: &quot;owned&quot;, &quot;credential_age_days&quot;: 77, &quot;idle_days&quot;: 0, &quot;credential_lifetime_days&quot;: 0, &quot;secret_storage&quot;: &quot;managed&quot;, &quot;package_pinning&quot;: &quot;pinned&quot;}, &quot;action&quot;: &quot;write&quot;, &quot;resource&quot;: {&quot;type&quot;: &quot;database&quot;, &quot;tier&quot;: &quot;production&quot;}}</pre></div></section><section class="rule" id="g10"><header><div class="t">g10 &middot;
+<span class="ok">verified</span> &middot; blocks 4 finding(s)</div><div><span class="fw" title="Vulnerable Third-Party NHI">NHI3:2025 Vulnerable Third-Party NHI</span><span class="fw asi" title="Agentic Supply Chain Vulnerabilities">ASI04:2026 Agentic Supply Chain Vulnerabilities</span></div>
+<blockquote>Unpinned AI agents cannot write or execute.</blockquote><div class="sub" style="margin-top:4px">Compiled meaning:
+DENY users whose package pinning is unpinned and role is ai agent to perform write, execute on any resource.</div><div class="sub">Findings: F-051 filesystem, F-052 github, F-053 ledger-postgres, F-054 stripe</div></header><div class="body">
+<div class="code2"><div><div class="l">Cedar</div><pre>// DENY users whose package pinning is unpinned and role is ai agent to perform write, execute on any resource.
+// Source: Unpinned AI agents cannot write or execute.
+@id(&quot;g10&quot;)
+forbid (
+  principal,
+  action in [Action::&quot;write&quot;, Action::&quot;execute&quot;],
+  resource
+)
+when {
+  (principal has package_pinning &amp;&amp; principal.package_pinning == &quot;unpinned&quot;) &amp;&amp;
+  (principal has role &amp;&amp; principal.role == &quot;ai_agent&quot;)
+};</pre></div>
+<div><div class="l">Rego (OPA)</div><pre># DENY users whose package pinning is unpinned and role is ai agent to perform write, execute on any resource.
+# Source: Unpinned AI agents cannot write or execute.
+g10 if {
+	input.action in {&quot;write&quot;, &quot;execute&quot;}
+	_eq(object.get(input, [&quot;subject&quot;, &quot;package_pinning&quot;], null), &quot;unpinned&quot;)
+	_eq(object.get(input, [&quot;subject&quot;, &quot;role&quot;], null), &quot;ai_agent&quot;)
+}</pre></div></div><div class="sub" style="margin-top:6px">Request from <b>filesystem</b>
+(F-051, a grant it holds):
+Raivana PDP: Deny (g1, g2, g9, g10, g14) &middot; Cedar: Deny (g1, g2, g9, g10, g14) &middot; OPA: Deny (g1, g2, g9, g10, g14)</div><pre>{&quot;subject&quot;: {&quot;kind&quot;: &quot;nhi&quot;, &quot;role&quot;: &quot;ai_agent&quot;, &quot;nhi_type&quot;: &quot;mcp_server&quot;, &quot;owner_status&quot;: &quot;unowned&quot;, &quot;credential_age_days&quot;: 0, &quot;idle_days&quot;: 0, &quot;credential_lifetime_days&quot;: 0, &quot;secret_storage&quot;: &quot;managed&quot;, &quot;package_pinning&quot;: &quot;unpinned&quot;}, &quot;action&quot;: &quot;write&quot;, &quot;resource&quot;: {&quot;type&quot;: &quot;filesystem&quot;, &quot;tier&quot;: &quot;production&quot;}}</pre></div></section><section class="rule" id="g11"><header><div class="t">g11 &middot;
+<span class="ok">verified</span> &middot; blocks 1 finding(s)</div><div><span class="fw" title="Overprivileged NHI">NHI5:2025 Overprivileged NHI</span></div>
+<blockquote>Integrations cannot manage anything.</blockquote><div class="sub" style="margin-top:4px">Compiled meaning:
+DENY users whose role is integration to perform manage on any resource.</div><div class="sub">Findings: F-058 qf-release-bot</div></header><div class="body">
+<div class="code2"><div><div class="l">Cedar</div><pre>// DENY users whose role is integration to perform manage on any resource.
+// Source: Integrations cannot manage anything.
+@id(&quot;g11&quot;)
+forbid (
+  principal,
+  action == Action::&quot;manage&quot;,
+  resource
+)
+when {
+  (principal has role &amp;&amp; principal.role == &quot;integration&quot;)
+};</pre></div>
+<div><div class="l">Rego (OPA)</div><pre># DENY users whose role is integration to perform manage on any resource.
+# Source: Integrations cannot manage anything.
+g11 if {
+	input.action in {&quot;manage&quot;}
+	_eq(object.get(input, [&quot;subject&quot;, &quot;role&quot;], null), &quot;integration&quot;)
+}</pre></div></div><div class="sub" style="margin-top:6px">Request from <b>qf-release-bot</b>
+(F-058, a grant it holds):
+Raivana PDP: Deny (g1, g11) &middot; Cedar: Deny (g1, g11) &middot; OPA: Deny (g1, g11)</div><pre>{&quot;subject&quot;: {&quot;kind&quot;: &quot;nhi&quot;, &quot;role&quot;: &quot;integration&quot;, &quot;nhi_type&quot;: &quot;github_app&quot;, &quot;owner_status&quot;: &quot;unowned&quot;, &quot;credential_age_days&quot;: 0, &quot;idle_days&quot;: 0, &quot;credential_lifetime_days&quot;: 0, &quot;secret_storage&quot;: &quot;managed&quot;, &quot;package_pinning&quot;: &quot;pinned&quot;}, &quot;action&quot;: &quot;manage&quot;, &quot;resource&quot;: {&quot;type&quot;: &quot;source_code&quot;, &quot;tier&quot;: &quot;production&quot;}}</pre></div></section><section class="rule" id="g13"><header><div class="t">g13 &middot;
+<span class="ok">verified</span> &middot; blocks 1 finding(s)</div><div><span class="fw" title="Overprivileged NHI">NHI5:2025 Overprivileged NHI</span></div>
+<blockquote>Deploy-key service accounts cannot write, delete or execute.</blockquote><div class="sub" style="margin-top:4px">Compiled meaning:
+DENY users whose nhi type is deploy key and role is service account to perform write, delete, execute on any resource.</div><div class="sub">Findings: F-060 quillfeather/payments-api: prod-deploy-2022</div></header><div class="body">
+<div class="code2"><div><div class="l">Cedar</div><pre>// DENY users whose nhi type is deploy key and role is service account to perform write, delete, execute on any resource.
+// Source: Deploy-key service accounts cannot write, delete or execute.
+@id(&quot;g13&quot;)
+forbid (
+  principal,
+  action in [Action::&quot;write&quot;, Action::&quot;delete&quot;, Action::&quot;execute&quot;],
+  resource
+)
+when {
+  (principal has nhi_type &amp;&amp; principal.nhi_type == &quot;deploy_key&quot;) &amp;&amp;
+  (principal has role &amp;&amp; principal.role == &quot;service_account&quot;)
+};</pre></div>
+<div><div class="l">Rego (OPA)</div><pre># DENY users whose nhi type is deploy key and role is service account to perform write, delete, execute on any resource.
+# Source: Deploy-key service accounts cannot write, delete or execute.
+g13 if {
+	input.action in {&quot;write&quot;, &quot;delete&quot;, &quot;execute&quot;}
+	_eq(object.get(input, [&quot;subject&quot;, &quot;nhi_type&quot;], null), &quot;deploy_key&quot;)
+	_eq(object.get(input, [&quot;subject&quot;, &quot;role&quot;], null), &quot;service_account&quot;)
+}</pre></div></div><div class="sub" style="margin-top:6px">Request from <b>quillfeather/payments-api: prod-deploy-2022</b>
+(F-060, a grant it holds):
+Raivana PDP: Deny (g1, g6, g13) &middot; Cedar: Deny (g1, g6, g13) &middot; OPA: Deny (g1, g6, g13)</div><pre>{&quot;subject&quot;: {&quot;kind&quot;: &quot;nhi&quot;, &quot;role&quot;: &quot;service_account&quot;, &quot;nhi_type&quot;: &quot;deploy_key&quot;, &quot;owner_status&quot;: &quot;unowned&quot;, &quot;credential_age_days&quot;: 1672, &quot;idle_days&quot;: 3, &quot;credential_lifetime_days&quot;: 0, &quot;secret_storage&quot;: &quot;managed&quot;, &quot;package_pinning&quot;: &quot;pinned&quot;}, &quot;action&quot;: &quot;write&quot;, &quot;resource&quot;: {&quot;type&quot;: &quot;source_code&quot;, &quot;tier&quot;: &quot;production&quot;}}</pre></div></section><section class="rule" id="g14"><header><div class="t">g14 &middot;
+<span class="ok">verified</span> &middot; blocks 2 finding(s)</div><div><span class="fw" title="Overprivileged NHI">NHI5:2025 Overprivileged NHI</span><span class="fw asi" title="Tool Misuse and Exploitation">ASI02:2026 Tool Misuse and Exploitation</span><span class="fw asi" title="Unexpected Code Execution (RCE)">ASI05:2026 Unexpected Code Execution (RCE)</span></div>
+<blockquote>MCP-hosted AI agents cannot write, delete or execute.</blockquote><div class="sub" style="margin-top:4px">Compiled meaning:
+DENY users whose nhi type is mcp server and role is ai agent to perform write, delete, execute on any resource.</div><div class="sub">Findings: F-061 filesystem, F-062 shell-runner</div></header><div class="body">
+<div class="code2"><div><div class="l">Cedar</div><pre>// DENY users whose nhi type is mcp server and role is ai agent to perform write, delete, execute on any resource.
+// Source: MCP-hosted AI agents cannot write, delete or execute.
+@id(&quot;g14&quot;)
+forbid (
+  principal,
+  action in [Action::&quot;write&quot;, Action::&quot;delete&quot;, Action::&quot;execute&quot;],
+  resource
+)
+when {
+  (principal has nhi_type &amp;&amp; principal.nhi_type == &quot;mcp_server&quot;) &amp;&amp;
+  (principal has role &amp;&amp; principal.role == &quot;ai_agent&quot;)
+};</pre></div>
+<div><div class="l">Rego (OPA)</div><pre># DENY users whose nhi type is mcp server and role is ai agent to perform write, delete, execute on any resource.
+# Source: MCP-hosted AI agents cannot write, delete or execute.
+g14 if {
+	input.action in {&quot;write&quot;, &quot;delete&quot;, &quot;execute&quot;}
+	_eq(object.get(input, [&quot;subject&quot;, &quot;nhi_type&quot;], null), &quot;mcp_server&quot;)
+	_eq(object.get(input, [&quot;subject&quot;, &quot;role&quot;], null), &quot;ai_agent&quot;)
+}</pre></div></div><div class="sub" style="margin-top:6px">Request from <b>filesystem</b>
+(F-061, a grant it holds):
+Raivana PDP: Deny (g1, g2, g9, g10, g14) &middot; Cedar: Deny (g1, g2, g9, g10, g14) &middot; OPA: Deny (g1, g2, g9, g10, g14)</div><pre>{&quot;subject&quot;: {&quot;kind&quot;: &quot;nhi&quot;, &quot;role&quot;: &quot;ai_agent&quot;, &quot;nhi_type&quot;: &quot;mcp_server&quot;, &quot;owner_status&quot;: &quot;unowned&quot;, &quot;credential_age_days&quot;: 0, &quot;idle_days&quot;: 0, &quot;credential_lifetime_days&quot;: 0, &quot;secret_storage&quot;: &quot;managed&quot;, &quot;package_pinning&quot;: &quot;unpinned&quot;}, &quot;action&quot;: &quot;write&quot;, &quot;resource&quot;: {&quot;type&quot;: &quot;filesystem&quot;, &quot;tier&quot;: &quot;production&quot;}}</pre></div></section>
+<h3>Conflict &amp; redundancy analysis (<code>raivana check</code>)</h3><p class="ok">No conflicts or impossible rules in the guardrail set.</p><p class="note">Folded in as redundant (every request they match is already denied by another guardrail): g12 into g8.</p>
+<h3>Differential engine verification (<code>raivana verify</code>)</h3>
+<p class="note">300 generated requests (seed 7) decided by the reference decision point
+and by each engine running the generated code.</p>
+<table><thead><tr><th>Engine</th><th>Result</th></tr></thead><tbody><tr><td><b>Cedar (official cedarpy engine)</b></td><td class="ok">
+300 of 300 decisions identical to the reference decision point</td></tr><tr><td><b>Rego (Open Policy Agent)</b></td><td class="ok">
+300 of 300 decisions identical to the reference decision point</td></tr></tbody></table>
+<p class="note">Reproduce: <code>raivana check remediation_policy/nhi-remediation-guardrails.raivana.json</code> and
+<code>raivana verify remediation_policy/nhi-remediation-guardrails.raivana.json</code> in the audit output folder.</p>
+<h2 class="pb">6. Policy-to-code &amp; conflict verification <span class="badge syn">SYNTHETIC DEMO</span></h2>
+<div class="callout"><b>Demonstration only.</b> The access standard below is a short synthetic excerpt written to show
+how Raivana checks rules. It is separate from the inventory findings in sections 1-5, and two problems were placed in it
+on purpose. Everything else in this section (rules, code, conflicts, example requests, verification counts) is
+real output from Raivana's engines.</div>
+<p>Sections 1-5 show <i>what is exposed</i> and how to block it. This section shows how Raivana catches
+mistakes in a rule set itself: written clauses
+compile into a formal intermediate representation (IR) and engine code, the rule set is analyzed for conflicts and dead
+rules, and the generated code is tested against Raivana's reference decision point. Translation used the
+deterministic <b>rules</b> engine: no LLM, and the policy text never left the machine.</p>
+<h3>Step 1: plain-English clauses to formal rules</h3>
+<p class="note">Combining algorithm <b>deny-overrides</b>, default <b>Deny</b>.</p>
+<table><thead><tr><th>Written clause</th><th>Rule</th><th>Effect</th><th>Compiled meaning</th></tr></thead>
+<tbody><tr><td>&ldquo;AI agents can read customer records.&rdquo;</td><td class="id"><b>r1</b></td>
+<td><span class="badge low">PERMIT</span></td>
+<td class="sub">ALLOW users whose role is ai agent to perform read on resources where type is customer.</td></tr><tr><td>&ldquo;AI agents cannot read customer records in production.&rdquo;</td><td class="id"><b>r2</b></td>
+<td><span class="badge high">DENY</span></td>
+<td class="sub">DENY users whose role is ai agent to perform read on resources where type is customer and tier is production.</td></tr><tr><td>&ldquo;AI agents cannot delete production databases.&rdquo;</td><td class="id"><b>r3</b></td>
+<td><span class="badge high">DENY</span></td>
+<td class="sub">DENY users whose role is ai agent to perform delete on resources where tier is production and type is database.</td></tr><tr><td>&ldquo;Service accounts can read staging buckets.&rdquo;</td><td class="id"><b>r4</b></td>
+<td><span class="badge low">PERMIT</span></td>
+<td class="sub">ALLOW users whose role is service account to perform read on resources where tier is staging and type is bucket.</td></tr><tr><td>&ldquo;Service accounts can read staging buckets during business hours.&rdquo;</td><td class="id"><b>r5</b></td>
+<td><span class="badge low">PERMIT</span></td>
+<td class="sub">ALLOW users whose role is service account to perform read on resources where tier is staging and type is bucket, when the time is at or after 09:00 and the time is before 17:00.</td></tr></tbody></table><h3>Step 1 (detail): one clause, three forms</h3>
+<p class="note">Rule <b>r2</b>, &ldquo;AI agents cannot read customer records in production.&rdquo;, as Raivana's intermediate
+representation and the Cedar and Rego compiled from it. The IR is the single source of truth; every engine format is
+generated from it, so they cannot drift apart.</p>
+<div class="code3"><div><div class="l">Raivana IR</div><pre>{
+  &quot;id&quot;: &quot;r2&quot;, &quot;effect&quot;: &quot;Deny&quot;, &quot;actions&quot;: [&quot;read&quot;],
+  &quot;subject&quot;: [
+    {&quot;attribute&quot;: {&quot;category&quot;: &quot;subject&quot;, &quot;id&quot;: &quot;role&quot;, &quot;datatype&quot;: &quot;string&quot;}, &quot;operator&quot;: &quot;eq&quot;, &quot;value&quot;: &quot;ai_agent&quot;}
+  ],
+  &quot;resource&quot;: [
+    {&quot;attribute&quot;: {&quot;category&quot;: &quot;resource&quot;, &quot;id&quot;: &quot;type&quot;, &quot;datatype&quot;: &quot;string&quot;}, &quot;operator&quot;: &quot;eq&quot;, &quot;value&quot;: &quot;customer&quot;},
+    {&quot;attribute&quot;: {&quot;category&quot;: &quot;resource&quot;, &quot;id&quot;: &quot;tier&quot;, &quot;datatype&quot;: &quot;string&quot;}, &quot;operator&quot;: &quot;eq&quot;, &quot;value&quot;: &quot;production&quot;}
+  ]
+}</pre></div>
+<div><div class="l">Cedar</div><pre>// DENY users whose role is ai agent to perform read on resources where type is customer and tier is production.
+// Source: AI agents cannot read customer records in production.
+@id(&quot;r2&quot;)
+forbid (
+  principal,
+  action == Action::&quot;read&quot;,
+  resource
+)
+when {
+  (principal has role &amp;&amp; principal.role == &quot;ai_agent&quot;) &amp;&amp;
+  (resource has type &amp;&amp; resource.type == &quot;customer&quot;) &amp;&amp;
+  (resource has tier &amp;&amp; resource.tier == &quot;production&quot;)
+};</pre></div>
+<div><div class="l">Rego (OPA)</div><pre># DENY users whose role is ai agent to perform read on resources where type is customer and tier is production.
+# Source: AI agents cannot read customer records in production.
+r2 if {
+	input.action in {&quot;read&quot;}
+	_eq(object.get(input, [&quot;subject&quot;, &quot;role&quot;], null), &quot;ai_agent&quot;)
+	_eq(object.get(input, [&quot;resource&quot;, &quot;type&quot;], null), &quot;customer&quot;)
+	_eq(object.get(input, [&quot;resource&quot;, &quot;tier&quot;], null), &quot;production&quot;)
+}</pre></div></div>
+<h3>Step 2: conflict &amp; redundancy analysis (<code>raivana check</code>)</h3>
+<table><thead><tr><th>Finding</th><th>Detail</th></tr></thead><tbody><tr><td><b>Conflict</b>
+<div class="sub">r1, r2</div></td><td>r1 (Permit) and r2 (Deny) can both apply to the same request; r2 wins under deny-overrides.<div class="sub" style="margin-top:4px">Concrete request that triggers it:</div><pre>{&quot;subject&quot;: {&quot;role&quot;: &quot;ai_agent&quot;}, &quot;action&quot;: &quot;read&quot;, &quot;resource&quot;: {&quot;type&quot;: &quot;customer&quot;, &quot;tier&quot;: &quot;production&quot;}, &quot;environment&quot;: {}}</pre></td></tr><tr><td><b>Redundant rule</b>
+<div class="sub">r5, r4</div></td><td>r5 is redundant: every request it matches is already matched by r4 with the same effect.</td></tr></tbody>
+</table>
+<h3>Step 3: differential engine verification (<code>raivana verify</code>)</h3>
+<p class="note">300 generated requests (seed 7), each decided by Raivana's reference decision
+point and by the real target engine running the generated code.</p>
+<table><thead><tr><th>Engine</th><th>Result</th></tr></thead><tbody><tr><td><b>Cedar (official cedarpy engine)</b></td><td class="ok">
+300 of 300 decisions identical to the reference decision point</td></tr><tr><td><b>Rego (Open Policy Agent)</b></td><td class="ok">
+300 of 300 decisions identical to the reference decision point</td></tr></tbody></table>
+<p class="note">Reproduce: <code>raivana check policy_code/qf-agent-access.raivana.json</code> and <code>raivana verify policy_code/qf-agent-access.raivana.json</code>
+in the demo output folder.</p><h2 class="pb">Appendix</h2><h3>A. Written policy coverage</h3><p class="note">Each statement in
 ai_access_policy.md and how it was enforced: <b>checked</b> = mapped to an automated hygiene
 check, <b>access rule</b> = translated by Raivana into an access rule and evaluated against every grant, <b>not
 checkable</b> = needs manual review.</p><table><thead><tr><th>#</th><th>Clause</th><th>Status</th><th>Enforced as</th>
@@ -354,6 +783,5 @@ exposure is the worst finding severity (critical 1.0, high 0.5, medium 0.2, low 
 critical identity from being averaged away. Bands: 0-24 Low, 25-49 Moderate, 50-74 High, 75-100 Severe.</li>
 <li>Findings reflect configuration at the time of the scan (December 1, 2026). Automated analysis
 supports, and does not replace, review by the identity owners.</li></ul>
-<footer><span>Prepared by Vector Access Group &middot; vectoraccessgroup.com</span>
-<span>Generated by raivana 0.1.0 from audit_findings.json. Reproducible with <code>raivana report</code>.</span></footer>
+<footer><span class="contact">Generated locally by Raivana (Apache-2.0, read-only). Need an executive NHI &amp; AI Agent access readout, Cedar/OPA rollout, or remediation sprint? Contact <a href="https://vectoraccessgroup.com">Vector Access Group</a>.</span><span>Generated by raivana 0.1.0 from audit_findings.json. Reproducible with <code>raivana report</code>.</span></footer>
 </main></body></html>

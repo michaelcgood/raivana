@@ -1,0 +1,7 @@
+Quillfeather Financial AI Agent Access Standard (synthetic demo excerpt)
+AI agents can read customer records.
+AI agents cannot read customer records in production.
+AI agents cannot delete production databases.
+Service accounts can read staging buckets.
+Service accounts can read staging buckets during business hours.
+Deny by default.

@@ -2,6 +2,7 @@
 
 import datetime as dt
 import json
+import shutil
 from pathlib import Path
 
 import pytest
@@ -372,9 +373,9 @@ def test_report_without_source_or_findings_errors():
 def test_demo_audit_headless(tmp_path, monkeypatch):
     opened = []
     monkeypatch.setattr("webbrowser.open", lambda *a, **k: opened.append(a))
-    res = CliRunner().invoke(main, ["demo-audit", "--out", str(tmp_path), "--no-open"])
+    res = CliRunner().invoke(main, ["demo-audit", "--out", str(tmp_path), "--no-open", "--no-pdf"])
     assert res.exit_code == 0, res.output
-    assert not opened
+    assert not opened and not (tmp_path / "audit_report.pdf").exists()
     html = (tmp_path / "audit_report.html").read_text()
     for section in ("Executive summary", "Top 10 highest-risk", "Policy vs. reality", "30-day remediation plan"):
         assert section in html
@@ -402,9 +403,60 @@ def test_demo_fixture_is_stable_and_packaged():
     assert "Quillfeather" in render_html(r) and "Blast radius score" in render_markdown(r)
 
 
+def _verify_engines_available() -> bool:
+    try:
+        import cedarpy  # noqa: F401
+    except ImportError:
+        return False
+    return shutil.which("opa") is not None
+
+
+def test_demo_audit_pdf_is_automatic_but_optional(tmp_path, monkeypatch):
+    monkeypatch.setattr("raivana.report.find_browser", lambda: None)
+    res = CliRunner().invoke(main, ["demo-audit", "--out", str(tmp_path), "--no-open"])
+    assert res.exit_code == 0, res.output
+    assert "skipping audit_report.pdf" in res.output and not (tmp_path / "audit_report.pdf").exists()
+    assert "Print > Save as PDF" in " ".join(res.output.split())
+
+
+def test_demo_audit_policy_to_code_proof(tmp_path):
+    """Section 5: the synthetic standard compiles, its planted conflict/redundancy are found, code verifies."""
+    res = CliRunner().invoke(main, ["demo-audit", "--out", str(tmp_path), "--no-open", "--no-pdf"])
+    assert res.exit_code == 0, res.output
+    code = tmp_path / "policy_code"
+    for name in ("policy.txt", "qf-agent-access.raivana.json", "qf-agent-access.cedar", "qf-agent-access.rego",
+                 "policy_proof.json"):
+        assert (code / name).is_file(), name
+    proof = json.loads((code / "policy_proof.json").read_text())
+    assert proof["synthetic"] is True and proof["engine"] == "rules" and len(proof["rules"]) == 5
+    kinds = {f["kind"]: f for f in proof["findings"]}
+    assert kinds["conflict"]["rules"] == ["r1", "r2"]
+    assert kinds["conflict"]["witness"]["resource"] == {"type": "customer", "tier": "production"}
+    assert kinds["redundant"]["rules"] == ["r5", "r4"]
+    ex = proof["example"]
+    assert ex["rule"] == "r2" and "forbid" in ex["cedar"] and ex["rego"].startswith("#") and "r2 if {" in ex["rego"]
+    assert json.loads(ex["ir"])["effect"] == "Deny"
+    for v in proof["verification"]:
+        assert v["error"] is None and not v["mismatches"], v
+        if v["available"]:
+            assert v["checked"] == proof["requests"] == 300
+    html = (tmp_path / "audit_report.html").read_text()
+    assert "6. Policy-to-code &amp; conflict verification" in html and "SYNTHETIC DEMO" in html
+    assert html.index("30-day remediation plan") < html.index("5. Remediation policy-as-code") \
+        < html.index("6. Policy-to-code") < html.index("Appendix")
+    md = (tmp_path / "audit_report.md").read_text()
+    assert "## 6. Policy-to-code & conflict verification (SYNTHETIC DEMO)" in md and "Concrete request" in md
+    # the report's reproduce commands work on the written files
+    ir = str(code / "qf-agent-access.raivana.json")
+    chk = CliRunner().invoke(main, ["check", ir])
+    assert chk.exit_code == 0 and "conflict" in chk.output and "redundant" in chk.output
+
+
 def test_committed_sample_report_matches_demo(tmp_path):
-    res = CliRunner().invoke(main, ["demo-audit", "--out", str(tmp_path), "--no-open", "--format", "html"])
+    if not _verify_engines_available():
+        pytest.skip("the committed sample shows Cedar and OPA verification: needs cedarpy and opa")
+    res = CliRunner().invoke(main, ["demo-audit", "--out", str(tmp_path), "--no-open", "--format", "html", "--no-pdf"])
     assert res.exit_code == 0, res.output
     committed = (ROOT / "examples" / "nhi_demo" / "sample_audit_report.html").read_text()
     assert (tmp_path / "audit_report.html").read_text() == committed, \
-        "regenerate: raivana demo-audit --format html --no-open and copy audit_report.html to examples/nhi_demo/"
+        "regenerate: raivana demo-audit --format html --no-open --no-pdf and copy audit_report.html to examples/nhi_demo/"
