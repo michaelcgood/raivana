@@ -1,0 +1,5 @@
+AI agents can read customer records.
+AI agents can fetch web pages.
+AI agents can send messages to internal destinations.
+AI agents can send messages to external destinations unless the session contains untrusted input and private data.
+Deny by default.

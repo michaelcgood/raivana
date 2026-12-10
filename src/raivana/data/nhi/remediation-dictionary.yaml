@@ -1,0 +1,34 @@
+# Vocabulary for the remediation guardrails `raivana audit` compiles for high/critical findings (nhi/proof.py).
+# Each attribute is a fact the audit derives from the inventory for every identity (see proof.subject_attributes),
+# so the compiled Cedar/Rego can be evaluated on a request from the very identity a finding is about.
+domain: nhi_remediation
+attributes:
+  - id: owner_status
+    category: subject
+    values:
+      unowned: [unowned, ownerless, orphaned]
+  - id: credential_age_days
+    category: subject
+    datatype: integer
+    aliases: [credential age, key age]
+  - id: idle_days
+    category: subject
+    datatype: integer
+    aliases: [idle days, days idle]
+  - id: credential_lifetime_days
+    category: subject
+    datatype: integer
+    aliases: [credential lifetime, token lifetime]
+  - id: secret_storage
+    category: subject
+    values:
+      plaintext: [plaintext-configured, plaintext-secret]
+  - id: package_pinning
+    category: subject
+    values:
+      unpinned: [unpinned]
+  - id: nhi_type
+    category: subject
+    values:
+      mcp_server: [mcp-hosted]
+      deploy_key: [deploy-key]

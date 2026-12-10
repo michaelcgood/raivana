@@ -54,7 +54,7 @@ Patent = "https://patents.google.com/patent/US10606957B1/en"
 packages = ["src/raivana"]
 
 [tool.hatch.build.targets.sdist]
-include = ["src/raivana", "tests", "docs", "examples", "README.md", "LICENSE", "NOTICE", "PATENTS.md"]
+include = ["src/raivana", "tests", "docs", "examples", "scripts", "README.md", "LICENSE", "NOTICE", "PATENTS.md"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

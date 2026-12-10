@@ -28,7 +28,8 @@ server = MCPServer(
         "Raivana translates natural-language access control policy into XACML 3.0, NGAC, Cedar and Rego, "
         "and can test access requests against a policy. Typical flow: translate_policy -> inspect the "
         "plain-English summary and findings -> evaluate_access with concrete requests -> generate_policy_code. "
-        "Policies are passed between tools as the `policy` JSON object returned by translate_policy."
+        "Policies are passed between tools as the `policy` JSON object returned by translate_policy. "
+        "Call check_tool_call before running any tool that can send data out of the session."
     ),
 )
 
@@ -98,6 +99,29 @@ def generate_policy_code(policy: dict[str, Any], format: str = "cedar") -> str:
     """Generate policy code (xacml, ngac, cedar, rego or json) from a policy IR object."""
     comp = PolicyComposer(engine="rules")
     return generate(_policy(policy), format, comp.dictionary).content
+
+
+@server.tool()
+def check_tool_call(tool: str, arguments: dict[str, Any] | None = None, session: dict[str, Any] | None = None,
+                    policy_text: str | None = None, tool_profile: dict[str, Any] | None = None) -> dict[str, Any]:
+    """Deterministic policy check for an agent's tool call, before it runs (see `raivana demo-trifecta`).
+
+    Args:
+        tool: Tool name, e.g. "http.post", "web.fetch", "crm.query_customers", "slack.post_internal".
+        arguments: The tool call's arguments; a `url` argument sets the destination (internal/external).
+        session: {"private_data": bool, "untrusted_input": bool} for this agent session so far. Pass back the
+            returned `session_after` on the next call.
+        policy_text: Plain-English guard policy (default: the bundled lethal-trifecta policy).
+        tool_profile: Profile for a tool the default set does not know: {"action", "resource_type", "url_arg",
+            "destination", "reads_private", "ingests_untrusted"}. Unknown tools without a profile are denied.
+
+    Returns `allowed`, the `decision`, the deciding `rules` and their plain-English `rule_text`, the access
+    `request` that was evaluated, per-engine decisions (Raivana PDP, Cedar, OPA when installed; any disagreement
+    is refused) and `session_after`.
+    """
+    from .guard import check_tool_call as _check
+
+    return _check(tool, arguments, session, policy_text, tool_profile)
 
 
 @server.tool()
