@@ -19,8 +19,8 @@ jobs:
         include:
           - os: windows-latest
             python: "3.12"
-          - os: macos-latest
-            python: "3.12"
+          # macOS runs in ci-macos.yml (main + manual): GitHub's macOS runner queue can cancel jobs before they
+          # start, which would mark this workflow, and the README badge, as failing for reasons unrelated to the code.
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-python@v6
