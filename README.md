@@ -45,7 +45,7 @@ Each high or critical finding gets a plain-English guardrail. Raivana compiles i
 evaluates a request from that same identity with three engines:
 
 ```text
-F-012  github (MCP server)  CRITICAL  NHI2:2025 Secret Leakage  ASI03:2026 Identity & Privilege Abuse
+F-012  github (MCP server)  CRITICAL  NHI2:2025 Secret Leakage  ASI03:2026 Identity and Privilege Abuse
        github token stored in plaintext at env.GITHUB_PERSONAL_ACCESS_TOKEN in ~/src/payments-api/.cursor/mcp.json
        guardrail g4  "Plaintext-configured AI agents cannot access anything."
        request: github writes to source_code (a grant it holds)
@@ -94,7 +94,7 @@ Every finding in the JSON output and the report carries its OWASP IDs, and the r
 | Framework | Checked by `raivana audit` | Enforced at runtime by the guard | Not checked automatically |
 |---|---|---|---|
 | [OWASP Non-Human Identities Top 10 (2025)](https://owasp.org/www-project-non-human-identities-top-10/) | NHI1 Improper Offboarding, NHI2 Secret Leakage, NHI3 Vulnerable Third-Party NHI, NHI5 Overprivileged NHI, NHI7 Long-Lived Secrets | | NHI4, NHI6, NHI8, NHI9, NHI10 |
-| [OWASP Top 10 for Agentic Applications (2026)](https://genai.owasp.org/) | ASI02 Tool Misuse, ASI03 Identity & Privilege Abuse, ASI04 Agentic Supply Chain, ASI05 Unexpected Code Execution | ASI01 Agent Goal Hijack (egress after untrusted input), ASI02 | ASI06 to ASI10 |
+| [OWASP Top 10 for Agentic Applications (2026)](https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/) | ASI02 Tool Misuse and Exploitation, ASI03 Identity and Privilege Abuse, ASI04 Agentic Supply Chain Vulnerabilities, ASI05 Unexpected Code Execution (RCE) | ASI01 Agent Goal Hijack (egress after untrusted input), ASI02 | ASI06 to ASI10 |
 
 The mapping is a fixed table in [`src/raivana/nhi/frameworks.py`](src/raivana/nhi/frameworks.py). Only IDs that an
 automated check actually tests are claimed.
