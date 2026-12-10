@@ -35,6 +35,9 @@ jobs:
       - name: Lint
         run: ruff check src tests
       - name: Test (offline - no API key needed)
+        env:
+          # GitHub-hosted runners ship Chrome: the demo-audit PDF tests must run, not skip.
+          RAIVANA_REQUIRE_PDF: "1"
         run: pytest
       - name: Offline evaluation suite
         run: raivana eval --engine rules
@@ -50,8 +53,20 @@ jobs:
           opa check --strict examples/*/*.rego
       - name: Audit report smoke test (includes OASIS XACML schema validation)
         run: raivana report examples/hospital/policy.txt -o hospital-audit.html -n 200
-      - name: NHI access audit demo (offline, headless)
-        run: raivana demo-audit --out nhi-demo --no-open
+      - name: NHI access audit demo (offline, headless, with PDF)
+        run: raivana demo-audit --out nhi-demo --no-open --pdf
+      - name: MCP lethal-trifecta guard demo (offline; fails unless the exfiltration is blocked)
+        run: raivana demo-trifecta --out trifecta-demo
+      - name: Publish the demo audit report
+        if: matrix.os == 'ubuntu-latest' && matrix.python == '3.12'
+        uses: actions/upload-artifact@v4
+        with:
+          name: nhi-demo-audit-report
+          path: |
+            nhi-demo/audit_report.pdf
+            nhi-demo/audit_report.html
+            nhi-demo/audit_report.md
+          if-no-files-found: error
 
   docker:
     runs-on: ubuntu-latest

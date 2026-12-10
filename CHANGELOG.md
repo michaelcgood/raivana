@@ -2,6 +2,31 @@
 
 ## Unreleased
 
+- **OWASP taxonomy mapping.** Every NHI audit finding now carries `check`, `check_params` and `frameworks`, its
+  OWASP Non-Human Identities Top 10 (2025) IDs and, for AI agents and MCP servers, its OWASP Top 10 for Agentic
+  Applications (2026) IDs. The findings schema is now `1.1`; 1.0 files still load and are backfilled. All IDs and
+  titles live in `nhi/frameworks.py`. Reports show badges and a framework coverage summary that marks risks no
+  check covers as *not checked automatically*.
+- **Policy-to-code remediation per finding.** `raivana audit`, `demo-audit` and `report --findings` compile a
+  plain-English guardrail for each high/critical finding with the offline rules engine into Cedar and Rego, analyze
+  the set (redundant guardrails are folded into the rule that covers them), and evaluate a request from the
+  affected identity with the reference PDP, Cedar and OPA. Each finding is marked *verified* only if every
+  available engine denies it by that guardrail. Files go to `remediation_policy/`. The report shows this as new
+  section 5, and the synthetic demo becomes section 6. `raivana audit --no-guardrails` skips the step. Exit codes
+  are unchanged.
+- **`raivana guard` and the MCP lethal-trifecta demo.** `raivana.guard.Guard` checks each agent tool call against a
+  compiled plain-English policy, using session facts `private_data` and `untrusted_input` and the destination
+  taken from the URL. It cross-checks with Cedar and OPA, fails closed when they disagree, and logs every decision
+  with its rule. It is exposed as the `check_tool_call` MCP tool. `raivana demo-trifecta` (or
+  `python examples/mcp_trifecta_demo/run.py`) runs one agent twice: without Raivana it exfiltrates 3 records;
+  with Raivana the egress is denied by rule `r5`. Offline; exits 0 only if the block happened.
+- **Report branding.** The HTML/Markdown NHI report footer reads "Generated locally by Raivana (Apache-2.0,
+  read-only)" plus a contact line for Vector Access Group (`RAIVANA_REPORT_CONTACT_URL`, default
+  https://vectoraccessgroup.com). `--no-branding` on `report` and `demo-audit` removes all vendor branding.
+- README rewritten around the audit, the guardrails and the trifecta demo. The previous long-form README content
+  moved to `docs/guide.md`. Added `docs/assets/sample_audit_report.png` and `scripts/capture_report_png.py`
+  (headless Chrome screenshot, no new dependencies).
+
 - **AI agent & non-human identity access audit** (`raivana.nhi`):
   - `raivana scan` runs read-only collectors for local MCP client configs, AWS IAM, GitHub, Okta and
     Entra ID, and writes a sanitized `nhi_inventory.json`. Secrets are redacted to keyed fingerprints and
@@ -10,7 +35,17 @@
     plus access rules translated by the existing engine, and against a 9-rule offline baseline.
   - `raivana report --findings` renders an executive HTML/Markdown report (blast radius score, top 10,
     violations by clause, 30-day plan). `raivana report <policy>` is unchanged.
-  - `raivana demo-audit [--no-open]` runs the bundled fictional fintech demo.
+  - `raivana demo-audit [--no-open] [--pdf]` runs the bundled fictional fintech demo; `--pdf` also prints
+    `audit_report.pdf`. `tests/test_nhi_pdf.py` validates that PDF (A4 pages, no blank pages, every
+    section and finding present, figures matching `audit_findings.json`, no secrets or browser
+    header/footer). CI requires those tests to run (`RAIVANA_REQUIRE_PDF=1`) and publishes the demo report
+    as the `nhi-demo-audit-report` build artifact. The PDF is now printed by default whenever Chrome,
+    Chromium or Edge is found (`--no-pdf` to skip; `--pdf` makes a missing browser an error).
+  - The demo report gains **5. Policy-to-code & conflict verification**, labeled synthetic: a short
+    bundled access standard (`data/nhi/demo/agent_access_standard.txt`) is compiled by the deterministic
+    rules engine to IR, Cedar and Rego, analyzed like `raivana check` (a planted conflict with its
+    triggering request, and a redundant rule) and verified like `raivana verify` against Cedar and OPA.
+    The compiled files and `policy_proof.json` are written to `policy_code/` in the demo folder.
   - New `aws` extra (boto3).
 
 - `raivana report` and `POST /api/report`: a self-contained HTML audit report (executive summary,

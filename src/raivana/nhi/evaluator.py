@@ -19,6 +19,7 @@ from .. import __version__
 from ..analysis import evaluate
 from ..ir import Operator, Policy
 from .baseline import CHECKS, Ctx, RuleSpec, baseline_rules
+from .frameworks import map_finding
 from .models import AuditFinding, AuditResult, Inventory, NHIEntity, Permission, Severity
 from .policy import ParsedPolicy
 from .redact import assert_clean
@@ -166,7 +167,8 @@ def audit(inventory: Inventory, parsed: ParsedPolicy | None = None, baseline: bo
             source=e.source, entity_type=e.type, clause=spec.statement,
             clause_origin="written_policy" if spec.origin == "written_policy" else "baseline",
             evidence=v.evidence, remediation=v.remediation, remediation_action=v.action,  # type: ignore[arg-type]
-            also_violates=sorted({r["spec"].id for r in rest})))
+            also_violates=sorted({r["spec"].id for r in rest}), check=spec.check, check_params=dict(spec.params),
+            frameworks=map_finding(spec.check, e)))
     access = _access_findings(inventory.entities, parsed) if parsed else []
     access_entities = {a["entity"].id: a for a in access}
     kept = []
@@ -184,7 +186,8 @@ def audit(inventory: Inventory, parsed: ParsedPolicy | None = None, baseline: bo
             clause_origin="written_policy", evidence=a["evidence"],
             remediation=f"Remove or narrow the grant so '{e.name}' can no longer {', '.join(a['actions'][:4])} "
                         "the protected resources (separate read and write identities if both are needed), then "
-                        "re-run the audit.", remediation_action="scope_down", also_violates=a["also"]))
+                        "re-run the audit.", remediation_action="scope_down", also_violates=a["also"],
+            check="access_rule", frameworks=map_finding("access_rule", e)))
     findings.sort(key=lambda f: (-f.severity.rank, f.rule_id.startswith("NHI"), _clause_num(f.rule_id), f.source,
                                  f.entity_name.lower()))
     for i, f in enumerate(findings, 1):

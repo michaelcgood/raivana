@@ -1,0 +1,31 @@
+# Vocabulary for runtime tool-call guardrails (`raivana guard`, `raivana demo-trifecta`).
+# The session attributes are set by the guard from what the agent has already done in this session, so a policy
+# can talk about the "lethal trifecta": private data + untrusted input + a tool that can send data out.
+domain: guard
+keywords: [tool call, mcp tool, egress, exfiltration, untrusted input, prompt injection]
+attributes:
+  - id: untrusted_input
+    category: environment
+    datatype: boolean
+    values:
+      "true": [untrusted input, untrusted content, untrusted external input, external content, prompt injection risk]
+  - id: private_data
+    category: environment
+    datatype: boolean
+    values:
+      "true": [private data, sensitive data, customer data in context, confidential data]
+  - id: destination
+    category: resource
+    values:
+      external: [external destinations, external destination, external domains, external domain, the internet,
+                 external endpoints, external endpoint, outside the company]
+      internal: [internal destinations, internal destination, internal channels, internal endpoints]
+  - id: type
+    category: resource
+    values:
+      customer_record: [customer records, customer record, customer data, crm records]
+      web_page: [web pages, web page, websites, urls]
+      message: [messages, message, notifications]
+actions:
+  fetch: [fetch, browse, download from]
+  send: [send, post, upload, transmit, exfiltrate]

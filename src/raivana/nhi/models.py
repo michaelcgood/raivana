@@ -13,7 +13,8 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, Field
 
-SCHEMA_VERSION = "1.0"
+SCHEMA_VERSION = "1.0"  # inventory
+FINDINGS_SCHEMA_VERSION = "1.1"  # 1.1: findings carry check, check_params and frameworks (all optional)
 
 Source = Literal["aws", "github", "okta", "entra", "mcp", "manual"]
 # Role is what the written policy talks about ("AI agents", "service accounts", ...).
@@ -137,6 +138,14 @@ class Inventory(BaseModel):
             return cls.model_validate_json(fh.read())
 
 
+class FrameworkRef(BaseModel):
+    """A framework control a finding maps to, e.g. OWASP NHI Top 10 `NHI5:2025` (see nhi/frameworks.py)."""
+
+    framework: str  # owasp-nhi-2025 | owasp-agentic-2026
+    id: str
+    title: str
+
+
 class AuditFinding(BaseModel):
     id: str
     rule_id: str  # e.g. "NHI-B03" (baseline) or "P4" (written policy clause 4)
@@ -153,6 +162,9 @@ class AuditFinding(BaseModel):
     remediation_action: Literal["revoke", "rotate", "assign_owner", "scope_down", "pin", "move_to_vault", "set_expiry",
                                 "review"]
     also_violates: list[str] = Field(default_factory=list)  # other rule ids covering the same issue
+    check: str | None = None  # the check that produced it (baseline.CHECKS key, or "access_rule"); None in 1.0 files
+    check_params: dict[str, Any] = Field(default_factory=dict)  # e.g. {"days": 90}
+    frameworks: list[FrameworkRef] = Field(default_factory=list)  # OWASP NHI / Agentic Top 10 mapping
 
 
 class PolicyClause(BaseModel):
@@ -164,7 +176,7 @@ class PolicyClause(BaseModel):
 
 
 class AuditResult(BaseModel):
-    schema_version: str = SCHEMA_VERSION
+    schema_version: str = FINDINGS_SCHEMA_VERSION
     generated_at: _dt.datetime
     generator: str
     organization: str | None = None
