@@ -1,6 +1,7 @@
 """MCP config discovery and parsing across Claude Desktop, Claude Code, Cursor and VS Code formats."""
 
 import json
+from pathlib import Path
 
 import pytest
 
@@ -109,6 +110,12 @@ def test_package_spec(command, args, pinned):
     assert mcp.package_spec(command, args)[2] is pinned
 
 
+def test_display_path_is_posix_and_home_relative():
+    assert mcp._display_path("C:\\Users\\dana\\.cursor\\mcp.json", Path("C:\\Users\\dana")) == "~/.cursor/mcp.json"
+    assert mcp._display_path("/home/dana/x/.mcp.json", Path("/home/dana")) == "~/x/.mcp.json"
+    assert mcp._display_path("/home/danaX/.mcp.json", Path("/home/dana")) == "/home/danaX/.mcp.json"
+
+
 def test_jsonc_and_bad_files(tmp_path):
     assert mcp.strip_jsonc('{"a": "http://x//y", /* c */ "b": [1,2,],}') == '{"a": "http://x//y",  "b": [1,2]}'
     proj = tmp_path / "p"
@@ -119,4 +126,4 @@ def test_jsonc_and_bad_files(tmp_path):
 
 def test_windows_appdata_paths(tmp_path):
     locs = mcp.config_locations(tmp_path, (), appdata=tmp_path / "AppData/Roaming")
-    assert any(str(loc.path).endswith("Roaming/Claude/claude_desktop_config.json") for loc in locs)
+    assert any(loc.path.as_posix().endswith("Roaming/Claude/claude_desktop_config.json") for loc in locs)

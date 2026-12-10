@@ -264,8 +264,11 @@ def _looks_path(a: str) -> bool:
 
 
 def _display_path(p: str, home: Path) -> str:
-    hs = str(home)
-    return "~" + p[len(hs):] if hs and p.startswith(hs) else p
+    """Home-relative, forward-slash form (~/...), identical on macOS, Linux and Windows inventories."""
+    q, hs = p.replace("\\", "/"), str(home).replace("\\", "/").rstrip("/")
+    if hs and (q == hs or q.startswith(hs + "/")):
+        return "~" + q[len(hs):]
+    return q
 
 
 def _is_broad(p: str, home: Path) -> bool:
