@@ -9,6 +9,7 @@ from typing import Any
 
 import click
 from rich.console import Console
+from rich.markup import escape
 from rich.panel import Panel
 from rich.syntax import Syntax
 from rich.table import Table
@@ -448,9 +449,12 @@ def verify(policy: str, n: int, seed: int) -> None:
               help="Client attribute dictionary YAML (repeatable); its synonyms override the bundled ones.")
 @click.option("-n", "--requests", "n", default=300, show_default=True, help="Randomized verification requests.")
 @click.option("--seed", default=7, show_default=True)
+@click.option("--no-branding", is_flag=True,
+              help="With --findings: remove Vector Access Group branding and the contact footer.")
 def report(source: str | None, findings_file: str | None, out_format: str, out: str | None, pdf: str | None,
            json_out: str | None, title: str | None, prepared_for: str | None, engine: str, model: str | None,
-           provider: str | None, policy_id: str | None, dictionaries: tuple[str, ...], n: int, seed: int) -> None:
+           provider: str | None, policy_id: str | None, dictionaries: tuple[str, ...], n: int, seed: int,
+           no_branding: bool) -> None:
     """Run translate + check + verify on SOURCE and export a client-ready HTML (and PDF) audit report.
 
     SOURCE is policy text (.txt/.md) or a reviewed policy file (.raivana.json). With --findings, render the
@@ -461,11 +465,14 @@ def report(source: str | None, findings_file: str | None, out_format: str, out: 
     raivana report policy.txt -o audit.html --pdf audit.pdf
     raivana report --findings audit_findings.json --out audit_report.html
     raivana report --findings audit_findings.json --format md --out audit_report.md
+    raivana report --findings audit_findings.json --no-branding   # neutral open-source attribution only
+
+    The footer's contact link is $RAIVANA_REPORT_CONTACT_URL (default https://vectoraccessgroup.com).
     """
     if findings_file:
         if source:
             raise click.UsageError("pass either SOURCE (policy audit) or --findings (NHI audit), not both")
-        target = _nhi_report(findings_file, out, out_format, prepared_for)
+        target = _nhi_report(findings_file, out, out_format, prepared_for, branding=not no_branding)
         if pdf:
             from .report import html_to_pdf
 
@@ -728,13 +735,18 @@ COLLECTOR_FLAGS = ("mcp", "aws", "github", "okta", "entra")
 
 
 def _nhi_report(findings_file: str, out: str | None, fmt: str, prepared_for: str | None,
-                proof: dict[str, Any] | None = None) -> Path:
+                proof: dict[str, Any] | None = None, remediation: dict[str, Any] | None = None,
+                branding: bool = True, guardrails: bool = True) -> Path:
     from .nhi.models import AuditResult
+    from .nhi.proof import build_remediation
     from .nhi.redact import MARKER_RE, find_secrets
     from .nhi.report import render_html, render_markdown
 
     result = AuditResult.load(findings_file)
-    text = render_html(result, prepared_for, proof) if fmt == "html" else render_markdown(result, prepared_for, proof)
+    if remediation is None and guardrails:
+        remediation = build_remediation(result)
+    render = render_html if fmt == "html" else render_markdown
+    text = render(result, prepared_for, proof, remediation, branding)
     if find_secrets(MARKER_RE.sub("", text)):
         raise click.ClickException("Refusing to write the report: it appears to contain an unredacted secret. "
                                    "Nothing was written. Please report this as a Raivana bug.")
@@ -743,6 +755,28 @@ def _nhi_report(findings_file: str, out: str | None, fmt: str, prepared_for: str
     target.write_text(text, encoding="utf-8")
     console.print(f"[green]wrote[/] {target}  ({len(result.findings)} findings, {len(result.entities)} identities)")
     return target
+
+
+def _print_guardrails(rem: dict[str, Any] | None, where: Path | None) -> None:
+    """One panel showing the policy-to-code step: plain English -> Cedar/Rego -> verified block per finding."""
+    if not rem:
+        console.print("[dim]no high/critical findings: no remediation guardrails to compile[/]")
+        return
+    c, total = rem["counts"], len(rem["findings"])
+    engines = ", ".join(["Raivana PDP"] + [name for key, name in (("cedar", "Cedar"), ("rego", "OPA"))
+                                           if rem["engines"][key] == "ok"])
+    conflicts = sum(a["kind"] == "conflict" for a in rem["analysis"])
+    style = "green" if c["verified"] == total else "red"
+    lines = [f"[bold]{len(rem['rules'])}[/] plain-English guardrails compiled offline to Cedar + Rego  |  "
+             f"[{style}]{c['verified']}/{total}[/] high/critical findings verified blocked ({engines})  |  "
+             f"{conflicts} conflicts"]
+    for g in rem["rules"][:4]:
+        mark = "[green]verified[/]" if g["status"] == "verified" else f"[red]{g['status']}[/]"
+        lines.append(f"  {g['id']:<4} {mark}  \"{escape(g['statement'])}\"  ({len(g['findings'])} finding{'s' * (len(g['findings']) != 1)})")
+    if len(rem["rules"]) > 4:
+        lines.append(f"  ... and {len(rem['rules']) - 4} more" + (f" in {where}" if where else ""))
+    console.print(Panel(Text.from_markup("\n".join(lines)), title="Policy-to-code remediation (deterministic)",
+                        border_style="green" if c["verified"] == total else "red"))
 
 
 def _print_audit_summary(result: Any) -> None:
@@ -850,9 +884,11 @@ def scan(c_mcp: bool, c_aws: bool, c_github: bool, c_okta: bool, c_entra: bool, 
 @click.option("--as-of", default=None, help="Evaluate ages against this date (YYYY-MM-DD) instead of today.")
 @click.option("--fail-on", type=click.Choice(["none", "critical", "high", "medium"]), default="none",
               show_default=True, help="Exit 1 if any finding is at or above this severity (for CI).")
+@click.option("--no-guardrails", is_flag=True,
+              help="Skip compiling remediation guardrails (Cedar/Rego) for high/critical findings.")
 def audit(policy_file: str | None, inventory_file: str, out: str, engine: str, model: str | None,
           provider: str | None, dictionaries: tuple[str, ...], no_baseline: bool, as_of: str | None,
-          fail_on: str) -> None:
+          fail_on: str, no_guardrails: bool) -> None:
     """Check an NHI inventory against a written AI/NHI policy plus the baseline ruleset.
 
     \b
@@ -883,6 +919,14 @@ def audit(policy_file: str | None, inventory_file: str, out: str, engine: str, m
     result = run_audit(inv, parsed, baseline=not no_baseline, as_of=when, policy_file=policy_file)
     _print_audit_summary(result)
     path = write_json(result, out, "audit findings")
+    if not no_guardrails:
+        from .nhi.proof import build_remediation
+
+        code_dir = Path(path).parent / "remediation_policy"
+        rem = build_remediation(result, code_dir)
+        if rem:
+            (code_dir / "remediation_proof.json").write_text(json.dumps(rem, indent=2), encoding="utf-8")
+        _print_guardrails(rem, code_dir if rem else None)
     console.print(f"[green]wrote[/] {path}. Next: raivana report --findings {path} --out audit_report.html")
     rank = {"critical": 4, "high": 3, "medium": 2}.get(fail_on)
     sys.exit(1 if rank and any(f.severity.rank >= rank for f in result.findings) else 0)
@@ -897,13 +941,16 @@ def audit(policy_file: str | None, inventory_file: str, out: str, engine: str, m
 @click.option("--pdf/--no-pdf", "pdf", default=None,
               help="Print audit_report.pdf. Default: yes when a local Chrome, Chromium or Edge is found "
                    "(set RAIVANA_CHROME to pick one); --pdf makes a missing browser an error.")
-def demo_audit(outdir: str, out_format: str, no_open: bool, prepared_for: str | None, pdf: bool | None) -> None:
+@click.option("--no-branding", is_flag=True, help="Remove Vector Access Group branding and the contact footer.")
+def demo_audit(outdir: str, out_format: str, no_open: bool, prepared_for: str | None, pdf: bool | None,
+               no_branding: bool) -> None:
     """Run the full NHI audit on the bundled fictional fintech and open the report (offline, seconds).
 
     \b
     raivana demo-audit                 # writes ./raivana-nhi-demo/ and opens audit_report.html
     raivana demo-audit --no-open       # CI / headless
     raivana demo-audit --no-pdf        # skip audit_report.pdf (written by default when Chrome/Edge is found)
+    raivana demo-audit --no-branding   # neutral open-source attribution only
     """
     import os
     import webbrowser
@@ -913,7 +960,7 @@ def demo_audit(outdir: str, out_format: str, no_open: bool, prepared_for: str | 
     from .nhi.evaluator import write_json
     from .nhi.models import Inventory
     from .nhi.policy import parse_policy
-    from .nhi.proof import build_proof
+    from .nhi.proof import build_proof, build_remediation
 
     if pdf is None:  # auto: print the PDF whenever we can, never fail the demo over it
         from .report import find_browser
@@ -934,12 +981,17 @@ def demo_audit(outdir: str, out_format: str, no_open: bool, prepared_for: str | 
     result = run_audit(inv, parsed, as_of=inv.generated_at, policy_file="ai_access_policy.md")
     _print_audit_summary(result)
     findings = write_json(result, out / "audit_findings.json", "audit findings")
+    rem = build_remediation(result, out / "remediation_policy")
+    if rem:
+        (out / "remediation_policy" / "remediation_proof.json").write_text(json.dumps(rem, indent=2), encoding="utf-8")
+    _print_guardrails(rem, out / "remediation_policy")
     proof = build_proof((demo / "agent_access_standard.txt").read_text(encoding="utf-8"), "qf-agent-access",
                         out / "policy_code")
     (out / "policy_code" / "policy_proof.json").write_text(json.dumps(proof, indent=2), encoding="utf-8")
     console.print(f"[green]wrote[/] {out / 'policy_code'}  (synthetic policy-to-code & conflict verification: "
                   f"{len(proof['rules'])} rules, {len(proof['findings'])} findings)")
-    targets = [_nhi_report(str(findings), str(out / f"audit_report.{fmt}"), fmt, prepared_for, proof)
+    targets = [_nhi_report(str(findings), str(out / f"audit_report.{fmt}"), fmt, prepared_for, proof, rem,
+                           branding=not no_branding)
                for fmt in (["html", "md"] if out_format == "both" else [out_format])]
     html_report = next((t for t in targets if t.suffix == ".html"), None)
     if pdf and html_report:
@@ -955,6 +1007,31 @@ def demo_audit(outdir: str, out_format: str, no_open: bool, prepared_for: str | 
     elif html_report:
         hint = "" if pdf else " (Print > Save as PDF for a PDF)"
         console.print(f"[dim]open {html_report.resolve()} in a browser{hint}[/]")
+
+
+@main.command("demo-trifecta")
+@click.option("-o", "--out", "outdir", default="raivana-trifecta-demo", show_default=True,
+              type=click.Path(file_okay=False), help="Folder for the policy code, guard log and egress sink files.")
+@click.option("--policy", "policy_file", default=None, type=click.Path(exists=True, dir_okay=False),
+              help="Plain-English guard policy (default: the bundled trifecta policy).")
+@click.option("--json", "as_json", is_flag=True, help="Print the full result as JSON instead of the terminal view.")
+def demo_trifecta(outdir: str, policy_file: str | None, as_json: bool) -> None:
+    """Run the MCP "lethal trifecta" demo: one agent, twice, without and with Raivana's tool-call guard.
+
+    Offline and deterministic. Exit 0 when the guarded run blocked the exfiltration, 1 otherwise.
+
+    \b
+    raivana demo-trifecta
+    raivana demo-trifecta --policy my_guard_policy.txt
+    """
+    from .trifecta import render, run
+
+    res = run(outdir, Path(policy_file).read_text(encoding="utf-8") if policy_file else None)
+    if as_json:
+        click.echo(json.dumps(res, indent=2))
+    else:
+        render(res, console)
+    sys.exit(0 if res["exfiltrated_with"] == 0 and res["exfiltrated_without"] > 0 else 1)
 
 
 if __name__ == "__main__":  # pragma: no cover

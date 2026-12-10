@@ -441,10 +441,11 @@ def test_demo_audit_policy_to_code_proof(tmp_path):
         if v["available"]:
             assert v["checked"] == proof["requests"] == 300
     html = (tmp_path / "audit_report.html").read_text()
-    assert "5. Policy-to-code &amp; conflict verification" in html and "SYNTHETIC DEMO" in html
-    assert html.index("30-day remediation plan") < html.index("Policy-to-code") < html.index("Appendix")
+    assert "6. Policy-to-code &amp; conflict verification" in html and "SYNTHETIC DEMO" in html
+    assert html.index("30-day remediation plan") < html.index("5. Remediation policy-as-code") \
+        < html.index("6. Policy-to-code") < html.index("Appendix")
     md = (tmp_path / "audit_report.md").read_text()
-    assert "## 5. Policy-to-code & conflict verification (SYNTHETIC DEMO)" in md and "Concrete request" in md
+    assert "## 6. Policy-to-code & conflict verification (SYNTHETIC DEMO)" in md and "Concrete request" in md
     # the report's reproduce commands work on the written files
     ir = str(code / "qf-agent-access.raivana.json")
     chk = CliRunner().invoke(main, ["check", ir])

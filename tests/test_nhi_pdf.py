@@ -22,7 +22,8 @@ from raivana.report import find_browser
 REQUIRE_PDF = os.environ.get("RAIVANA_REQUIRE_PDF") == "1"
 A4_PT = (595.0, 842.0)
 SECTIONS = ("1. Executive summary", "2. Top 10 highest-risk", "3. Policy vs. reality",
-            "4. 30-day remediation plan", "5. Policy-to-code", "Appendix")
+            "4. 30-day remediation plan", "5. Remediation policy-as-code", "6. Policy-to-code",
+            "Appendix")
 
 
 def _unavailable(reason: str):
