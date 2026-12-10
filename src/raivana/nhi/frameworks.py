@@ -3,7 +3,7 @@
 Two frameworks:
 
 * OWASP Non-Human Identities Top 10 (2025), https://owasp.org/www-project-non-human-identities-top-10/
-* OWASP Top 10 for Agentic Applications (2026), https://genai.owasp.org/ (Agentic Security Initiative, "ASI")
+* OWASP Top 10 for Agentic Applications (2026), https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/ (Agentic Security Initiative, "ASI")
 
 Each audit check maps to the NHI risks it detects, and, when the identity is an AI agent or MCP server, to the
 agentic risks it detects. The mapping is fixed and has no inputs other than the check, the entity and its flags,
@@ -27,7 +27,7 @@ FRAMEWORK_NAMES = {
 }
 FRAMEWORK_URLS = {
     OWASP_NHI: "https://owasp.org/www-project-non-human-identities-top-10/",
-    OWASP_AGENTIC: "https://genai.owasp.org/",
+    OWASP_AGENTIC: "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/",
 }
 
 NHI_TOP10: dict[str, str] = {
@@ -45,10 +45,10 @@ NHI_TOP10: dict[str, str] = {
 
 AGENTIC_TOP10: dict[str, str] = {
     "ASI01:2026": "Agent Goal Hijack",
-    "ASI02:2026": "Tool Misuse & Exploitation",
-    "ASI03:2026": "Identity & Privilege Abuse",
+    "ASI02:2026": "Tool Misuse and Exploitation",
+    "ASI03:2026": "Identity and Privilege Abuse",
     "ASI04:2026": "Agentic Supply Chain Vulnerabilities",
-    "ASI05:2026": "Unexpected Code Execution",
+    "ASI05:2026": "Unexpected Code Execution (RCE)",
     "ASI06:2026": "Memory & Context Poisoning",
     "ASI07:2026": "Insecure Inter-Agent Communication",
     "ASI08:2026": "Cascading Failures",
