@@ -47,6 +47,7 @@ raivana = "raivana.cli:main"
 
 [project.urls]
 Homepage = "https://github.com/michaelcgood/raivana"
+"Sample report" = "https://michaelcgood.github.io/raivana/"
 Patent = "https://patents.google.com/patent/US10606957B1/en"
 "Commercial support" = "https://vectoraccessgroup.com"
 
