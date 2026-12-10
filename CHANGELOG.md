@@ -26,6 +26,12 @@
 - README rewritten around the audit, the guardrails and the trifecta demo. The previous long-form README content
   moved to `docs/guide.md`. Added `docs/assets/sample_audit_report.png` and `scripts/capture_report_png.py`
   (headless Chrome screenshot, no new dependencies).
+- **Hosted sample report** at https://michaelcgood.github.io/raivana/: the sample audit report (HTML, PDF, unbranded), the findings JSON, the
+  compiled Cedar/Rego guardrails with their proof, and the trifecta transcript and logs, rebuilt from source by
+  `scripts/build_site.py` on every push to `main` (`.github/workflows/pages.yml`). The build fails if the committed
+  sample no longer matches `raivana demo-audit` or a landing-page link is broken; CI builds it on every PR.
+- PDF export retries once without Chrome's sandbox on Linux hosts that disallow it (Ubuntu 24.04+ runners), and its
+  error shows Chrome's fatal line instead of a crash dump.
 
 - **AI agent & non-human identity access audit** (`raivana.nhi`):
   - `raivana scan` runs read-only collectors for local MCP client configs, AWS IAM, GitHub, Okta and

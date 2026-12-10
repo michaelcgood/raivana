@@ -17,11 +17,12 @@ checks those rules for conflicts and verifies the generated Cedar and Rego again
 them to audit what your service accounts, API keys and AI agents can actually do, and to block agent tool calls
 that would leak data.
 
-[![Sample NHI & AI agent access audit report](docs/assets/sample_audit_report.png)](examples/nhi_demo/sample_audit_report.html)
+[![Sample NHI & AI agent access audit report](docs/assets/sample_audit_report.png)](https://michaelcgood.github.io/raivana/sample_audit_report.html)
 
 <sub>Unedited output of `raivana demo-audit` on a fictional fintech:
-[open the full HTML report](examples/nhi_demo/sample_audit_report.html). 30 identities, 70 findings mapped to
-OWASP, and 62 high/critical findings, each blocked by a compiled guardrail that Cedar and OPA both verify.</sub>
+[open the full report in your browser](https://michaelcgood.github.io/raivana/sample_audit_report.html) ([PDF](https://michaelcgood.github.io/raivana/sample_audit_report.pdf),
+[every file behind it](https://michaelcgood.github.io/raivana/)). 30 identities, 70 findings mapped to OWASP, and 62 high/critical findings, each
+blocked by a compiled guardrail that Cedar and OPA both verify.</sub>
 
 ## Quickstart: three commands, read-only, no API key
 
@@ -85,7 +86,8 @@ and has an **over-scoped NHI credential** that can send data anywhere. The same 
 contains untrusted input and private data."* Each call is decided by Raivana's decision point and cross-checked
 with Cedar and OPA; if they disagree, the call is refused. The same check is available to any agent as the
 `check_tool_call` MCP tool (`claude mcp add raivana -- raivana mcp`). Details:
-[examples/mcp_trifecta_demo/](examples/mcp_trifecta_demo/).
+[examples/mcp_trifecta_demo/](examples/mcp_trifecta_demo/), or read the
+[full transcript, guard log and compiled policy](https://michaelcgood.github.io/raivana/#mcp-lethal-trifecta-blocked) online.
 
 ## OWASP NHI & Agentic Top 10 coverage
 
