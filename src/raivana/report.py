@@ -22,6 +22,7 @@ import json
 import os
 import shutil
 import subprocess
+import sys
 import tempfile
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
@@ -664,12 +665,33 @@ def html_to_pdf(html_path: str | os.PathLike[str], pdf_path: str | os.PathLike[s
                            "and use Print > Save as PDF, or set RAIVANA_CHROME to the browser executable.")
     src = Path(html_path).resolve()
     out = Path(pdf_path).resolve()
-    with tempfile.TemporaryDirectory() as profile:
-        proc = subprocess.run([browser, "--headless=new", "--disable-gpu", "--no-first-run", "--no-default-browser-check",
-                               f"--user-data-dir={profile}", "--no-pdf-header-footer", "--print-to-pdf-no-header",
-                               "--run-all-compositor-stages-before-draw", "--virtual-time-budget=2000",
-                               f"--print-to-pdf={out}", src.as_uri()],
-                              capture_output=True, text=True, timeout=120)
-    if not out.is_file() or out.stat().st_size == 0:
-        raise RuntimeError(f"PDF export failed: {proc.stderr.strip()[-500:]}")
+    def _print(extra: tuple[str, ...] = ()) -> subprocess.CompletedProcess[str]:
+        with tempfile.TemporaryDirectory() as profile:
+            return subprocess.run([browser, "--headless=new", "--disable-gpu", "--no-first-run",
+                                   "--no-default-browser-check", *extra,
+                                   f"--user-data-dir={profile}", "--no-pdf-header-footer", "--print-to-pdf-no-header",
+                                   "--run-all-compositor-stages-before-draw", "--virtual-time-budget=2000",
+                                   f"--print-to-pdf={out}", src.as_uri()],
+                                  capture_output=True, text=True, timeout=120)
+
+    def _ok() -> bool:
+        return out.is_file() and out.stat().st_size > 0
+
+    proc = _print()
+    if not _ok() and sys.platform.startswith("linux"):
+        # Chrome's sandbox needs unprivileged user namespaces, which some Linux hosts (Ubuntu 24.04+ AppArmor,
+        # containers, CI runners) disallow, and Chrome then aborts. The page is our own local report file, so
+        # retry once without the sandbox rather than fail.
+        proc = _print(("--no-sandbox",))
+    if not _ok():
+        raise RuntimeError(f"PDF export failed: {_chrome_error(proc.stderr)}")
     return out
+
+
+def _chrome_error(stderr: str) -> str:
+    """The first FATAL/ERROR line Chrome printed (a crash dump's tail hides the cause), else the stderr tail."""
+    lines = [ln.strip() for ln in (stderr or "").splitlines() if ln.strip()]
+    for ln in lines:
+        if "FATAL" in ln or ":ERROR:" in ln:
+            return ln[:500]
+    return "\n".join(lines)[-500:] or "browser exited without writing the PDF"

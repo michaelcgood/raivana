@@ -130,3 +130,45 @@ def test_demo_audit_pdf_without_browser_fails_cleanly(tmp_path, monkeypatch):
     assert res.exit_code == 1 and "No Chrome, Chromium or Edge found" in res.output
     assert (tmp_path / "audit_report.html").is_file(), "the HTML report is still written"
     assert not (tmp_path / "audit_report.pdf").exists()
+
+
+# --- html_to_pdf without a browser: sandbox fallback and error text (runs on every OS) ---
+
+def _fake_chrome(monkeypatch, *, writes_when):
+    """Stand in for Chrome: write the PDF only when `writes_when(args)` holds; record every invocation."""
+    import subprocess
+
+    from raivana import report as rep
+
+    calls = []
+
+    def run(args, **kw):
+        calls.append(args)
+        if writes_when(args):
+            out = next(a.split("=", 1)[1] for a in args if a.startswith("--print-to-pdf="))
+            with open(out, "wb") as fh:
+                fh.write(b"%PDF-1.4\n")
+            return subprocess.CompletedProcess(args, 0, "", "")
+        return subprocess.CompletedProcess(args, 1, "", "[1:1:FATAL:zygote_host_impl_linux.cc(128)] No usable "
+                                           "sandbox!\nReceived signal 6\n r8: 0000 r9: 0000\n" + "x: 00\n" * 200)
+
+    monkeypatch.setattr(rep.subprocess, "run", run)
+    return rep, calls
+
+
+def test_pdf_export_retries_without_sandbox_on_linux(tmp_path, monkeypatch):
+    rep, calls = _fake_chrome(monkeypatch, writes_when=lambda a: "--no-sandbox" in a)
+    monkeypatch.setattr(rep.sys, "platform", "linux")
+    (tmp_path / "r.html").write_text("<p>x</p>")
+    out = rep.html_to_pdf(tmp_path / "r.html", tmp_path / "r.pdf", browser="chrome")
+    assert out.read_bytes().startswith(b"%PDF")
+    assert len(calls) == 2 and "--no-sandbox" not in calls[0] and "--no-sandbox" in calls[1]
+
+
+def test_pdf_export_keeps_the_sandbox_elsewhere_and_reports_the_fatal_line(tmp_path, monkeypatch):
+    rep, calls = _fake_chrome(monkeypatch, writes_when=lambda a: False)
+    monkeypatch.setattr(rep.sys, "platform", "darwin")
+    (tmp_path / "r.html").write_text("<p>x</p>")
+    with pytest.raises(RuntimeError, match="No usable sandbox"):
+        rep.html_to_pdf(tmp_path / "r.html", tmp_path / "r.pdf", browser="chrome")
+    assert len(calls) == 1 and "--no-sandbox" not in calls[0]
