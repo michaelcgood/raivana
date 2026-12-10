@@ -727,13 +727,14 @@ SEV_STYLE = {"CRITICAL": "bold white on red", "HIGH": "bold red", "MEDIUM": "yel
 COLLECTOR_FLAGS = ("mcp", "aws", "github", "okta", "entra")
 
 
-def _nhi_report(findings_file: str, out: str | None, fmt: str, prepared_for: str | None) -> Path:
+def _nhi_report(findings_file: str, out: str | None, fmt: str, prepared_for: str | None,
+                proof: dict[str, Any] | None = None) -> Path:
     from .nhi.models import AuditResult
     from .nhi.redact import MARKER_RE, find_secrets
     from .nhi.report import render_html, render_markdown
 
     result = AuditResult.load(findings_file)
-    text = render_html(result, prepared_for) if fmt == "html" else render_markdown(result, prepared_for)
+    text = render_html(result, prepared_for, proof) if fmt == "html" else render_markdown(result, prepared_for, proof)
     if find_secrets(MARKER_RE.sub("", text)):
         raise click.ClickException("Refusing to write the report: it appears to contain an unredacted secret. "
                                    "Nothing was written. Please report this as a Raivana bug.")
@@ -893,12 +894,16 @@ def audit(policy_file: str | None, inventory_file: str, out: str, engine: str, m
 @click.option("--format", "out_format", type=click.Choice(["html", "md", "both"]), default="both", show_default=True)
 @click.option("--no-open", is_flag=True, help="Do not open the report in a browser (CI / headless).")
 @click.option("--prepared-for", default=None, help="Override the client name on the report.")
-def demo_audit(outdir: str, out_format: str, no_open: bool, prepared_for: str | None) -> None:
+@click.option("--pdf/--no-pdf", "pdf", default=None,
+              help="Print audit_report.pdf. Default: yes when a local Chrome, Chromium or Edge is found "
+                   "(set RAIVANA_CHROME to pick one); --pdf makes a missing browser an error.")
+def demo_audit(outdir: str, out_format: str, no_open: bool, prepared_for: str | None, pdf: bool | None) -> None:
     """Run the full NHI audit on the bundled fictional fintech and open the report (offline, seconds).
 
     \b
     raivana demo-audit                 # writes ./raivana-nhi-demo/ and opens audit_report.html
     raivana demo-audit --no-open       # CI / headless
+    raivana demo-audit --no-pdf        # skip audit_report.pdf (written by default when Chrome/Edge is found)
     """
     import os
     import webbrowser
@@ -908,7 +913,16 @@ def demo_audit(outdir: str, out_format: str, no_open: bool, prepared_for: str | 
     from .nhi.evaluator import write_json
     from .nhi.models import Inventory
     from .nhi.policy import parse_policy
+    from .nhi.proof import build_proof
 
+    if pdf is None:  # auto: print the PDF whenever we can, never fail the demo over it
+        from .report import find_browser
+
+        pdf = out_format != "md" and find_browser() is not None
+        if not pdf and out_format != "md":
+            console.print("[dim]no Chrome, Chromium or Edge found: skipping audit_report.pdf[/]")
+    if pdf and out_format == "md":
+        raise click.UsageError("--pdf is printed from the HTML report: use --format html or both")
     demo = resources.files("raivana") / "data" / "nhi" / "demo"
     policy_text = (demo / "ai_access_policy.md").read_text(encoding="utf-8")
     inv = Inventory.model_validate_json((demo / "sample_nhi_inventory.json").read_text(encoding="utf-8"))
@@ -920,14 +934,27 @@ def demo_audit(outdir: str, out_format: str, no_open: bool, prepared_for: str | 
     result = run_audit(inv, parsed, as_of=inv.generated_at, policy_file="ai_access_policy.md")
     _print_audit_summary(result)
     findings = write_json(result, out / "audit_findings.json", "audit findings")
-    targets = [_nhi_report(str(findings), str(out / f"audit_report.{fmt}"), fmt, prepared_for)
+    proof = build_proof((demo / "agent_access_standard.txt").read_text(encoding="utf-8"), "qf-agent-access",
+                        out / "policy_code")
+    (out / "policy_code" / "policy_proof.json").write_text(json.dumps(proof, indent=2), encoding="utf-8")
+    console.print(f"[green]wrote[/] {out / 'policy_code'}  (synthetic policy-to-code & conflict verification: "
+                  f"{len(proof['rules'])} rules, {len(proof['findings'])} findings)")
+    targets = [_nhi_report(str(findings), str(out / f"audit_report.{fmt}"), fmt, prepared_for, proof)
                for fmt in (["html", "md"] if out_format == "both" else [out_format])]
     html_report = next((t for t in targets if t.suffix == ".html"), None)
+    if pdf and html_report:
+        from .report import html_to_pdf
+
+        try:
+            console.print(f"[green]wrote[/] {html_to_pdf(html_report, out / 'audit_report.pdf')}")
+        except RuntimeError as e:
+            raise click.ClickException(str(e)) from e
     headless = no_open or bool(os.environ.get("CI")) or not sys.stdout.isatty()
     if html_report and not headless:
         webbrowser.open(html_report.resolve().as_uri())
     elif html_report:
-        console.print(f"[dim]open {html_report.resolve()} in a browser (Print > Save as PDF for a PDF)[/]")
+        hint = "" if pdf else " (Print > Save as PDF for a PDF)"
+        console.print(f"[dim]open {html_report.resolve()} in a browser{hint}[/]")
 
 
 if __name__ == "__main__":  # pragma: no cover

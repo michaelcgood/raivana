@@ -57,13 +57,19 @@ word-break:break-all}
 .note{color:var(--muted);font-size:12px}
 .callout{border-left:4px solid var(--medium);background:#fff8eb;padding:9px 13px;border-radius:4px;font-size:12.5px;
 margin:10px 0}
+.badge.syn{background:#6d3fb2}
+pre{font:10.5px/1.45 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:#f3f5f8;border:1px solid var(--line);
+border-radius:6px;padding:8px 10px;margin:4px 0 10px;white-space:pre-wrap;word-break:break-word;break-inside:avoid}
+.code3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.code3>div{break-inside:avoid}.code3 .l{font-size:11px;font-weight:700;
+color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.ok{color:var(--ok);font-weight:700}.bad{color:var(--high);font-weight:700}
 footer{margin-top:38px;color:var(--muted);font-size:11px;border-top:1px solid var(--line);padding-top:10px;
 display:flex;justify-content:space-between;gap:20px}
 @page{size:A4;margin:14mm 12mm}
 @media print{main{padding:0 0 20px;max-width:none}.brandbar{margin:0;padding:10px 14px}
 h2{break-after:avoid}.pb{break-before:page}a{color:inherit;text-decoration:none}}
 @media (max-width:760px){main{padding:0 16px 40px}.brandbar{margin:0 -16px;padding:10px 16px}
-.exec{grid-template-columns:1fr}.tiles{grid-template-columns:repeat(2,1fr)}table{font-size:12px}}
+.exec{grid-template-columns:1fr}.code3{grid-template-columns:1fr}.tiles{grid-template-columns:repeat(2,1fr)}table{font-size:12px}}
 </style></head><body><main>
 <div class="brandbar"><b>Vector Access Group</b><span>AI Agent &amp; Non-Human Identity Access Audit</span></div>
 <div class="cover"><div class="eyebrow">AI Agent &amp; NHI Access Audit</div>
@@ -320,7 +326,76 @@ x privilege factor (admin 1.0, write 0.9, read 0.8).</p><h2 class="pb">3. Policy
 <div class="sub">Entra ID &middot; service principal</div></td>
 <td><span class="badge low">LOW</span></td><td><ul class="ev"><li>client secret x7P... expired 2026-09-30 but is still attached.</li></ul></td></tr></tbody></table></div></section><h2 class="pb">4. 30-day remediation plan</h2><p class="note">Every finding appears exactly once, in the earliest week it belongs to. Owners are the recorded owner where one exists; otherwise the platform owner for that source must assign one.</p><div class="week"><h3>Week 1 (days 1-7)</h3><div class="goal">Contain exposed and critical access</div><div class="act"><b>Revoke &amp; move to vault</b> 3: github <span class="sub">(F-012)</span>, ledger-postgres <span class="sub">(F-013)</span>, stripe <span class="sub">(F-014)</span></div><div class="act"><b>Assign owner</b> 5: prod-deploy-admin <span class="sub">(F-001)</span>, endpoint-automation <span class="sub">(F-002)</span>, hr-sync-service <span class="sub">(F-003)</span>, finance-ai-assistant <span class="sub">(F-004)</span>, sales-email-agent <span class="sub">(F-005)</span></div><div class="act"><b>Scope down</b> 9: ai-support-bot <span class="sub">(F-006)</span>, bedrock-agent-claims-triage <span class="sub">(F-007)</span>, sagemaker-notebook-exec <span class="sub">(F-008)</span>, ledger-postgres <span class="sub">(F-009)</span>, ai-helpdesk-agent <span class="sub">(F-010)</span>, ai-helpdesk-agent <span class="sub">(F-011)</span>, prod-deploy-admin <span class="sub">(F-015)</span>, endpoint-automation <span class="sub">(F-016)</span>, hr-sync-service <span class="sub">(F-017)</span></div></div><div class="week"><h3>Week 2 (days 8-14)</h3><div class="goal">Establish ownership and remove dead credentials</div><div class="act"><b>Revoke / disable</b> 4: sagemaker-notebook-exec <span class="sub">(F-034)</span>, wiki-sync (OAuth) <span class="sub">(F-035)</span>, legacy-reporting <span class="sub">(F-066)</span>, bi-gateway-sync <span class="sub">(F-070)</span></div><div class="act"><b>Assign owner</b> 5: qf-release-bot <span class="sub">(F-018)</span>, quillfeather/payments-api: prod-deploy-2022 <span class="sub">(F-019)</span>, sagemaker-notebook-exec <span class="sub">(F-020)</span>, qf-ai-pr-reviewer <span class="sub">(F-021)</span>, legacy-reporting <span class="sub">(F-063)</span></div></div><div class="week"><h3>Week 3 (days 15-21)</h3><div class="goal">Right-size privileged and write access</div><div class="act"><b>Rotate</b> 14: ci-terraform <span class="sub">(F-022)</span>, legacy-reporting <span class="sub">(F-023)</span>, prod-deploy-admin <span class="sub">(F-024)</span>, finance-ai-assistant <span class="sub">(F-025)</span>, sales-email-agent <span class="sub">(F-026)</span>, cursor-agent-token <span class="sub">(F-027)</span>, jenkins-legacy <span class="sub">(F-028)</span>, quillfeather/payments-api: prod-deploy-2022 <span class="sub">(F-029)</span>, wiki-sync (OAuth) <span class="sub">(F-030)</span>, ai-helpdesk-agent <span class="sub">(F-031)</span>, hr-sync-service <span class="sub">(F-032)</span>, scim-provisioning <span class="sub">(F-033)</span> and 2 more</div><div class="act"><b>Scope down</b> 20: finance-ai-assistant <span class="sub">(F-041)</span>, sales-email-agent <span class="sub">(F-042)</span>, ai-support-bot <span class="sub">(F-043)</span>, bedrock-agent-claims-triage <span class="sub">(F-044)</span>, sagemaker-notebook-exec <span class="sub">(F-045)</span>, finance-ai-assistant <span class="sub">(F-046)</span>, sales-email-agent <span class="sub">(F-047)</span>, cursor-agent-token <span class="sub">(F-048)</span>, qf-ai-pr-reviewer <span class="sub">(F-049)</span>, filesystem <span class="sub">(F-050)</span>, ci-terraform <span class="sub">(F-055)</span>, jenkins-legacy <span class="sub">(F-056)</span> and 8 more</div></div><div class="week"><h3>Week 4 (days 22-30)</h3><div class="goal">Harden supply chain and credential lifecycle</div><div class="act"><b>Set expiry</b> 6: finance-ai-assistant <span class="sub">(F-036)</span>, sales-email-agent <span class="sub">(F-037)</span>, cursor-agent-token <span class="sub">(F-038)</span>, jenkins-legacy <span class="sub">(F-039)</span>, hr-sync-service <span class="sub">(F-040)</span>, wiki-sync (OAuth) <span class="sub">(F-059)</span></div><div class="act"><b>Pin version</b> 4: filesystem <span class="sub">(F-051)</span>, github <span class="sub">(F-052)</span>, ledger-postgres <span class="sub">(F-053)</span>, stripe <span class="sub">(F-054)</span></div></div><div class="week"><h3>Day 30: verify</h3><div class="goal">Re-run <code>raivana scan</code> and
 <code>raivana audit</code> with the same policy and compare finding counts; open items carry into the next cycle with a
-named owner and due date.</div></div><h2 class="pb">Appendix</h2><h3>A. Written policy coverage</h3><p class="note">Each statement in
+named owner and due date.</div></div><h2 class="pb">5. Policy-to-code &amp; conflict verification <span class="badge syn">SYNTHETIC DEMO</span></h2>
+<div class="callout"><b>Demonstration only.</b> The access standard below is a short synthetic excerpt written to show
+how Raivana checks rules. It is separate from the inventory findings in sections 1-4, and two problems were placed in it
+on purpose. Everything else in this section (rules, code, conflicts, example requests, verification counts) is
+real output from Raivana's engines.</div>
+<p>Sections 1-4 show <i>what is exposed</i>. This section shows <i>how the rules are checked</i>: written clauses
+compile into a formal intermediate representation (IR) and engine code, the rule set is analyzed for conflicts and dead
+rules, and the generated code is tested against Raivana's reference decision point. Translation used the
+deterministic <b>rules</b> engine: no LLM, and the policy text never left the machine.</p>
+<h3>Step 1: plain-English clauses to formal rules</h3>
+<p class="note">Combining algorithm <b>deny-overrides</b>, default <b>Deny</b>.</p>
+<table><thead><tr><th>Written clause</th><th>Rule</th><th>Effect</th><th>Compiled meaning</th></tr></thead>
+<tbody><tr><td>&ldquo;AI agents can read customer records.&rdquo;</td><td class="id"><b>r1</b></td>
+<td><span class="badge low">PERMIT</span></td>
+<td class="sub">ALLOW users whose role is ai agent to perform read on resources where type is customer.</td></tr><tr><td>&ldquo;AI agents cannot read customer records in production.&rdquo;</td><td class="id"><b>r2</b></td>
+<td><span class="badge high">DENY</span></td>
+<td class="sub">DENY users whose role is ai agent to perform read on resources where type is customer and tier is production.</td></tr><tr><td>&ldquo;AI agents cannot delete production databases.&rdquo;</td><td class="id"><b>r3</b></td>
+<td><span class="badge high">DENY</span></td>
+<td class="sub">DENY users whose role is ai agent to perform delete on resources where tier is production and type is database.</td></tr><tr><td>&ldquo;Service accounts can read staging buckets.&rdquo;</td><td class="id"><b>r4</b></td>
+<td><span class="badge low">PERMIT</span></td>
+<td class="sub">ALLOW users whose role is service account to perform read on resources where tier is staging and type is bucket.</td></tr><tr><td>&ldquo;Service accounts can read staging buckets during business hours.&rdquo;</td><td class="id"><b>r5</b></td>
+<td><span class="badge low">PERMIT</span></td>
+<td class="sub">ALLOW users whose role is service account to perform read on resources where tier is staging and type is bucket, when the time is at or after 09:00 and the time is before 17:00.</td></tr></tbody></table><h3>Step 1 (detail): one clause, three forms</h3>
+<p class="note">Rule <b>r2</b>, &ldquo;AI agents cannot read customer records in production.&rdquo;, as Raivana's intermediate
+representation and the Cedar and Rego compiled from it. The IR is the single source of truth; every engine format is
+generated from it, so they cannot drift apart.</p>
+<div class="code3"><div><div class="l">Raivana IR</div><pre>{
+  &quot;id&quot;: &quot;r2&quot;, &quot;effect&quot;: &quot;Deny&quot;, &quot;actions&quot;: [&quot;read&quot;],
+  &quot;subject&quot;: [
+    {&quot;attribute&quot;: {&quot;category&quot;: &quot;subject&quot;, &quot;id&quot;: &quot;role&quot;, &quot;datatype&quot;: &quot;string&quot;}, &quot;operator&quot;: &quot;eq&quot;, &quot;value&quot;: &quot;ai_agent&quot;}
+  ],
+  &quot;resource&quot;: [
+    {&quot;attribute&quot;: {&quot;category&quot;: &quot;resource&quot;, &quot;id&quot;: &quot;type&quot;, &quot;datatype&quot;: &quot;string&quot;}, &quot;operator&quot;: &quot;eq&quot;, &quot;value&quot;: &quot;customer&quot;},
+    {&quot;attribute&quot;: {&quot;category&quot;: &quot;resource&quot;, &quot;id&quot;: &quot;tier&quot;, &quot;datatype&quot;: &quot;string&quot;}, &quot;operator&quot;: &quot;eq&quot;, &quot;value&quot;: &quot;production&quot;}
+  ]
+}</pre></div>
+<div><div class="l">Cedar</div><pre>// DENY users whose role is ai agent to perform read on resources where type is customer and tier is production.
+// Source: AI agents cannot read customer records in production.
+@id(&quot;r2&quot;)
+forbid (
+  principal,
+  action == Action::&quot;read&quot;,
+  resource
+)
+when {
+  (principal has role &amp;&amp; principal.role == &quot;ai_agent&quot;) &amp;&amp;
+  (resource has type &amp;&amp; resource.type == &quot;customer&quot;) &amp;&amp;
+  (resource has tier &amp;&amp; resource.tier == &quot;production&quot;)
+};</pre></div>
+<div><div class="l">Rego (OPA)</div><pre># DENY users whose role is ai agent to perform read on resources where type is customer and tier is production.
+# Source: AI agents cannot read customer records in production.
+r2 if {
+	input.action in {&quot;read&quot;}
+	_eq(object.get(input, [&quot;subject&quot;, &quot;role&quot;], null), &quot;ai_agent&quot;)
+	_eq(object.get(input, [&quot;resource&quot;, &quot;type&quot;], null), &quot;customer&quot;)
+	_eq(object.get(input, [&quot;resource&quot;, &quot;tier&quot;], null), &quot;production&quot;)
+}</pre></div></div>
+<h3>Step 2: conflict &amp; redundancy analysis (<code>raivana check</code>)</h3>
+<table><thead><tr><th>Finding</th><th>Detail</th></tr></thead><tbody><tr><td><b>Conflict</b>
+<div class="sub">r1, r2</div></td><td>r1 (Permit) and r2 (Deny) can both apply to the same request; r2 wins under deny-overrides.<div class="sub" style="margin-top:4px">Concrete request that triggers it:</div><pre>{&quot;subject&quot;: {&quot;role&quot;: &quot;ai_agent&quot;}, &quot;action&quot;: &quot;read&quot;, &quot;resource&quot;: {&quot;type&quot;: &quot;customer&quot;, &quot;tier&quot;: &quot;production&quot;}, &quot;environment&quot;: {}}</pre></td></tr><tr><td><b>Redundant rule</b>
+<div class="sub">r5, r4</div></td><td>r5 is redundant: every request it matches is already matched by r4 with the same effect.</td></tr></tbody>
+</table>
+<h3>Step 3: differential engine verification (<code>raivana verify</code>)</h3>
+<p class="note">300 generated requests (seed 7), each decided by Raivana's reference decision
+point and by the real target engine running the generated code.</p>
+<table><thead><tr><th>Engine</th><th>Result</th></tr></thead><tbody><tr><td><b>Cedar (official cedarpy engine)</b></td><td class="ok">
+300 of 300 decisions identical to the reference decision point</td></tr><tr><td><b>Rego (Open Policy Agent)</b></td><td class="ok">
+300 of 300 decisions identical to the reference decision point</td></tr></tbody></table>
+<p class="note">Reproduce: <code>raivana check policy_code/qf-agent-access.raivana.json</code> and <code>raivana verify policy_code/qf-agent-access.raivana.json</code>
+in the demo output folder.</p><h2 class="pb">Appendix</h2><h3>A. Written policy coverage</h3><p class="note">Each statement in
 ai_access_policy.md and how it was enforced: <b>checked</b> = mapped to an automated hygiene
 check, <b>access rule</b> = translated by Raivana into an access rule and evaluated against every grant, <b>not
 checkable</b> = needs manual review.</p><table><thead><tr><th>#</th><th>Clause</th><th>Status</th><th>Enforced as</th>

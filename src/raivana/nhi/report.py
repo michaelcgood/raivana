@@ -1,13 +1,15 @@
 """Executive NHI access audit report: self-contained HTML (inline CSS, no external assets) or Markdown.
 
 Sections: 1. Executive summary & blast radius score, 2. Top 10 highest-risk identities, 3. Policy-vs-reality
-violations grouped by rule, 4. 30-day remediation plan, plus appendices (policy coverage, scope, method).
-Everything is computed from `audit_findings.json`; the only fixed text is explanatory.
+violations grouped by rule, 4. 30-day remediation plan, optionally 5. policy-to-code & conflict verification (from
+nhi/proof.py, used by the demo), plus appendices (policy coverage, scope, method).
+Everything is computed from `audit_findings.json` (and the proof data); the only fixed text is explanatory.
 """
 
 from __future__ import annotations
 
 import html
+import json
 from collections import Counter, defaultdict
 from dataclasses import dataclass
 
@@ -179,13 +181,19 @@ word-break:break-all}
 .note{color:var(--muted);font-size:12px}
 .callout{border-left:4px solid var(--medium);background:#fff8eb;padding:9px 13px;border-radius:4px;font-size:12.5px;
 margin:10px 0}
+.badge.syn{background:#6d3fb2}
+pre{font:10.5px/1.45 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:#f3f5f8;border:1px solid var(--line);
+border-radius:6px;padding:8px 10px;margin:4px 0 10px;white-space:pre-wrap;word-break:break-word;break-inside:avoid}
+.code3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.code3>div{break-inside:avoid}.code3 .l{font-size:11px;font-weight:700;
+color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.ok{color:var(--ok);font-weight:700}.bad{color:var(--high);font-weight:700}
 footer{margin-top:38px;color:var(--muted);font-size:11px;border-top:1px solid var(--line);padding-top:10px;
 display:flex;justify-content:space-between;gap:20px}
 @page{size:A4;margin:14mm 12mm}
 @media print{main{padding:0 0 20px;max-width:none}.brandbar{margin:0;padding:10px 14px}
 h2{break-after:avoid}.pb{break-before:page}a{color:inherit;text-decoration:none}}
 @media (max-width:760px){main{padding:0 16px 40px}.brandbar{margin:0 -16px;padding:10px 16px}
-.exec{grid-template-columns:1fr}.tiles{grid-template-columns:repeat(2,1fr)}table{font-size:12px}}
+.exec{grid-template-columns:1fr}.code3{grid-template-columns:1fr}.tiles{grid-template-columns:repeat(2,1fr)}table{font-size:12px}}
 """
 
 SCORE_COLOR = {"Severe": "#7a0b14", "High": "#c0261a", "Moderate": "#b7590a", "Low": "#067647"}
@@ -289,6 +297,74 @@ named owner and due date.</div></div>""")
     return "".join(parts)
 
 
+PROOF_TITLE = "5. Policy-to-code &amp; conflict verification"
+KIND_LABEL = {"conflict": "Conflict", "redundant": "Redundant rule", "unreachable": "Unreachable rule",
+              "unsatisfiable": "Impossible rule", "broad": "Over-broad rule", "overlap": "Overlap",
+              "exception": "Intended exception"}
+
+
+def _verify_line(v: dict) -> tuple[str, str, bool | None]:
+    """(engine label, outcome text, ok) for one differential verification run."""
+    label = {"cedar": "Cedar (official cedarpy engine)", "rego": "Rego (Open Policy Agent)"}.get(v["engine"], v["engine"])
+    if not v["available"] or v.get("skipped_reason"):
+        return label, f"not run: {v.get('skipped_reason') or 'engine unavailable'}", None
+    if v.get("error"):
+        return label, f"engine error: {v['error']}", False
+    bad = len(v.get("mismatches") or [])
+    if bad:
+        return label, f"{bad} of {v['checked']} decisions differ from the reference decision point", False
+    return label, f"{v['checked']} of {v['checked']} decisions identical to the reference decision point", True
+
+
+def _proof(p: dict | None) -> str:
+    if not p:
+        return ""
+    rules = "".join(f"""<tr><td>&ldquo;{_e(r['source'])}&rdquo;</td><td class="id"><b>{_e(r['id'])}</b></td>
+<td><span class="badge {'high' if r['effect'] == 'Deny' else 'low'}">{_e(r['effect'].upper())}</span></td>
+<td class="sub">{_e(r['summary'])}</td></tr>""" for r in p["rules"])
+    ex = p.get("example")
+    code = "" if not ex else f"""<h3>Step 1 (detail): one clause, three forms</h3>
+<p class="note">Rule <b>{_e(ex['rule'])}</b>, &ldquo;{_e(ex['source'])}&rdquo;, as Raivana's intermediate
+representation and the Cedar and Rego compiled from it. The IR is the single source of truth; every engine format is
+generated from it, so they cannot drift apart.</p>
+<div class="code3"><div><div class="l">Raivana IR</div><pre>{_e(ex['ir'])}</pre></div>
+<div><div class="l">Cedar</div><pre>{_e(ex['cedar'])}</pre></div>
+<div><div class="l">Rego (OPA)</div><pre>{_e(ex['rego'])}</pre></div></div>"""
+    found = []
+    for f in p["findings"]:
+        wit = f'<div class="sub" style="margin-top:4px">Concrete request that triggers it:</div><pre>'               f'{_e(json.dumps(f["witness"]))}</pre>' if f.get("witness") else ""
+        found.append(f"""<tr><td><b>{_e(KIND_LABEL.get(f['kind'], f['kind']))}</b>
+<div class="sub">{_e(', '.join(f['rules']))}</div></td><td>{_e(f['message'])}{wit}</td></tr>""")
+    issues = "".join(f"<li>{_e(i.get('rule') or '')} {_e(i['message'])}</li>" for i in p.get("issues", []))
+    found_html = f"""<table><thead><tr><th>Finding</th><th>Detail</th></tr></thead><tbody>{''.join(found)}</tbody>
+</table>""" if found else '<p class="ok">No conflicts, redundancies or impossible rules.</p>'
+    ver = "".join(f"""<tr><td><b>{_e(lab)}</b></td><td class="{'ok' if ok else 'bad' if ok is False else 'sub'}">
+{_e(txt)}</td></tr>""" for lab, txt, ok in map(_verify_line, p["verification"]))
+    files = p.get("files") or {}
+    src = _e(files.get("json", f"{p['policy_id']}.raivana.json"))
+    return f"""<h2 class="pb">{PROOF_TITLE} <span class="badge syn">SYNTHETIC DEMO</span></h2>
+<div class="callout"><b>Demonstration only.</b> The access standard below is a short synthetic excerpt written to show
+how Raivana checks rules. It is separate from the inventory findings in sections 1-4, and two problems were placed in it
+on purpose. Everything else in this section (rules, code, conflicts, example requests, verification counts) is
+real output from Raivana's engines.</div>
+<p>Sections 1-4 show <i>what is exposed</i>. This section shows <i>how the rules are checked</i>: written clauses
+compile into a formal intermediate representation (IR) and engine code, the rule set is analyzed for conflicts and dead
+rules, and the generated code is tested against Raivana's reference decision point. Translation used the
+deterministic <b>{_e(p['engine'])}</b> engine: no LLM, and the policy text never left the machine.</p>
+<h3>Step 1: plain-English clauses to formal rules</h3>
+<p class="note">Combining algorithm <b>{_e(p['combining'])}</b>, default <b>{_e(p['default_effect'] or 'none')}</b>.</p>
+<table><thead><tr><th>Written clause</th><th>Rule</th><th>Effect</th><th>Compiled meaning</th></tr></thead>
+<tbody>{rules}</tbody></table>{code}
+<h3>Step 2: conflict &amp; redundancy analysis (<code>raivana check</code>)</h3>
+{found_html}{f'<ul class="take">{issues}</ul>' if issues else ''}
+<h3>Step 3: differential engine verification (<code>raivana verify</code>)</h3>
+<p class="note">{p['requests']} generated requests (seed {p['seed']}), each decided by Raivana's reference decision
+point and by the real target engine running the generated code.</p>
+<table><thead><tr><th>Engine</th><th>Result</th></tr></thead><tbody>{ver}</tbody></table>
+<p class="note">Reproduce: <code>raivana check policy_code/{src}</code> and <code>raivana verify policy_code/{src}</code>
+in the demo output folder.</p>"""
+
+
 def _appendix(r: AuditResult) -> str:
     rows = "".join(f"""<tr><td class="num">{_e(c.id)}</td><td>{_e(c.text)}</td><td>{_e(c.status.replace('_', ' '))}</td>
 <td class="sub">{_e('; '.join(c.checks))}{('<br>' if c.checks and c.note else '') + _e(c.note)}</td></tr>"""
@@ -326,7 +402,7 @@ def _date(d: object) -> str:
     return d.strftime("%B %d, %Y").replace(" 0", " ") if hasattr(d, "strftime") else "n/a"  # type: ignore[union-attr]
 
 
-def render_html(r: AuditResult, prepared_for: str | None = None) -> str:
+def render_html(r: AuditResult, prepared_for: str | None = None, proof: dict | None = None) -> str:
     s = summary(r)
     ranked = rank_entities(r)
     org = prepared_for or r.organization or "Client"
@@ -341,7 +417,7 @@ def render_html(r: AuditResult, prepared_for: str | None = None) -> str:
 <span>Report date <b>{_e(_date(r.generated_at))}</b></span><span>Inventory captured <b>{_e(_date(r.inventory_generated_at))}</b></span>
 <span>Policy <b>{_e(r.policy_file or 'baseline only')}</b></span></div>
 <div class="conf" style="margin-top:8px">Confidential: prepared for {_e(org)}</div></div>
-{_exec(r, s)}{_top10(r, ranked)}{_violations(r)}{_plan(r)}{_appendix(r)}
+{_exec(r, s)}{_top10(r, ranked)}{_violations(r)}{_plan(r)}{_proof(proof)}{_appendix(r)}
 <footer><span>Prepared by {BRAND} &middot; {BRAND_URL.removeprefix('https://')}</span>
 <span>Generated by {_e(r.generator)} from audit_findings.json. Reproducible with <code>raivana report</code>.</span></footer>
 </main></body></html>
@@ -353,7 +429,36 @@ def _md(v: object) -> str:
     return str(v or "").replace("|", "\\|").replace("\n", " ")
 
 
-def render_markdown(r: AuditResult, prepared_for: str | None = None) -> str:
+def _proof_md(p: dict | None) -> list[str]:
+    if not p:
+        return []
+    out = ["## 5. Policy-to-code & conflict verification (SYNTHETIC DEMO)", "",
+           "> **Demonstration only.** The access standard below is a short synthetic excerpt written to show how "
+           "Raivana checks rules. It is separate from the inventory findings in sections 1-4, and two problems were "
+           "placed in it on purpose. Everything else here is real output from Raivana's engines.", "",
+           f"Translated by the deterministic `{p['engine']}` engine (no LLM; the policy text never left the machine). "
+           f"Combining `{p['combining']}`, default `{p['default_effect'] or 'none'}`.", "",
+           "### Step 1: plain-English clauses to formal rules", "",
+           "| Written clause | Rule | Effect | Compiled meaning |", "|---|---|---|---|",
+           *(f"| {_md(r['source'])} | {r['id']} | {r['effect']} | {_md(r['summary'])} |" for r in p["rules"]), ""]
+    ex = p.get("example")
+    if ex:
+        out += [f"Rule `{ex['rule']}` as Raivana IR, Cedar and Rego:", "", "```json", ex["ir"], "```", "",
+                "```cedar", ex["cedar"], "```", "", "```rego", ex["rego"], "```", ""]
+    out += ["### Step 2: conflict & redundancy analysis (`raivana check`)", ""]
+    for f in p["findings"]:
+        out.append(f"- **{KIND_LABEL.get(f['kind'], f['kind'])}** ({', '.join(f['rules'])}): {f['message']}")
+        if f.get("witness"):
+            out.append(f"  - Concrete request that triggers it: `{json.dumps(f['witness'])}`")
+    if not p["findings"]:
+        out.append("- No conflicts, redundancies or impossible rules.")
+    out += ["", f"### Step 3: differential engine verification (`raivana verify`, {p['requests']} requests, "
+                f"seed {p['seed']})", ""]
+    out += [f"- **{lab}:** {txt}" for lab, txt, _ in map(_verify_line, p["verification"])]
+    return [*out, ""]
+
+
+def render_markdown(r: AuditResult, prepared_for: str | None = None, proof: dict | None = None) -> str:
     s = summary(r)
     org = prepared_for or r.organization or "Client"
     c = s["counts"]
@@ -397,6 +502,7 @@ def render_markdown(r: AuditResult, prepared_for: str | None = None) -> str:
         for action, fs in groups_:
             out.append(f"- **{ACTION_LABEL[action]}** ({len(fs)}): " + ", ".join(f"{f.entity_name} ({f.id})" for f in fs))
         out.append("")
+    out += _proof_md(proof)
     if r.clauses:
         out += ["## Appendix: written policy coverage", "", "| # | Clause | Status | Enforced as |", "|---|---|---|---|"]
         out += [f"| {c.id} | {_md(c.text)} | {c.status.replace('_', ' ')} | {_md('; '.join(c.checks) or c.note)} |"
