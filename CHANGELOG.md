@@ -2,6 +2,17 @@
 
 ## Unreleased
 
+- **AI agent & non-human identity access audit** (`raivana.nhi`):
+  - `raivana scan` runs read-only collectors for local MCP client configs, AWS IAM, GitHub, Okta and
+    Entra ID, and writes a sanitized `nhi_inventory.json`. Secrets are redacted to keyed fingerprints and
+    the output is re-scanned before it is written.
+  - `raivana audit` checks the inventory against a written AI/NHI policy, using hygiene clause mapping
+    plus access rules translated by the existing engine, and against a 9-rule offline baseline.
+  - `raivana report --findings` renders an executive HTML/Markdown report (blast radius score, top 10,
+    violations by clause, 30-day plan). `raivana report <policy>` is unchanged.
+  - `raivana demo-audit [--no-open]` runs the bundled fictional fintech demo.
+  - New `aws` extra (boto3).
+
 - `raivana report` and `POST /api/report`: a self-contained HTML audit report (executive summary,
   severity-grouped findings with triggering requests and current outcome, statement-by-statement
   mapping, verification results, provenance), with optional PDF export through a local Chrome, Chromium
