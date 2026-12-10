@@ -263,9 +263,14 @@ raivana report --findings audit_findings.json --out audit_report.html
 raivana report --findings audit_findings.json --format md --out audit_report.md
 
 # Or see the whole thing on a fictional 300-person fintech in about a second:
-raivana demo-audit                 # writes ./raivana-nhi-demo/ and opens the report
+raivana demo-audit                 # writes ./raivana-nhi-demo/ (HTML, Markdown, PDF) and opens the report
 raivana demo-audit --no-open       # CI / headless
+raivana demo-audit --no-pdf        # skip audit_report.pdf (printed by default when Chrome, Chromium or Edge is found)
 ```
+
+The demo report ends with a section labeled synthetic, **Policy-to-code & conflict verification**. It compiles a
+short AI agent access standard into Raivana IR, Cedar and Rego, shows the conflict `raivana check` finds (with the
+concrete request that triggers it) and a redundant rule, and reports the `raivana verify` results against Cedar and OPA.
 
 **Security model.** The scan is designed to be run by the customer:
 

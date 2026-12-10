@@ -10,7 +10,17 @@
     plus access rules translated by the existing engine, and against a 9-rule offline baseline.
   - `raivana report --findings` renders an executive HTML/Markdown report (blast radius score, top 10,
     violations by clause, 30-day plan). `raivana report <policy>` is unchanged.
-  - `raivana demo-audit [--no-open]` runs the bundled fictional fintech demo.
+  - `raivana demo-audit [--no-open] [--pdf]` runs the bundled fictional fintech demo; `--pdf` also prints
+    `audit_report.pdf`. `tests/test_nhi_pdf.py` validates that PDF (A4 pages, no blank pages, every
+    section and finding present, figures matching `audit_findings.json`, no secrets or browser
+    header/footer). CI requires those tests to run (`RAIVANA_REQUIRE_PDF=1`) and publishes the demo report
+    as the `nhi-demo-audit-report` build artifact. The PDF is now printed by default whenever Chrome,
+    Chromium or Edge is found (`--no-pdf` to skip; `--pdf` makes a missing browser an error).
+  - The demo report gains **5. Policy-to-code & conflict verification**, labeled synthetic: a short
+    bundled access standard (`data/nhi/demo/agent_access_standard.txt`) is compiled by the deterministic
+    rules engine to IR, Cedar and Rego, analyzed like `raivana check` (a planted conflict with its
+    triggering request, and a redundant rule) and verified like `raivana verify` against Cedar and OPA.
+    The compiled files and `policy_proof.json` are written to `policy_code/` in the demo folder.
   - New `aws` extra (boto3).
 
 - `raivana report` and `POST /api/report`: a self-contained HTML audit report (executive summary,
