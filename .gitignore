@@ -16,3 +16,6 @@ _site/
 # output of the demos when run inside a checkout
 raivana-nhi-demo/
 raivana-trifecta-demo/
+
+# macOS
+.DS_Store
