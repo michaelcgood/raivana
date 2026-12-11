@@ -19,3 +19,6 @@ raivana-trifecta-demo/
 
 # macOS
 .DS_Store
+
+# local drafts for external standards contributions (never committed)
+contributions/
