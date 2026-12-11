@@ -5,7 +5,7 @@ build-backend = "hatchling.build"
 [project]
 name = "raivana"
 version = "0.1.0"
-description = "Translate natural-language access control policy into XACML, NGAC, Cedar and Rego. Reference implementation of US Patent 10,606,957 B1."
+description = "Read-only NHI & AI agent access audit with OWASP mapping, plus plain-English policy compiled to verified Cedar/Rego. Offline. Reference implementation of US Patent 10,606,957 B1."
 readme = "README.md"
 license = "Apache-2.0"
 license-files = ["LICENSE", "NOTICE"]
@@ -14,13 +14,20 @@ authors = [
   { name = "Michael Good", email = "michael@vectoraccessgroup.com" },
   { name = "Benjamin Coffinberger" },
 ]
-keywords = ["access control", "iam", "nhi", "non-human identity", "ai agents", "abac", "xacml", "ngac", "cedar", "opa", "rego", "policy", "nlp", "llm", "claude", "mcp"]
+keywords = ["access control", "iam", "nhi", "non-human identity", "ai agents", "abac", "xacml", "ngac", "cedar", "opa", "rego", "policy", "nlp", "llm", "claude", "mcp", "owasp", "policy-as-code", "ai security"]
 classifiers = [
   "Development Status :: 4 - Beta",
+  "Environment :: Console",
   "Intended Audience :: Developers",
+  "Intended Audience :: Information Technology",
   "Intended Audience :: System Administrators",
   "Operating System :: OS Independent",
   "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3 :: Only",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
   "Topic :: Security",
   "Topic :: Text Processing :: Linguistic",
 ]
@@ -48,6 +55,10 @@ raivana = "raivana.cli:main"
 [project.urls]
 Homepage = "https://github.com/michaelcgood/raivana"
 "Sample report" = "https://michaelcgood.github.io/raivana/"
+Documentation = "https://github.com/michaelcgood/raivana/blob/main/docs/guide.md"
+Changelog = "https://github.com/michaelcgood/raivana/blob/main/CHANGELOG.md"
+Issues = "https://github.com/michaelcgood/raivana/issues"
+Source = "https://github.com/michaelcgood/raivana"
 Patent = "https://patents.google.com/patent/US10606957B1/en"
 "Commercial support" = "https://vectoraccessgroup.com"
 
