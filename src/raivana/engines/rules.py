@@ -278,8 +278,12 @@ class SentenceAnalysis:
     notes: list[str] = field(default_factory=list)
     is_rule: bool = True
     meta: str | None = None
+    # An "unless"/"except" marker whose clause yielded no understood conditions (see analyze()).
+    dropped_clause: str | None = None
 
     def confidence(self, cand: Candidate) -> float:
+        if self.dropped_clause:
+            return 0.0
         c = cand.score * (0.6 + 0.4 * self.coverage) - 0.12 * len(self.learned)
         return round(max(0.0, min(1.0, c)), 3)
 
@@ -654,6 +658,15 @@ class RulesEngine:
             sig.append("UNLESS")
         if groups["X"]:
             sig.append("EXCEPT")
+        # ---- fail closed on an exception clause that was not understood
+        # "X can Y unless <clause>" with nothing recognised in <clause> would otherwise compile to the bare
+        # "X can Y": broader than the sentence. Refuse to translate rather than silently drop the exception.
+        for m in an.markers:
+            if (m.kind == "UNLESS" and not groups["U"]) or (m.kind == "EXCEPT" and not groups["X"]):
+                an.dropped_clause = m.text
+                an.notes.append(f"Could not understand the '{m.text} ...' clause. Not translated: a rule "
+                                "without it would be broader than the sentence.")
+                break
         an.signature = sig
         an.groups = groups
         an.actions = actions

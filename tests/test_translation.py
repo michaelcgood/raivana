@@ -86,3 +86,36 @@ def test_offline_eval_suite_core_tier_passes():
     report = run_eval(engine="rules")
     core = report["by_tier"]["core"]
     assert core["passed"] == core["total"], [c for c in report["cases"] if not c["passed"]]
+
+
+TRIFECTA_POLICY = (
+    "AI agents can read customer records. AI agents can fetch web pages. "
+    "AI agents can send messages to internal destinations. "
+    "AI agents can send messages to external destinations unless the session contains untrusted input "
+    "and private data. Deny by default."
+)
+
+
+def test_unreadable_exception_clause_fails_closed():
+    # Without the guard vocabulary, nothing after "unless" is understood. Translating the sentence anyway
+    # would yield "AI agents can share any message": broader than what was written. It must stay unresolved.
+    res = PolicyComposer(engine="rules").translate(TRIFECTA_POLICY)
+    exfil = res.sentences[3]
+    assert exfil.status == "unresolved"
+    assert any("unless" in n and "broader" in n for n in exfil.notes)
+    assert not any("external destinations" in (r.source_text or "") for r in res.policy.rules)
+    req = ({"role": "ai_agent"}, "share", {"type": "message", "destination": "external"},
+           {"untrusted_input": True, "private_data": True})
+    assert decide(res.policy, *req) != "Permit"
+
+
+def test_exception_clause_compiles_with_guard_vocabulary():
+    from raivana.guard import guard_dictionary_path
+
+    res = PolicyComposer(engine="rules", extra_dictionaries=(guard_dictionary_path(),)).translate(TRIFECTA_POLICY)
+    assert res.sentences[3].status == "translated"
+    assert res.sentences[3].template == "permit-unless"
+    ext = {"type": "message", "destination": "external"}
+    agent = {"role": "ai_agent"}
+    assert decide(res.policy, agent, "share", ext, {"untrusted_input": True, "private_data": True}) == "Deny"
+    assert decide(res.policy, agent, "share", ext, {"untrusted_input": False, "private_data": True}) == "Permit"

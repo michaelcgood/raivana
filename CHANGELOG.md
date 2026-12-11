@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- **Fix: an unreadable "unless"/"except" clause no longer yields a broader rule.** The offline rules engine
+  could match the main clause of a sentence such as *"AI agents can send messages to external destinations unless
+  the session contains untrusted input and private data"* while recognising nothing after "unless", and emit the
+  bare permission (*AI agents can share any message*) as translated. It now leaves such a sentence unresolved with
+  a warning, as it already did when the sentence stood alone; `hybrid` mode sends it to Claude. Add the missing
+  vocabulary (`--dictionary`) to translate it offline. Eval and messy-benchmark results are unchanged.
+
 - **OWASP taxonomy mapping.** Every NHI audit finding now carries `check`, `check_params` and `frameworks`, its
   OWASP Non-Human Identities Top 10 (2025) IDs and, for AI agents and MCP servers, its OWASP Top 10 for Agentic
   Applications (2026) IDs. The findings schema is now `1.1`; 1.0 files still load and are backfilled. All IDs and
