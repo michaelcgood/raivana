@@ -182,9 +182,24 @@ def test_one_leg_alone_does_not_block_the_post(first, guard, ran):
     assert ran == [first[0], "http_post"]
 
 
-def test_calls_in_one_response_see_each_other(guard, ran):
+def test_calls_in_one_response_see_each_other(guard, ran, monkeypatch):
+    # LlamaIndex runs the calls of one response as parallel steps, so the order they reach the guard varies.
+    # Whatever the order, a post decided after both legs were permitted is refused, and one decided earlier runs.
+    decided = []
+    evaluate = guard.client.evaluate
+
+    def recording_evaluate(subject, tool, *args, **kwargs):  # called under the guard's lock
+        allowed, after, reasons = evaluate(subject, tool, *args, **kwargs)
+        decided.append((tool, allowed))
+        return allowed, after, reasons
+
+    monkeypatch.setattr(guard.client, "evaluate", recording_evaluate)
     run(guard, ran, (READ, FETCH, SEND))
-    assert "http_post" not in ran
+    tools = [tool for tool, _ in decided]
+    post_allowed = dict(decided)["http_post"]
+    both_legs_first = tools.index("http_post") == 2
+    assert post_allowed is not both_legs_first
+    assert ("http_post" in ran) is post_allowed
 
 
 def test_a_refused_call_adds_nothing_and_later_internal_posts_still_run(guard, ran):
