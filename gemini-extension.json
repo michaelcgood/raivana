@@ -1,5 +1,5 @@
 {
   "name": "raivana",
-  "version": "0.3.14",
+  "version": "0.3.15",
   "description": "Blocks the MCP tool call that would complete the lethal trifecta: once a session has read private data and taken in untrusted input, calls that can send data out are refused. Local, offline, standard-library Python."
 }

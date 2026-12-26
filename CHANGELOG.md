@@ -1,10 +1,14 @@
 # Changelog
 
-## Unreleased
+## 0.3.15 - 2026-12-26
 
-- **Guard: strict mode.** By default the guard allows an MCP server it knows nothing about. `raivana guard strict on`
-  refuses it until you say what it can do, for example `raivana guard label crm --private --sends`. Off by default.
-  Labels also work without strict mode. Rerun `raivana guard install`, or update the plugin.
+- **Security: every definition of a server counts.** When a name was defined in two config files, or two names looked the
+  same in a tool name, a definition raivana knows could hide what `raivana hook sync` had found about the other. A read
+  of private data then went unnoticed. The same could happen when a server's folder was named after a known server.
+- **Guard: strict mode refuses more servers it can't be sure about**: one of two definitions of the same name, a longer name
+  that contains a labeled one, and a server that only a folder or an unclear command line connects to a known one.
+- **Guard: labels** now count for names with a space, and add to what a manifest says when only the name matches it.
+- **Rerun `raivana guard install`, or update the plugin**, to get these fixes: the installed guard is a copy.
 
 ## 0.3.14 - 2026-12-25
 
@@ -15,6 +19,9 @@
   miss the server, or take a folder's name for it, and allow a call that sends private data out. It now counts every known
   server the command mentions, so it can also refuse more in such setups. Starting the server directly with `npx` or
   `uvx` and their usual options avoids that. A private script or program that starts a server without naming it is still not recognized.
+- **Guard: strict mode.** By default the guard allows an MCP server it knows nothing about. `raivana guard strict on`
+  refuses it until you say what it can do, for example `raivana guard label crm --private --sends`. Off by default.
+  Labels also work without strict mode. Rerun `raivana guard install`, or update the plugin.
 - **`scripts/attack_guard.py`** replays random sessions, with servers started in many valid ways, and compares each
   decision with an independent copy of the rule. It runs in the tests, and every night with a new seed.
 - **Rerun `raivana guard install`, or update the plugin**, to get these fixes: the installed guard is a copy.

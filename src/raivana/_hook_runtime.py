@@ -247,25 +247,54 @@ def stays_local(arguments, keys):
     return True
 
 
+def setting(name):
+    """A settings file's content from ~/.raivana, or None when there is none. One that cannot be read is an error,
+    which refuses the call: ignoring it would drop a protection. A home folder this user cannot enter at all (some
+    containers) holds no settings of theirs."""
+    home = os.path.expanduser("~")
+    path = os.path.join(home, ".raivana", name)
+    try:
+        with open(path, "rb") as fh:
+            return fh.read()
+    except FileNotFoundError:
+        if os.path.lexists(path):  # a link to nowhere
+            raise
+    except PermissionError:
+        if os.access(home, os.X_OK):
+            raise
+    return None
+
+
 def server_settings():
     """What the user set with `raivana guard strict` and `raivana guard label`: {"strict": bool, "labels": {server:
-    legs}}. A file that cannot be read is an error, which refuses the call: ignoring it would drop a protection."""
+    legs}}, with server names as they appear in tool names."""
     path = os.path.join(os.path.expanduser("~"), ".raivana", "guard-servers.json")
-    if not os.path.lexists(path):
+    text = setting("guard-servers.json")
+    if text is None:
         return {"strict": False, "labels": {}}
-    with open(path, encoding="utf-8") as fh:
-        try:
-            data = json.load(fh)
-        except ValueError:
-            data = None
+    try:
+        data = json.loads(text)
+    except ValueError:
+        data = None
     if not (isinstance(data, dict) and isinstance(data.get("strict"), bool) and isinstance(data.get("labels"), dict)
             and all(isinstance(v, list) and all(x in ("P", "U", "E") for x in v) for v in data["labels"].values())):
         raise ValueError(path + " is not a raivana settings file: the user can fix or delete it")
-    return data
+    labels = {}
+    for name, legs in data["labels"].items():  # `my crm` is `my_crm` in tool names
+        labels[tool_prefix(name)] = list(dict.fromkeys([*labels.get(tool_prefix(name), []), *legs]))
+    return {"strict": data["strict"], "labels": labels}
+
+
+def other_server(server, tool):
+    """The longer server name that a tool name may hold instead: `crm` + `prod__send` may be `crm__prod` + `send`."""
+    if tool.startswith("_"):
+        return server + "_"
+    return server + "__" + tool.split("__")[0] if "__" in tool else None
 
 
 def refuse_unlabeled(session, cwd, label, server):
-    """The reason to refuse a call to a server nothing classifies, in strict mode; None when strict mode is off."""
+    """The reason to refuse a call to a server nothing classifies, in strict mode; None when strict mode is off.
+    `server` is the name the user has to label."""
     if not server_settings()["strict"]:
         return None
     import shlex
@@ -286,15 +315,15 @@ def refuse_unlabeled(session, cwd, label, server):
 
 def untrusted_folders():
     """Folders the user listed with `raivana guard untrusted add`: what is read there also counts as untrusted
-    input. A list that cannot be read is an error, which refuses the call: ignoring it would drop a protection."""
+    input."""
     path = os.path.join(os.path.expanduser("~"), ".raivana", "untrusted-folders.json")
-    if not os.path.lexists(path):
+    text = setting("untrusted-folders.json")
+    if text is None:
         return []
-    with open(path, encoding="utf-8") as fh:
-        try:
-            folders = json.load(fh)
-        except ValueError:
-            folders = None
+    try:
+        folders = json.loads(text)
+    except ValueError:
+        folders = None
     if not isinstance(folders, list) or not all(isinstance(f, str) and os.path.isabs(f) for f in folders):
         raise ValueError(path + " is not a list of absolute paths: the user can fix or delete it")
     return folders
@@ -410,6 +439,19 @@ RUNS_ANOTHER = (*SHELLS, *SCRIPT_RUNNERS, "mcp", "smithery", "concurrently", "ma
                 "nvm", "caffeinate", "arch", "xvfb-run", "poetry", "pdm", "hatch", "pixi", "conda", "start", "script")
 # Bridges that start or reach the server named in the rest of the command line.
 BRIDGES = ("mcp-remote", "supergateway", "mcp-proxy")
+
+
+def names_program(cfg):
+    """False for an entry that only adjusts a server defined in another file, such as a timeout."""
+    return any(cfg.get(k) for k in ("command", "args", "url", "serverUrl", "httpUrl", "tcp", "package"))
+
+
+def that_matter(cfgs):
+    """The definitions without those that only set a timeout or switch a server on or off, unless there are no others.
+    One that sets anything else, such as the environment, can change what the server may do."""
+    idle = {"configured_name", "startup_timeout_sec", "startup_timeout_ms", "tool_timeout_sec", "timeout", "enabled",
+            "disabled"}
+    return [c for c in cfgs if set(c) - idle] or list(cfgs)
 
 
 def words(text):
@@ -573,6 +615,28 @@ def pick_manifest(name, cfg, catalog):
         if found:
             return found
     return None
+
+
+def recognized(name, cfg, m):
+    """How sure it is that this server is the one manifest `m` describes. "launch": its package, program or address says
+    so. "name": it is configured under that name, or the path of its address says so. None: only a folder, a similar
+    name or an unclear command line does, and a folder can be called anything."""
+    argv, likely = command_line(cfg), tool_prefix(name.lower()) in [tool_prefix(n.lower()) for n in m["names"]]
+    for url in server_urls(cfg):
+        host = re.match(r"\w+://[^/?#]*", url)
+        starts = [found.start() for p in m["match"] for found in re.finditer(p, url, re.I)]
+        if starts and (not host or min(starts) < host.end()):
+            return "launch"
+        likely = likely or bool(starts)
+    if argv and clear_launch(argv):
+        for word in launch_target(argv):
+            if word == argv[0] or re.search(r"\.(py|[cm]?[jt]s|sh)$", word):
+                word = re.split(r"[\\/]", word)[-1]
+            elif re.match(r"[/~.\\]|[A-Za-z]:[\\/]", word):  # a project folder
+                continue
+            if any(re.search(p, word, re.I) for p in m["match"]):
+                return "launch"
+    return "name" if likely else None
 
 
 def container_args(argv):

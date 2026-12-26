@@ -219,14 +219,23 @@ def synced_table():
     return out
 
 
-def classify(server, tool, cfgs, own=(), arguments=None):
-    """(legs, finding, hint) for one MCP tool; legs is None when nothing classifies its server. A server defined in
+def classify(server, tool, cfgs, own=(), arguments=None, joined=False):
+    """(legs, finding, hint) for one MCP tool; when nothing classifies its server, legs is None and hint is the name to
+    label. `joined`: server and tool came as one name, split at the longest server name known. A server defined in
     several of this client's configs (user and project, CLI and editor) gets every leg any of them gives it: which
     one the client runs cannot be told from here, so none of them may take a leg away. A browser counts as signed
     out only if the payload and every definition in `own` say so: a payload may leave out the environment. The same goes for a file edit that stays on this machine."""
-    legs, findings, hint = set(), [], ""
+    legs, findings, hint, listed, sure, unknown = set(), [], "", set(), True, False
+    cfgs, own = that_matter(cfgs), that_matter(own)
+    programs = any(names_program(c) for c in cfgs)
     for cfg in cfgs or [{}]:
-        for m in pick_manifests(cfg.get("configured_name") or server, cfg, CATALOG):
+        found_here = pick_manifests(cfg.get("configured_name") or server, cfg, CATALOG)
+        how = [recognized(cfg.get("configured_name") or server, cfg, m) for m in found_here]
+        if names_program(cfg) or not programs:  # with no program to go by, a similar name has to do
+            sure = sure and "launch" in how
+            unknown = unknown or not (any(how) if programs else found_here)
+        for m in found_here:
+            listed |= set(m["tools"])
             tools = m["ro_tools"] if read_only_on(cfg, m["read_only_switches"]) else m["tools"]
             found = set(tools.get(tool, m["default"]))
             browser = m.get("signed_out")
@@ -247,15 +256,23 @@ def classify(server, tool, cfgs, own=(), arguments=None):
                     found.add("U")
             legs |= found
             findings.append("manifest:" + m["id"])
+    settings, name = server_settings(), tool_prefix(server)
+    if not sure and name in settings["labels"]:  # adds to what a manifest says, replaces what hook sync guessed
+        legs |= set(settings["labels"][name])
+        findings.append("label")
+    elif not sure:
+        entry = synced_table().get(server)
+        if isinstance(entry, dict) and entry["finding"] not in findings:
+            legs |= set(entry["tools"].get(tool, entry["default"]))
+            listed |= set(entry["tools"])
+            findings.append(entry["finding"])
+        elif unknown and settings["strict"]:  # the definition nothing classifies may be the one that runs
+            findings = []
+    if settings["strict"] and joined and not cfgs and tool not in listed and other_server(name, tool) and findings:
+        return None, None, other_server(name, tool)
     if findings:
         return sorted(legs), "+".join(dict.fromkeys(findings)), hint
-    labels = server_settings()["labels"]  # the user's label beats a guess, not a manifest
-    if server in labels:
-        return labels[server], "label", ""
-    entry = synced_table().get(server)
-    if isinstance(entry, dict):
-        return entry["tools"].get(tool, entry["default"]), entry["finding"], ""
-    return None, None, ""
+    return None, None, name
 
 
 # ----------------------------------------------------------------------------------------- payloads
@@ -313,8 +330,8 @@ def parse(client, data):
     known = set(own) | set(synced_table()) | set(server_settings()["labels"])
     if client == "copilot":  # host-provided servers have no config; their names still split qualified tool names
         known |= set(HOST_SERVERS) | {alias for m in CATALOG for alias in (m["id"], *m["names"])}
-    server = tool = None
-    cfg = None
+    server = tool = cfg = None
+    joined = False
     if client == "gemini":
         ctx = data.get("mcp_context")
         if isinstance(ctx, dict) and ctx.get("server_name"):
@@ -335,6 +352,7 @@ def parse(client, data):
     else:
         name = called
         server, tool = split_qualified(name, "mcp__", "__", known)
+        joined = server is not None
         if server is None and client == "copilot":
             server, tool = split_copilot(name, known)
     if not server or not tool:
@@ -342,7 +360,7 @@ def parse(client, data):
             return None
         server, tool = "", called
     return {"session": client + ":" + str(session) if session else "", "cwd": cwd, "server": str(server),
-            "tool": str(tool), "cfgs": [cfg] if cfg else own.get(server, []), "own": own.get(server, []),
+            "tool": str(tool), "joined": joined, "cfgs": [cfg] if cfg else own.get(server, []), "own": own.get(server, []),
             "arguments": next((data[k] for k in ("tool_input", "toolArgs", "tool_args") if data.get(k)), None)}
 
 
@@ -403,10 +421,10 @@ def main(argv):
     if call is None:
         return respond(client, None)
     legs, finding, hint = classify(call["server"], call["tool"], call["cfgs"], call["own"],
-                                   call["arguments"]) if call["server"] else (None, None, "")
+                                   call["arguments"], call["joined"]) if call["server"] else (None, None, "")
     label = call["server"] + "." + call["tool"] if call["server"] else call["tool"]
     if legs is None:  # nothing classifies its server: allowed, unless the user turned strict mode on
-        return respond(client, refuse_unlabeled(call["session"], call["cwd"], label, call["server"]))
+        return respond(client, refuse_unlabeled(call["session"], call["cwd"], label, hint))
     return respond(client, decide(call["session"], call["cwd"], label, legs, finding, hint))
 
 
@@ -648,6 +666,12 @@ def write_server_settings(settings: dict[str, Any]) -> Path:
 def outdated_scripts(home: str | Path | None = None, project_dir: str | Path | None = None) -> list[Path]:
     """Installed guard scripts from before strict mode: they ignore the setting, so they must be installed again."""
     found = [script_path("user", home=home), script_path("project", project_dir)]
+    try:  # the versions in use: Claude Code keeps older ones beside them
+        installed = json.loads((_home(home) / ".claude" / "plugins" / "installed_plugins.json").read_text("utf-8"))
+        found += [Path(e["installPath"]) / "hooks" / GUARD_FILE for entries in installed["plugins"].values()
+                  for e in entries]
+    except (OSError, ValueError, KeyError, TypeError, AttributeError):
+        pass
     return [p for p in found if p.is_file() and "strict-unlabeled-server" not in p.read_text(encoding="utf-8")]
 
 

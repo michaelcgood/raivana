@@ -6,7 +6,7 @@ argument-hint: "[--project-dir DIR]"
 The user wants the raivana hook to cover every MCP server Claude Code loads, not only those with a bundled manifest.
 
 1. Show the user the command and what it changes:
-   `uvx raivana==0.3.14 hook sync $ARGUMENTS`
+   `uvx raivana==0.3.15 hook sync $ARGUMENTS`
    It reads MCP config files (it doesn't start or connect to any server) and writes
    `~/.raivana/claude-code-hook-table.json`, which the plugin's hook reads on every MCP tool call. Nothing else is
    changed.

@@ -1,10 +1,10 @@
 ---
 description: Check the MCP servers configured for Claude Code for combinations that could leak data
-allowed-tools: Bash(uvx raivana==0.3.14 scan:*)
+allowed-tools: Bash(uvx raivana==0.3.15 scan:*)
 argument-hint: "[path]"
 ---
 
-Run `uvx raivana==0.3.14 scan $ARGUMENTS` and report the result.
+Run `uvx raivana==0.3.15 scan $ARGUMENTS` and report the result.
 
 raivana reads MCP config files only. It does not start or connect to any server, and it redacts secrets in its
 output.

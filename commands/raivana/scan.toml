@@ -2,7 +2,7 @@ description = "Check the MCP servers configured for Gemini CLI and this project 
 prompt = """
 raivana read the MCP server configs on this machine and in this project (files only: it starts no server and redacts secrets). Its report:
 
-!{uvx raivana==0.3.14 scan}
+!{uvx raivana==0.3.15 scan}
 
 For each finding, say in one or two sentences which servers are involved and what each one contributes (private data, untrusted input, or sending data out). If there are no findings, say so and stop.
 
