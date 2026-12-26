@@ -75,6 +75,8 @@ import tempfile
 
 TABLE = __TABLE__
 DECISION_FORMAT = __FORMAT__
+# Set by the plugin on each call; an exported hook only governs the servers it was made for.
+STRICT, CONFIGURED, UNKNOWN = False, set(), set()
 BUILTINS = __BUILTINS__  # None: Claude Code's own tools count only for the user's list of untrusted folders
 
 __STATE__
@@ -85,7 +87,7 @@ def legs_for(tool, arguments=None, cwd=None):
         rest = tool[5:]
         fits = {s: len(p) for s in TABLE for p in (s, tool_prefix(s)) if rest.startswith(p + "__")}
         size = max(fits.values(), default=0)
-        name, all_legs, findings, hint = rest[size + 2:], set(), [], ""
+        name, all_legs, findings, hint, listed = rest[size + 2:], set(), [], "", set()
         # `my files` and `my.files` share their tool names, and an unclear launch has several entries: all count
         for spec in [x for s in sorted(fits) if fits[s] == size
                      for x in (TABLE[s] if isinstance(TABLE[s], list) else [TABLE[s]])]:
@@ -101,7 +103,13 @@ def legs_for(tool, arguments=None, cwd=None):
                 legs = [*legs, "U"]
             all_legs |= set(legs)
             findings.append(spec["finding"])
-        return (sorted(all_legs), "+".join(dict.fromkeys(findings)), hint) if fits else (None, None, "")
+            listed |= set(spec["tools"])
+        server = rest[:size] if fits else rest.split("__")[0]
+        if STRICT and server in UNKNOWN:  # the definition nothing classifies may be the one that runs
+            findings = []
+        if STRICT and findings and server not in CONFIGURED and name not in listed and other_server(server, name):
+            return None, None, other_server(server, name)
+        return (sorted(all_legs), "+".join(dict.fromkeys(findings)), hint) if findings else (None, None, server)
     if BUILTINS is None:
         return builtin_legs(tool, arguments, cwd or os.getcwd()), "untrusted-folders", ""
     if tool in BUILTINS:
@@ -122,7 +130,7 @@ __RESOLVE__    legs, finding, hint = legs_for(tool, data.get("tool_input"), data
     if legs is not None:
         reason = decide(session, data.get("cwd"), tool, legs, finding, hint)
     elif tool.startswith("mcp__"):
-        reason = refuse_unlabeled(session, data.get("cwd"), tool, tool[5:].split("__")[0])
+        reason = refuse_unlabeled(session, data.get("cwd"), tool, hint)
     else:
         return 0  # not a tool this hook governs
     if reason is None:
@@ -369,19 +377,38 @@ def manifest_spec(cfg, m):
 
 
 def resolve_table(data):
-    table = {}
+    """(table, configured, unknown), by the names in tool names. Several servers can share one: every entry counts.
+    `unknown`: names with a definition that nothing classifies for certain."""
+    table, synced = {}, {}
     if os.path.exists(SYNCED_TABLE):
-        synced = read_json(SYNCED_TABLE)
-        if not isinstance(synced, dict):
+        found = read_json(SYNCED_TABLE)
+        if not isinstance(found, dict):
             raise ValueError("synced table is not a JSON object")
-        table.update(synced)
-    for name, legs in server_settings()["labels"].items():  # the user's label beats a guess, not a manifest
-        table[name] = {"tools": {}, "default": legs, "finding": "label"}
+        for name, entry in found.items():
+            if isinstance(entry, dict):
+                synced.setdefault(tool_prefix(name), []).append(entry)
+    labels = {tool_prefix(name): [{"tools": {}, "default": legs, "finding": "label"}]
+              for name, legs in server_settings()["labels"].items()}
+    guesses = {**synced, **labels}  # the user's label replaces what hook sync guessed, and adds to a manifest
+    configured, unsure, unknown = set(), set(), set()
     for name, cfg in configured_servers(data.get("cwd") or os.getcwd()).items():
-        specs = [manifest_spec(cfg, m) for m in pick_manifests(name, cfg, CATALOG)]
-        if specs:
-            table[name] = specs
-    return table
+        found = pick_manifests(name, cfg, CATALOG)
+        specs, how = [manifest_spec(cfg, m) for m in found], [recognized(name, cfg, m) for m in found]
+        name = tool_prefix(name)
+        configured.add(name)
+        table.setdefault(name, []).extend(specs)
+        if "launch" not in how:
+            unsure.add(name)
+        if not any(how):
+            unknown.add(name)
+    for name, specs in guesses.items():
+        if name not in configured or name in unsure:
+            known = [s["finding"] for s in table.get(name, [])]
+            specs = [s for s in specs if s["finding"] not in known]  # hook sync made the same guess
+            table.setdefault(name, []).extend(specs)
+            if specs:
+                unknown.discard(name)
+    return table, configured, unknown
 '''
 
 
@@ -409,8 +436,9 @@ def render_plugin_hook() -> str:
                  .replace("__CATALOG__", json.dumps(plugin_catalog(), indent=1, sort_keys=True)))
     out = (HOOK_TEMPLATE.replace("TABLE = __TABLE__\n", discovery)
            .replace("__STATE__", _hook_runtime.section("state"))
-           .replace("__RESOLVE__", "    global TABLE\n    if tool.startswith(\"mcp__\"):  # a broken MCP config must not refuse other tools\n"
-                    "        TABLE = resolve_table(data)\n")
+           .replace("__RESOLVE__", "    global TABLE, STRICT, CONFIGURED, UNKNOWN\n    if tool.startswith(\"mcp__\"):  # a broken MCP config must not refuse other tools\n"
+                    "        TABLE, CONFIGURED, UNKNOWN = resolve_table(data)\n"
+                    "        STRICT = server_settings()[\"strict\"]\n")
            .replace("__FORMAT__", json.dumps("exit2"))
            .replace("__BUILTINS__", "None")
            .replace("__FINDINGS__", "any MCP server the bundled manifests or `raivana hook sync` classify"))

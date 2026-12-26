@@ -23,6 +23,7 @@ import shlex
 from dataclasses import asdict, dataclass, field
 from typing import Any
 
+from ._hook_runtime import recognized
 from .manifests import LEGS, CapabilityManifest, builtin_manifests, match_server
 
 CLIENT_LABEL = {"claude_code": "Claude Code", "claude_desktop": "Claude Desktop", "cursor": "Cursor",
@@ -62,6 +63,7 @@ class ServerLegs:
     read_only: bool = False
     signed_out: bool = False  # a browser that starts with no profile, login or config file
     disabled: bool = False
+    guessed: bool = False  # only a folder or an unclear command line points to the manifest
 
     @property
     def leg_set(self) -> set[str]:
@@ -98,6 +100,7 @@ def server_legs(entity: Any, manifests: tuple[CapabilityManifest, ...] | None = 
     if m:
         out.read_only = m.read_only(md)
         out.basis = f"manifest:{m.id}"
+        out.guessed = not recognized(entity.name, md, {"match": m.match, "names": m.names})
         out.signed_out = m.starts_signed_out(md)
         out.legs = m.legs(out.read_only, out.signed_out)
         return out

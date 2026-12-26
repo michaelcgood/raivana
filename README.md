@@ -249,10 +249,17 @@ raivana guard label crm --private --sends    # what the server can do; or --untr
 
 It is off by default, because each server without a manifest needs a label first. A label covers all of a server's
 tools and works without strict mode too. It goes by the server's name, so another project's server with the same name
-gets it as well. A server that `raivana hook sync` classified counts as known, even where that was a guess. Strict
+gets it as well. In the same way, a server configured under a well-known server's name counts as that server, and your
+label adds to what its manifest says. A server counts as well known when its package, program, address or configured
+name says so. If only a folder in its path or a longer shell command does, strict mode asks for a label. With the
+plugin, a server that is in no config file, such as a claude.ai connector, needs a label even if it is well known. For
+such a server, a tool name with two underscores in a row can be read in two ways, so the guard may ask you to label a
+longer name too. A server in your config files keeps such calls: a label for `crm` also covers a `crm__prod` that the
+guard finds in no config file. A server that `raivana hook sync` classified counts as known, even where that was a guess. Strict
 mode covers MCP servers only, not a client's own tools or its shell. Don't use the guard, strict or not, for an
-agent that controls a machine: it could refuse the call that stops it. In Copilot CLI, a server that is not in your config
-files can look like a built-in tool, and is then not refused. If you installed the guard before this version, run
+agent that controls a machine: it could refuse the call that stops it. In Copilot and older Gemini CLI versions, a server that
+is not in your config files can look like a built-in tool, or like a known server with a shorter name, and is then not
+refused. If you installed the guard before this version, run
 `raivana guard install` again.
 
 ### Local edits

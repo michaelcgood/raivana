@@ -1374,7 +1374,7 @@ def _settings() -> dict[str, Any]:
 
     try:
         settings: dict[str, Any] = server_settings()
-    except ValueError as e:
+    except (OSError, ValueError) as e:
         raise click.ClickException(str(e)) from e
     return settings
 
@@ -1393,10 +1393,18 @@ def guard_strict(state: str | None) -> None:
     raivana guard strict on
     raivana guard strict off
     """
-    from .client_guard import outdated_scripts, write_server_settings
+    from ._hook_runtime import tool_prefix
+    from .client_guard import outdated_scripts, script_path, write_server_settings
     from .hooks import SYNCED_TABLE
 
     settings = _settings()
+    synced = SYNCED_TABLE.expanduser()
+    try:
+        table = json.loads(synced.read_text(encoding="utf-8")) if synced.is_file() else {}
+        if not isinstance(table, dict):
+            raise ValueError
+    except (OSError, ValueError) as e:
+        raise click.ClickException(f"{synced} is not readable: run raivana hook sync, or delete it") from e
     if state:
         settings["strict"] = state == "on"
         write_server_settings(settings)
@@ -1404,14 +1412,16 @@ def guard_strict(state: str | None) -> None:
     if state == "off":
         return
     for path in outdated_scripts():
-        console.print(f"[yellow]{escape(str(path))} is from before strict mode and ignores it: run "
-                      "raivana guard install[/]", highlight=False)
-    synced = SYNCED_TABLE.expanduser()
-    known = set(settings["labels"]) | (set(json.loads(synced.read_text(encoding="utf-8"))) if synced.is_file()
-                                       else set())
+        console.print(f"[yellow]{escape(str(path))} is from before strict mode and ignores it: "
+                      + ("run raivana guard install" if path == script_path("user") else
+                         "run raivana guard install --scope project" if path == script_path("project") else
+                         "update the raivana plugin in Claude Code") + "[/]", highlight=False)
+    synced_as = {tool_prefix(name): e["finding"] for name, e in table.items() if isinstance(e, dict)}
     _, _, analysis = _local_mcp((), False)
-    names = sorted({s.name for s in analysis["servers"]
-                    if not s.disabled and not s.basis.startswith("manifest:") and s.name not in known})
+    names = sorted({tool_prefix(s.name) for s in analysis["servers"]
+                    if not s.disabled and (s.guessed or not s.basis.startswith("manifest:"))
+                    and synced_as.get(tool_prefix(s.name), s.basis if s.guessed else None) in (
+                        (s.basis,) if s.guessed else (None,))} - set(settings["labels"]))
     if names:
         console.print("Refused in strict mode until you label them:" if settings["strict"] else
                       "Strict mode would refuse these until you label them:")
@@ -1438,10 +1448,12 @@ def guard_label(server: str | None, private: bool, untrusted: bool, sends: bool,
     raivana guard label calculator --none
     raivana guard label crm --remove
     """
+    from ._hook_runtime import tool_prefix
     from .client_guard import write_server_settings
 
     settings = _settings()
     labels = settings["labels"]
+    server = tool_prefix(server) if server else server
     legs = [leg for leg, on in (("P", private), ("U", untrusted), ("E", sends)) if on]
     if not server:
         if legs or nothing or remove:

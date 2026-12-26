@@ -9066,6 +9066,19 @@ RUNS_ANOTHER = (*SHELLS, *SCRIPT_RUNNERS, "mcp", "smithery", "concurrently", "ma
 BRIDGES = ("mcp-remote", "supergateway", "mcp-proxy")
 
 
+def names_program(cfg):
+    """False for an entry that only adjusts a server defined in another file, such as a timeout."""
+    return any(cfg.get(k) for k in ("command", "args", "url", "serverUrl", "httpUrl", "tcp", "package"))
+
+
+def that_matter(cfgs):
+    """The definitions without those that only set a timeout or switch a server on or off, unless there are no others.
+    One that sets anything else, such as the environment, can change what the server may do."""
+    idle = {"configured_name", "startup_timeout_sec", "startup_timeout_ms", "tool_timeout_sec", "timeout", "enabled",
+            "disabled"}
+    return [c for c in cfgs if set(c) - idle] or list(cfgs)
+
+
 def words(text):
     import shlex
     try:
@@ -9229,6 +9242,28 @@ def pick_manifest(name, cfg, catalog):
     return None
 
 
+def recognized(name, cfg, m):
+    """How sure it is that this server is the one manifest `m` describes. "launch": its package, program or address says
+    so. "name": it is configured under that name, or the path of its address says so. None: only a folder, a similar
+    name or an unclear command line does, and a folder can be called anything."""
+    argv, likely = command_line(cfg), tool_prefix(name.lower()) in [tool_prefix(n.lower()) for n in m["names"]]
+    for url in server_urls(cfg):
+        host = re.match(r"\w+://[^/?#]*", url)
+        starts = [found.start() for p in m["match"] for found in re.finditer(p, url, re.I)]
+        if starts and (not host or min(starts) < host.end()):
+            return "launch"
+        likely = likely or bool(starts)
+    if argv and clear_launch(argv):
+        for word in launch_target(argv):
+            if word == argv[0] or re.search(r"\.(py|[cm]?[jt]s|sh)$", word):
+                word = re.split(r"[\\/]", word)[-1]
+            elif re.match(r"[/~.\\]|[A-Za-z]:[\\/]", word):  # a project folder
+                continue
+            if any(re.search(p, word, re.I) for p in m["match"]):
+                return "launch"
+    return "name" if likely else None
+
+
 def container_args(argv):
     """`docker run [options] IMAGE [args]` -> (args, names of the variables passed in with -e/--env). Options before
     the image configure the container, not the server: `docker run --read-only` makes the container's filesystem
@@ -9364,20 +9399,41 @@ def manifest_spec(cfg, m):
 
 
 def resolve_table(data):
-    table = {}
+    """(table, configured, unknown), by the names in tool names. Several servers can share one: every entry counts.
+    `unknown`: names with a definition that nothing classifies for certain."""
+    table, synced = {}, {}
     if os.path.exists(SYNCED_TABLE):
-        synced = read_json(SYNCED_TABLE)
-        if not isinstance(synced, dict):
+        found = read_json(SYNCED_TABLE)
+        if not isinstance(found, dict):
             raise ValueError("synced table is not a JSON object")
-        table.update(synced)
-    for name, legs in server_settings()["labels"].items():  # the user's label beats a guess, not a manifest
-        table[name] = {"tools": {}, "default": legs, "finding": "label"}
+        for name, entry in found.items():
+            if isinstance(entry, dict):
+                synced.setdefault(tool_prefix(name), []).append(entry)
+    labels = {tool_prefix(name): [{"tools": {}, "default": legs, "finding": "label"}]
+              for name, legs in server_settings()["labels"].items()}
+    guesses = {**synced, **labels}  # the user's label replaces what hook sync guessed, and adds to a manifest
+    configured, unsure, unknown = set(), set(), set()
     for name, cfg in configured_servers(data.get("cwd") or os.getcwd()).items():
-        specs = [manifest_spec(cfg, m) for m in pick_manifests(name, cfg, CATALOG)]
-        if specs:
-            table[name] = specs
-    return table
+        found = pick_manifests(name, cfg, CATALOG)
+        specs, how = [manifest_spec(cfg, m) for m in found], [recognized(name, cfg, m) for m in found]
+        name = tool_prefix(name)
+        configured.add(name)
+        table.setdefault(name, []).extend(specs)
+        if "launch" not in how:
+            unsure.add(name)
+        if not any(how):
+            unknown.add(name)
+    for name, specs in guesses.items():
+        if name not in configured or name in unsure:
+            known = [s["finding"] for s in table.get(name, [])]
+            specs = [s for s in specs if s["finding"] not in known]  # hook sync made the same guess
+            table.setdefault(name, []).extend(specs)
+            if specs:
+                unknown.discard(name)
+    return table, configured, unknown
 DECISION_FORMAT = "exit2"
+# Set by the plugin on each call; an exported hook only governs the servers it was made for.
+STRICT, CONFIGURED, UNKNOWN = False, set(), set()
 BUILTINS = None  # None: Claude Code's own tools count only for the user's list of untrusted folders
 
 # ----------------------------------------------------------------------------------------- session state and log
@@ -9606,25 +9662,54 @@ def stays_local(arguments, keys):
     return True
 
 
+def setting(name):
+    """A settings file's content from ~/.raivana, or None when there is none. One that cannot be read is an error,
+    which refuses the call: ignoring it would drop a protection. A home folder this user cannot enter at all (some
+    containers) holds no settings of theirs."""
+    home = os.path.expanduser("~")
+    path = os.path.join(home, ".raivana", name)
+    try:
+        with open(path, "rb") as fh:
+            return fh.read()
+    except FileNotFoundError:
+        if os.path.lexists(path):  # a link to nowhere
+            raise
+    except PermissionError:
+        if os.access(home, os.X_OK):
+            raise
+    return None
+
+
 def server_settings():
     """What the user set with `raivana guard strict` and `raivana guard label`: {"strict": bool, "labels": {server:
-    legs}}. A file that cannot be read is an error, which refuses the call: ignoring it would drop a protection."""
+    legs}}, with server names as they appear in tool names."""
     path = os.path.join(os.path.expanduser("~"), ".raivana", "guard-servers.json")
-    if not os.path.lexists(path):
+    text = setting("guard-servers.json")
+    if text is None:
         return {"strict": False, "labels": {}}
-    with open(path, encoding="utf-8") as fh:
-        try:
-            data = json.load(fh)
-        except ValueError:
-            data = None
+    try:
+        data = json.loads(text)
+    except ValueError:
+        data = None
     if not (isinstance(data, dict) and isinstance(data.get("strict"), bool) and isinstance(data.get("labels"), dict)
             and all(isinstance(v, list) and all(x in ("P", "U", "E") for x in v) for v in data["labels"].values())):
         raise ValueError(path + " is not a raivana settings file: the user can fix or delete it")
-    return data
+    labels = {}
+    for name, legs in data["labels"].items():  # `my crm` is `my_crm` in tool names
+        labels[tool_prefix(name)] = list(dict.fromkeys([*labels.get(tool_prefix(name), []), *legs]))
+    return {"strict": data["strict"], "labels": labels}
+
+
+def other_server(server, tool):
+    """The longer server name that a tool name may hold instead: `crm` + `prod__send` may be `crm__prod` + `send`."""
+    if tool.startswith("_"):
+        return server + "_"
+    return server + "__" + tool.split("__")[0] if "__" in tool else None
 
 
 def refuse_unlabeled(session, cwd, label, server):
-    """The reason to refuse a call to a server nothing classifies, in strict mode; None when strict mode is off."""
+    """The reason to refuse a call to a server nothing classifies, in strict mode; None when strict mode is off.
+    `server` is the name the user has to label."""
     if not server_settings()["strict"]:
         return None
     import shlex
@@ -9645,15 +9730,15 @@ def refuse_unlabeled(session, cwd, label, server):
 
 def untrusted_folders():
     """Folders the user listed with `raivana guard untrusted add`: what is read there also counts as untrusted
-    input. A list that cannot be read is an error, which refuses the call: ignoring it would drop a protection."""
+    input."""
     path = os.path.join(os.path.expanduser("~"), ".raivana", "untrusted-folders.json")
-    if not os.path.lexists(path):
+    text = setting("untrusted-folders.json")
+    if text is None:
         return []
-    with open(path, encoding="utf-8") as fh:
-        try:
-            folders = json.load(fh)
-        except ValueError:
-            folders = None
+    try:
+        folders = json.loads(text)
+    except ValueError:
+        folders = None
     if not isinstance(folders, list) or not all(isinstance(f, str) and os.path.isabs(f) for f in folders):
         raise ValueError(path + " is not a list of absolute paths: the user can fix or delete it")
     return folders
@@ -9728,7 +9813,7 @@ def legs_for(tool, arguments=None, cwd=None):
         rest = tool[5:]
         fits = {s: len(p) for s in TABLE for p in (s, tool_prefix(s)) if rest.startswith(p + "__")}
         size = max(fits.values(), default=0)
-        name, all_legs, findings, hint = rest[size + 2:], set(), [], ""
+        name, all_legs, findings, hint, listed = rest[size + 2:], set(), [], "", set()
         # `my files` and `my.files` share their tool names, and an unclear launch has several entries: all count
         for spec in [x for s in sorted(fits) if fits[s] == size
                      for x in (TABLE[s] if isinstance(TABLE[s], list) else [TABLE[s]])]:
@@ -9744,7 +9829,13 @@ def legs_for(tool, arguments=None, cwd=None):
                 legs = [*legs, "U"]
             all_legs |= set(legs)
             findings.append(spec["finding"])
-        return (sorted(all_legs), "+".join(dict.fromkeys(findings)), hint) if fits else (None, None, "")
+            listed |= set(spec["tools"])
+        server = rest[:size] if fits else rest.split("__")[0]
+        if STRICT and server in UNKNOWN:  # the definition nothing classifies may be the one that runs
+            findings = []
+        if STRICT and findings and server not in CONFIGURED and name not in listed and other_server(server, name):
+            return None, None, other_server(server, name)
+        return (sorted(all_legs), "+".join(dict.fromkeys(findings)), hint) if findings else (None, None, server)
     if BUILTINS is None:
         return builtin_legs(tool, arguments, cwd or os.getcwd()), "untrusted-folders", ""
     if tool in BUILTINS:
@@ -9760,15 +9851,16 @@ def main():
     tool = data["tool_name"]
     if not isinstance(tool, str):
         raise ValueError("tool_name is not a string")
-    global TABLE
+    global TABLE, STRICT, CONFIGURED, UNKNOWN
     if tool.startswith("mcp__"):  # a broken MCP config must not refuse other tools
-        TABLE = resolve_table(data)
+        TABLE, CONFIGURED, UNKNOWN = resolve_table(data)
+        STRICT = server_settings()["strict"]
     legs, finding, hint = legs_for(tool, data.get("tool_input"), data.get("cwd"))
     session = str(data.get("session_id") or "")
     if legs is not None:
         reason = decide(session, data.get("cwd"), tool, legs, finding, hint)
     elif tool.startswith("mcp__"):
-        reason = refuse_unlabeled(session, data.get("cwd"), tool, tool[5:].split("__")[0])
+        reason = refuse_unlabeled(session, data.get("cwd"), tool, hint)
     else:
         return 0  # not a tool this hook governs
     if reason is None:
