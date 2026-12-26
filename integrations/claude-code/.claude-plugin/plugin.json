@@ -1,6 +1,6 @@
 {
   "name": "raivana",
-  "version": "0.3.14",
+  "version": "0.3.15",
   "description": "Blocks an MCP tool call that would send data out once the session has read private data and taken in untrusted input (the lethal trifecta). Local, deterministic, fail-closed.",
   "icon": ".claude-plugin/icon.png",
   "author": {

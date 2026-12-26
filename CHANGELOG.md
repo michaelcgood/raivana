@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.3.15 - 2026-12-26
 
 - **Security: every definition of a server counts.** When a name was defined in two config files, or two names looked the
   same in a tool name, a definition raivana knows could hide what `raivana hook sync` had found about the other. A read
