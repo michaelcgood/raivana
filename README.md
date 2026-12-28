@@ -8,6 +8,7 @@
 [![raivana MCP server](https://glama.ai/mcp/servers/michaelcgood/raivana/badges/score.svg)](https://glama.ai/mcp/servers/michaelcgood/raivana)
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/michaelcgood/raivana/badge)](https://scorecard.dev/viewer/?uri=github.com/michaelcgood/raivana)
 [![OpenSSF Best Practices](https://www.bestpractices.dev/projects/18498/badge)](https://www.bestpractices.dev/projects/18498)
+[![Raivana — listed on Serverdex](https://serverdex.io/brand/badge.svg)](https://serverdex.io/server/io-github-michaelcgood-raivana?utm_source=badge)
 
 raivana refuses the MCP tool calls that would let a hijacked AI agent leak your data.
 
