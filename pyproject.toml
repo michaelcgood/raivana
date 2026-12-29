@@ -14,7 +14,7 @@ authors = [
   { name = "Michael Good", email = "michael@vectoraccessgroup.com" },
   { name = "Benjamin Coffinberger" },
 ]
-keywords = ["access control", "iam", "nhi", "non-human identity", "ai agents", "abac", "xacml", "ngac", "cedar", "opa", "rego", "policy", "nlp", "llm", "claude", "mcp", "owasp", "policy-as-code", "ai security"]
+keywords = ["access control", "iam", "nhi", "non-human identity", "ai agents", "abac", "xacml", "ngac", "cedar", "opa", "rego", "policy", "nlp", "llm", "claude", "mcp", "owasp", "policy-as-code", "ai security", "prompt-injection", "lethal-trifecta", "mcp-security", "agent-security", "exfiltration", "guardrails", "claude-code", "cursor"]
 classifiers = [
   "Development Status :: 4 - Beta",
   "Environment :: Console",
