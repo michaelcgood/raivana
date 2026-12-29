@@ -1,0 +1,73 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/michaelcgood/raivana/blob/main/docs/scan-output.schema.json",
+  "title": "raivana scan --json output",
+  "description": "Stable fields printed by `raivana scan --json`. Consumers should ignore unknown fields.",
+  "type": "object",
+  "required": ["servers", "findings", "suppressed", "missing_packages", "unreadable_configs", "warnings"],
+  "properties": {
+    "servers": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/server" }
+    },
+    "findings": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/finding" }
+    },
+    "suppressed": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/finding" }
+    },
+    "missing_packages": { "$ref": "#/$defs/stringList" },
+    "unreadable_configs": { "$ref": "#/$defs/stringList" },
+    "warnings": { "$ref": "#/$defs/stringList" }
+  },
+  "$defs": {
+    "stringList": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "server": {
+      "type": "object",
+      "required": ["name", "client", "source", "capabilities", "tools", "known", "notes"],
+      "properties": {
+        "name": { "type": "string" },
+        "client": { "type": "string" },
+        "source": { "type": "string" },
+        "capabilities": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": ["private_data", "untrusted_input", "egress"]
+          }
+        },
+        "tools": { "$ref": "#/$defs/stringList" },
+        "known": { "type": "boolean" },
+        "notes": { "$ref": "#/$defs/stringList" }
+      }
+    },
+    "finding": {
+      "type": "object",
+      "required": [
+        "private_server",
+        "untrusted_server",
+        "egress_server",
+        "severity",
+        "summary",
+        "attack",
+        "recommendation",
+        "fix"
+      ],
+      "properties": {
+        "private_server": { "type": "string" },
+        "untrusted_server": { "type": "string" },
+        "egress_server": { "type": "string" },
+        "severity": { "type": "string" },
+        "summary": { "type": "string" },
+        "attack": { "type": "string" },
+        "recommendation": { "type": "string" },
+        "fix": { "type": "string" }
+      }
+    }
+  }
+}
