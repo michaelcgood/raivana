@@ -353,3 +353,30 @@ jobs:
           assert loc["region"]["startLine"] == 3, loc
           assert json.load(open("clean.sarif", encoding="utf-8"))["runs"][0]["results"] == []
           PY
+
+  npm-wrapper:
+    # Smoke test the npx launcher exactly as users get it: pack the npm
+    # tarball, install it into a clean prefix, and run the installed bin
+    # against a stub uvx so no network or PyPI install is needed.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Unit test the launcher
+        working-directory: npm
+        run: npm test
+      - name: Pack, install, and smoke test the tarball
+        run: |
+          set -euo pipefail
+          version="$(node -p "require('./npm/package.json').version")"
+          tarball="$(cd npm && npm pack --silent)"
+          prefix="$(mktemp -d)"
+          npm install --prefix "$prefix" --no-audit --no-fund "npm/$tarball"
+          stub="$(mktemp -d)"
+          printf '#!/bin/sh\nprintf "%%s\\n" "$@"\n' > "$stub/uvx"
+          chmod +x "$stub/uvx"
+          output="$(PATH="$stub:$PATH" "$prefix/node_modules/.bin/raivana" scan --format json)"
+          printf '%s\n' "$output"
+          printf '%s\n' "$output" | grep -Fx "raivana==$version"
+          printf '%s\n' "$output" | grep -Fx "scan"
