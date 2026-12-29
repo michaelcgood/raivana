@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- **Distribution:** `npx raivana` wrapper and multi-arch Docker image on GHCR, published on release.
+
 ## 0.3.16 - 2026-12-26
 
 - **`raivana guard log`** shows what the guard refused, on every client of this machine, and which earlier calls had brought in
