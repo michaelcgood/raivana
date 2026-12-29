@@ -1,0 +1,154 @@
+name: Publish distribution
+
+# Publishes the Docker image to GHCR and (once enabled) the npm wrapper on
+# every GitHub release. workflow_dispatch backfills an existing PyPI
+# release, e.g. 0.3.16, without cutting a new tag.
+#
+# npm publishing uses trusted publishing (OIDC, no stored token). It stays
+# off until the package exists on npm, a trusted publisher is configured
+# for this workflow file, and the NPM_PUBLISH_ENABLED repository variable
+# is set to "true" (see docs/releasing.md). A manual dispatch can also opt
+# in per run with publish_npm.
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "PyPI version to publish (without the v prefix)"
+        required: true
+        default: "0.3.16"
+        type: string
+      publish_npm:
+        description: "Also publish the npm wrapper (needs trusted publishing)"
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish-distribution-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  IMAGE: ghcr.io/michaelcgood/raivana
+
+jobs:
+  resolve:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.resolve.outputs.version }}
+      publish_npm: ${{ steps.resolve.outputs.publish_npm }}
+    steps:
+      - name: Resolve version and wait for PyPI
+        id: resolve
+        env:
+          INPUT_VERSION: ${{ inputs.version }}
+          INPUT_PUBLISH_NPM: ${{ inputs.publish_npm }}
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+          NPM_PUBLISH_ENABLED: ${{ vars.NPM_PUBLISH_ENABLED }}
+        run: |
+          set -euo pipefail
+          version="${INPUT_VERSION:-${RELEASE_TAG#v}}"
+          if ! printf '%s' "$version" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+([-.][0-9A-Za-z.-]+)?$'; then
+            echo "Invalid version: $version" >&2
+            exit 1
+          fi
+          # The Docker build and the npm wrapper both install this exact
+          # version from PyPI, which publishes from the tag in parallel.
+          for attempt in $(seq 1 30); do
+            if curl -fsS "https://pypi.org/pypi/raivana/$version/json" >/dev/null; then
+              break
+            fi
+            echo "raivana $version not on PyPI yet (attempt $attempt/30)"
+            sleep 20
+          done
+          curl -fsS "https://pypi.org/pypi/raivana/$version/json" >/dev/null
+          publish_npm=false
+          if [ "$INPUT_PUBLISH_NPM" = "true" ] || [ "$NPM_PUBLISH_ENABLED" = "true" ]; then
+            publish_npm=true
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "publish_npm=$publish_npm" >> "$GITHUB_OUTPUT"
+
+  docker:
+    needs: resolve
+    permissions:
+      contents: read
+      packages: write
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: amd64
+            runner: ubuntu-latest
+          - arch: arm64
+            runner: ubuntu-24.04-arm
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Log in to GHCR
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_ACTOR: ${{ github.actor }}
+        run: echo "$GH_TOKEN" | docker login ghcr.io -u "$GH_ACTOR" --password-stdin
+      - name: Build, smoke test, and push ${{ matrix.arch }}
+        env:
+          VERSION: ${{ needs.resolve.outputs.version }}
+          ARCH: ${{ matrix.arch }}
+        run: |
+          set -euo pipefail
+          docker build --build-arg "RAIVANA_VERSION=$VERSION" -t "$IMAGE:$VERSION-$ARCH" .
+          docker run --rm --network none "$IMAGE:$VERSION-$ARCH" doctor
+          docker run --rm --network none -v "$PWD/examples:/work/examples:ro" \
+            "$IMAGE:$VERSION-$ARCH" verify examples/bank/bank.raivana.json
+          docker push "$IMAGE:$VERSION-$ARCH"
+
+  docker-manifest:
+    needs: [resolve, docker]
+    permissions:
+      packages: write
+    runs-on: ubuntu-latest
+    steps:
+      - name: Log in to GHCR
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_ACTOR: ${{ github.actor }}
+        run: echo "$GH_TOKEN" | docker login ghcr.io -u "$GH_ACTOR" --password-stdin
+      - name: Publish multi-arch manifest
+        env:
+          VERSION: ${{ needs.resolve.outputs.version }}
+        run: |
+          set -euo pipefail
+          docker buildx imagetools create \
+            -t "$IMAGE:$VERSION" \
+            -t "$IMAGE:latest" \
+            "$IMAGE:$VERSION-amd64" \
+            "$IMAGE:$VERSION-arm64"
+          docker buildx imagetools inspect "$IMAGE:$VERSION"
+
+  npm:
+    needs: resolve
+    if: needs.resolve.outputs.publish_npm == 'true'
+    permissions:
+      contents: read
+      id-token: write
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Check wrapper version, test, and publish with provenance
+        working-directory: npm
+        env:
+          VERSION: ${{ needs.resolve.outputs.version }}
+        run: |
+          set -euo pipefail
+          node -e "const v = require('./package.json').version; if (v !== process.env.VERSION) { console.error('npm/package.json is ' + v + ', expected ' + process.env.VERSION); process.exit(1); }"
+          npm test
+          npm publish --access public --provenance
