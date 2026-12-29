@@ -17,7 +17,7 @@
   },
   "files": ["bin/raivana.js", "README.md"],
   "scripts": {
-    "test": "node --test test/"
+    "test": "node --test test/raivana.test.js"
   },
   "engines": {
     "node": ">=18"
