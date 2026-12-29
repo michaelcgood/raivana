@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- **Distribution:** `npx raivana` wrapper and multi-arch Docker image on GHCR, published on release.
+- **Distribution:** multi-arch Docker image on GHCR, published on release. The `npx` wrapper is not on npm yet.
 
 ## 0.3.16 - 2026-12-26
 
