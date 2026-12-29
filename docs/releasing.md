@@ -47,3 +47,40 @@ After the release is on PyPI: bump the MegaLinter plugin's pin and regenerate it
 
 `uvx raivana scan` works for anyone with uv installed: uv downloads the wheel into a cached environment and runs it.
 Only the four core dependencies (pydantic, pyyaml, click, rich) are installed. No API key and no setup are needed.
+
+## npm and Docker (GHCR)
+
+`.github/workflows/publish-distribution.yml` runs when a GitHub release is
+published. It waits for the version to appear on PyPI, then:
+
+- builds native `linux/amd64` and `linux/arm64` images, smoke tests each
+  offline (`doctor` plus the bank example `verify`), pushes per-arch tags,
+  and publishes the multi-arch `ghcr.io/michaelcgood/raivana:<version>`
+  and `:latest` manifest;
+- publishes the `npm/` wrapper (`npx raivana`), which runs the exact same
+  PyPI version through `uvx` or `pipx`. Bump `npm/package.json` with every
+  release, alongside the version files above; the workflow fails if it does
+  not match the release version.
+
+A manual run (*Actions > Publish distribution > Run workflow*) backfills an
+existing PyPI version, e.g. 0.3.16, without a new tag.
+
+### One-time setup (maintainer)
+
+1. **npm first publish is manual.** Trusted publishing only works for a
+   package that already exists on npm, and the `raivana` name starts
+   unregistered. From a checkout: `cd npm && npm publish --access public`
+   (npm account with 2FA). After that, on npmjs.com open the package's
+   *Settings > Trusted Publisher* and add GitHub Actions with owner
+   `michaelcgood`, repository `raivana`, workflow
+   `publish-distribution.yml`, no environment. Then set the repository
+   variable `NPM_PUBLISH_ENABLED` to `true` (*Settings > Secrets and
+   variables > Actions > Variables*). Until then the npm job is skipped and
+   releases stay green; a manual run can also opt in with `publish_npm`.
+2. **GHCR visibility.** After the first run, open the `raivana` package
+   under the account's *Packages*, confirm it is public and linked to this
+   repository, and check `docker pull ghcr.io/michaelcgood/raivana` works
+   logged out.
+3. **Homebrew** needs nothing here: `michaelcgood/homebrew-tap` polls PyPI
+   daily, bumps the formula, and dispatches its formula test after each
+   bump.
