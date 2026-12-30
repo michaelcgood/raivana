@@ -9054,62 +9054,66 @@ def ancestors(cwd):
         d = parent
 
 
-def nearest(cwd, rel):
-    for d in ancestors(cwd):
-        p = os.path.join(d, rel)
-        if os.path.isfile(p):
-            return p
-    return None
+def project_folders(cwd, more=()):
+    """The folders whose configs can define this session's servers: `cwd`, the project the client says it opened, and
+    everything above them. An agent can change `cwd` during a session; its servers stay the ones it started with."""
+    opened = [os.environ.get(v) for v in ("CLAUDE_PROJECT_DIR", "GEMINI_PROJECT_DIR", "DEVIN_PROJECT_DIR")]
+    starts = [d for d in (cwd, *more, *opened) if isinstance(d, str) and d]
+    return list(dict.fromkeys(d for start in starts for d in ancestors(start)))
 
 
-def config_files(client, cwd):
-    """(path, key, kind) of the client's MCP configs, the one that wins last."""
+def in_folders(folders, *rel):
+    """That file in each of the folders that has it. All of them count: a nested one must not hide the project's."""
+    return [p for p in (os.path.join(d, *rel) for d in folders) if os.path.isfile(p)]
+
+
+def config_files(client, folders):
+    """(path, key, kind) of every MCP config the client may have read."""
     appdata = os.environ.get("APPDATA")
     codex_home = os.environ.get("CODEX_HOME") or home(".codex")
     copilot_home = os.environ.get("COPILOT_HOME") or home(".copilot")
     files = {
         "claude": [],  # ~/.claude.json and .mcp.json: claude_servers()
         "codex": [(os.path.join(codex_home, "config.toml"), "mcp_servers", "toml"),
-                  (nearest(cwd, os.path.join(".codex", "config.toml")), "mcp_servers", "toml")],
+                  *[(p, "mcp_servers", "toml") for p in in_folders(folders, ".codex", "config.toml")]],
         "cursor": [(home(".cursor", "mcp.json"), "mcpServers", "json"),
-                   (nearest(cwd, os.path.join(".cursor", "mcp.json")), "mcpServers", "json")],
+                   *[(p, "mcpServers", "json") for p in in_folders(folders, ".cursor", "mcp.json")]],
         "gemini": [(home(".gemini", "settings.json"), "mcpServers", "json"),
-                   (nearest(cwd, os.path.join(".gemini", "settings.json")), "mcpServers", "json")],
+                   *[(p, "mcpServers", "json") for p in in_folders(folders, ".gemini", "settings.json")]],
         "copilot": [(os.path.join(copilot_home, "mcp-config.json"), "mcpServers", "json"),
                     (home(".config", "Code", "User", "mcp.json"), "servers", "json"),
                     (home("Library", "Application Support", "Code", "User", "mcp.json"), "servers", "json"),
                     (os.path.join(appdata, "Code", "User", "mcp.json") if appdata else None, "servers", "json"),
-                    (nearest(cwd, os.path.join(".vscode", "mcp.json")), "servers", "json"),
-                    (nearest(cwd, os.path.join(".github", "mcp.json")), "mcpServers", "json"),
-                    (nearest(cwd, os.path.join(".github", "mcp-config.json")), "mcpServers", "json")],
+                    *[(p, "servers", "json") for p in in_folders(folders, ".vscode", "mcp.json")],
+                    *[(p, "mcpServers", "json") for p in in_folders(folders, ".github", "mcp.json")],
+                    *[(p, "mcpServers", "json") for p in in_folders(folders, ".github", "mcp-config.json")]],
         "devin": [(home(".codeium", "windsurf", "mcp_config.json"), "mcpServers", "json"),
                   (home(".config", "devin", "config.json"), "mcpServers", "json"),
-                  (nearest(cwd, os.path.join(".devin", "config.json")), "mcpServers", "json")],
+                  *[(p, "mcpServers", "json") for p in in_folders(folders, ".devin", "config.json")]],
     }
     return [f for f in files[client] if f[0]]
 
 
-def claude_servers(cwd):
-    """user and local scope from ~/.claude.json, project scope from the nearest .mcp.json (local > project > user)."""
-    path = home(".claude.json")
-    data = read_json(path) if os.path.exists(path) else {}
-    user = data.get("mcpServers") or {}
-    projects = data.get("projects") or {}
-    local = next((projects[d].get("mcpServers") or {} for d in ancestors(cwd) if isinstance(projects.get(d), dict)),
-                 {})
-    mcp_json = nearest(cwd, ".mcp.json")
-    project = (read_json(mcp_json).get("mcpServers") or {}) if mcp_json else {}
-    out = {}
-    for scope in (user, project, local):
-        out.update(scope)
-    return out
+def claude_servers(folders):
+    """Every section that can define a Claude Code server: user and local scope from .claude.json, project scope from
+    .mcp.json. Which one runs cannot be told from here: a project's definition wins only once the user has approved
+    it, so it must not hide the user's own. $CLAUDE_CONFIG_DIR moves .claude.json; a project's settings can set it
+    for hooks alone, so the one in the home folder still counts."""
+    sections = []
+    for base in dict.fromkeys(d for d in (home(), os.environ.get("CLAUDE_CONFIG_DIR")) if d):
+        path = os.path.join(base, ".claude.json")
+        data = read_json(path) if os.path.exists(path) else {}
+        projects = data.get("projects") or {}
+        sections.append(data.get("mcpServers"))
+        sections += [projects[d].get("mcpServers") for d in folders if isinstance(projects.get(d), dict)]
+    return sections + [read_json(p).get("mcpServers") for p in in_folders(folders, ".mcp.json")]
 
 
-def configured_servers(client, cwd):
+def configured_servers(client, folders):
     """name -> every definition of that server in this client's own configs. Other clients' configs are not read:
     they say nothing about the server this client runs. A broken config file refuses the call."""
-    sections = [claude_servers(cwd)] if client == "claude" else []
-    for path, key, kind in config_files(client, cwd):
+    sections = claude_servers(folders) if client == "claude" else []
+    for path, key, kind in config_files(client, folders):
         if os.path.isfile(path):
             data = read_toml(path) if kind == "toml" else read_json(path)
             sections.append(data.get(key) if isinstance(data, dict) else None)
@@ -9647,7 +9651,8 @@ def parse(client, data):
         return None  # a built-in tool: decided before any config is read, so a broken config cannot refuse it
     if client == "copilot" and not re.search(r"^mcp_|[-/.]", called):
         return None
-    own = configured_servers(client, cwd)
+    roots = data.get("workspace_roots")
+    own = configured_servers(client, project_folders(cwd, roots if isinstance(roots, list) else ()))
     known = set(own) | set(synced_table()) | set(server_settings()["labels"])
     if client == "copilot":  # host-provided servers have no config; their names still split qualified tool names
         known |= set(HOST_SERVERS) | {alias for m in CATALOG for alias in (m["id"], *m["names"])}

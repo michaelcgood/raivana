@@ -330,29 +330,29 @@ def read_json(path):
 
 
 def configured_servers(cwd):
-    """name -> config for the MCP servers Claude Code loads in cwd: user scope and local scope from ~/.claude.json,
-    project scope from the nearest .mcp.json. Later scopes win, as in Claude Code (local > project > user)."""
-    user, project, local = {}, {}, {}
-    claude_json = os.path.join(os.path.expanduser("~"), ".claude.json")
-    data = read_json(claude_json) if os.path.exists(claude_json) else {}
-    user = data.get("mcpServers") or {}
-    projects = data.get("projects") or {}
-    d = os.path.abspath(cwd)
-    found_project = found_local = False
-    while True:
-        if not found_local and isinstance(projects.get(d), dict):
-            local, found_local = projects[d].get("mcpServers") or {}, True
-        mcp_json = os.path.join(d, ".mcp.json")
-        if not found_project and os.path.exists(mcp_json):
-            project, found_project = read_json(mcp_json).get("mcpServers") or {}, True
-        parent = os.path.dirname(d)
-        if parent == d:
-            break
-        d = parent
-    out = {}
-    for scope in (user, project, local):
-        out.update({k: v for k, v in scope.items() if isinstance(v, dict)})
-    return out
+    """(name, config) of every MCP server definition Claude Code may use: user and local scope from .claude.json,
+    project scope from .mcp.json, for `cwd`, the opened project and every folder above them. All of them count: a
+    project's definition wins only once the user has approved it, so it must not hide the user's own, and an agent can
+    change `cwd`. $CLAUDE_CONFIG_DIR moves .claude.json; a project's settings can set it for hooks alone, so the one
+    in the home folder still counts."""
+    folders = []
+    for d in (cwd, os.environ.get("CLAUDE_PROJECT_DIR")):
+        d = os.path.abspath(d) if d else None
+        while d and d not in folders:
+            folders.append(d)
+            d = os.path.dirname(d)
+    sections = []
+    for base in (os.path.expanduser("~"), os.environ.get("CLAUDE_CONFIG_DIR")):
+        path = os.path.join(base, ".claude.json") if base else ""
+        data = read_json(path) if path and os.path.exists(path) else {}
+        projects = data.get("projects") or {}
+        sections.append(data.get("mcpServers"))
+        sections += [projects[d].get("mcpServers") for d in folders if isinstance(projects.get(d), dict)]
+    for d in folders:
+        path = os.path.join(d, ".mcp.json")
+        if os.path.exists(path):
+            sections.append(read_json(path).get("mcpServers"))
+    return [(k, v) for s in sections if isinstance(s, dict) for k, v in s.items() if isinstance(v, dict)]
 
 
 __MATCH__
@@ -392,7 +392,7 @@ def resolve_table(data):
               for name, legs in server_settings()["labels"].items()}
     guesses = {**synced, **labels}  # the user's label replaces what hook sync guessed, and adds to a manifest
     configured, unsure, unknown = set(), set(), set()
-    for name, cfg in configured_servers(data.get("cwd") or os.getcwd()).items():
+    for name, cfg in configured_servers(data.get("cwd") or os.getcwd()):
         found = pick_manifests(name, cfg, CATALOG)
         specs, how = [manifest_spec(cfg, m) for m in found], [recognized(name, cfg, m) for m in found]
         name = tool_prefix(name)

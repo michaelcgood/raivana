@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+- **Security: a server's definition in one config no longer hides another.** The guard took a project's `.mcp.json` over the
+  user's own server of the same name, although Claude Code runs the project's only once the user has approved it. A
+  repository could so make the guard take a known server for an unknown or a read-only one, and allow a call that could
+  send private data out. In Claude Code, Codex, Cursor, Gemini CLI, Copilot and Devin a config in a nested folder hid the
+  project's in the same way. Now every definition counts.
+- **Security: the guard keeps the project's servers when an agent changes folder**, and reads `.claude.json` where
+  `CLAUDE_CONFIG_DIR` puts it.
+- Rerun `raivana guard install`, or update the plugin, to get the guard's fixes: the installed guard is a copy.
+
 ## 0.3.17 - 2026-12-29
 
 - **Security: a forked Claude Code session keeps what it already holds.** A fork (`/branch`, `--fork-session`) gets a new
