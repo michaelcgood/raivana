@@ -513,7 +513,7 @@ ACCESS_PAGE = ROOT / "docs" / "site" / "access.html"
 ACCESS_DATA = ROOT / "docs" / "site" / "access.json"
 # key, column, question on the server's page, what the number at the top counts
 ACCESS_FACTS = (
-    ("readonly", "Read-only switch", "Can you turn off every tool that changes data?", "have a read-only switch"),
+    ("readonly", "Read-only switch", "Can you turn off every tool that changes data?", "can run read-only"),
     ("tools", "Choose tools", "Can you choose which tools the agent gets?", "let you choose the tools"),
     ("network", "Local-only by default", "Over HTTP, does it accept only this machine unless you change it?",
      "accept only the local machine by default"),
