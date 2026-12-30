@@ -82,10 +82,10 @@ class MemorySessionStore:
 def _principal() -> str | None:
     """The authenticated caller: the access token's client id and subject, if FastMCP auth is configured.
 
-    Providers put the subject in the token's ``subject`` field, its ``sub`` claim, or both. A token with neither doesn't
-    say whose it is, so all such tokens of one client share a key. FastMCP's own ``current_principal`` keys those on the
-    token instead, but then a refreshed token would start with a clean record. The issuer is left out for the
-    same reason: it can change or be missing between two calls of one user."""
+    The subject is the token's ``sub`` claim, or its ``subject`` field if there is no such claim. A token with neither
+    doesn't say whose it is, so all such tokens of one client share a key. FastMCP's own ``current_principal`` keys
+    those on the token instead, but then a refreshed token would start with a clean record. The issuer is left out for
+    the same reason: it can change or be missing between two calls of one user."""
     try:
         from fastmcp.server.dependencies import get_access_token
         token = get_access_token()
@@ -96,7 +96,7 @@ def _principal() -> str | None:
     client = getattr(token, "client_id", None) or ""
     claims = getattr(token, "claims", None)
     claims = claims if isinstance(claims, Mapping) else {}
-    subject = getattr(token, "subject", None) or claims.get("sub") or ""
+    subject = claims.get("sub") or getattr(token, "subject", None) or ""
     if not (client or subject):
         return None
     return json.dumps([str(client), str(subject)], separators=(",", ":"))

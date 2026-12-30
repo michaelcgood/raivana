@@ -91,11 +91,15 @@ def mode(request) -> str:
 DIFFERENT = {
     "subject field": ({"subject": "alice"}, {"subject": "bob"}),
     "sub claim": ({"claims": {"sub": "alice"}}, {"claims": {"sub": "bob"}}),
+    "two clients": ({"client_id": "one", "subject": "alice"}, {"client_id": "two", "subject": "alice"}),
     "a slash in the ids": ({"client_id": "a/b", "subject": "c"}, {"client_id": "a", "subject": "b/c"}),
 }
 SAME = {
     "a refreshed token": ({"subject": "alice", "claims": {"jti": "1"}}, {"subject": "alice", "claims": {"jti": "2"}}),
     "subject field and sub claim": ({"subject": "alice"}, {"claims": {"sub": "alice"}}),
+    "same sub claim, other subject field": ({"subject": "s1", "claims": {"sub": "alice"}},
+                                            {"subject": "s2", "claims": {"sub": "alice"}}),
+    "same sub claim, subject field added": ({"claims": {"sub": "alice"}}, {"subject": "a-1", "claims": {"sub": "alice"}}),
     # A provider can change or leave out the issuer between two calls of one user.
     "another issuer": ({"subject": "alice", "claims": {"iss": "https://a.example"}},
                        {"subject": "alice", "claims": {"iss": "https://a.example/resources/1"}}),
