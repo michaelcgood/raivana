@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.3.19 - 2026-12-30
 
 - **Security: the guard counts MCP resources.** Claude Code, Codex and Gemini CLI read a server's resources with a tool of their
   own, whose name does not contain the server's. The guard let those reads through without recording them, so private data
