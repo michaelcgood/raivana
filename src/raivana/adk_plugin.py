@@ -37,7 +37,7 @@ try:
 except ImportError as e:  # pragma: no cover - exercised when google-adk is not installed
     raise ImportError('The ADK plugin needs google-adk: pip install "raivana[adk]"') from e
 
-from .pdp_client import CLEAN, PDPClient, PDPUnavailable, Session
+from .pdp_client import CLEAN, PDPClient, PDPUnavailable, PDPUnreachable, Session
 
 log = logging.getLogger(__name__)
 
@@ -65,7 +65,7 @@ class RaivanaPlugin(BasePlugin):
             agent_id: sent as ``context.agent``. Default: the name of the agent making the call.
             context: extra ``context`` members for every request, for example ``delegation`` or ``approval``.
             tool_id: maps an ADK tool name to the catalog's tool id. Default: the name unchanged.
-            fail_open: run the tool when the PDP is unavailable. By default the call is refused.
+            fail_open: run the tool when the PDP is down (no connection, a timeout, or HTTP 502-504). By default the call is refused.
             timeout: seconds for each call to ``endpoint``.
             engine: decision engine for the in-process PDP: ``builtin``, ``rego`` or ``cedar``.
             name: the plugin's name on the runner.
@@ -109,7 +109,7 @@ class RaivanaPlugin(BasePlugin):
                 name, dict(tool_args or {}), self.session_of(state),
                 user=getattr(tool_context, "user_id", None), agent=getattr(tool_context, "agent_name", None))
         except PDPUnavailable as e:
-            if self.fail_open:
+            if self.fail_open and isinstance(e, PDPUnreachable):
                 log.warning("Raivana PDP unavailable, running %s anyway (fail_open): %s", name, e)
                 return None
             return {"error": f"Raivana PDP unavailable, so {name} was not run: {e}",

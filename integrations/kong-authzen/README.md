@@ -19,7 +19,10 @@ For every request it builds one AuthZEN evaluation and sends it to `POST {authze
 |---|---|
 | `decision: true` | the request continues upstream. The session taint from `context.session_after` is recorded |
 | `decision: false` | `403`, with a JSON-RPC error body for MCP requests (`error.data` holds the decision id, the reason and any ARAP step-up obligation) |
-| unreachable, timeout, non-200 or malformed answer | `503`, or the request continues if `fail_open: true` |
+| unreachable, timeout, 5xx or malformed answer | `503`, or the request continues if `fail_open: true` |
+| 4xx, or the connection is closed without an answer | `503`, also with `fail_open: true`: the request itself can cause it, for example by its size (over 1 MiB) |
+
+The client's `X-Request-ID` is passed to the PDP if it is at most 200 visible ASCII characters; any other is left out.
 
 The plugin lives outside the Python package: it is not in the PyPI sdist or wheel.
 
@@ -63,7 +66,7 @@ plugins:
 |---|---|---|
 | `authzen_url` | `http://127.0.0.1:8080` | PDP base URL; the plugin appends `/access/v1/evaluation` |
 | `timeout_ms` | `1000` | connect/send/read timeout for the PDP call |
-| `fail_open` | `false` | on a PDP failure, allow (logged as a warning) instead of returning 503 |
+| `fail_open` | `false` | when the PDP is down, allow (logged as a warning) instead of returning 503. A client can cause a timeout with a great many calls at once, so leave it off where the policy has to hold |
 | `ssl_verify` | `true` | verify the PDP's TLS certificate |
 | `subject_source` | `consumer` | `consumer` (username, else custom_id, else id), `header`, or `jwt_claim` |
 | `subject_header` | `X-Subject-Id` | header for `subject_source: header` |

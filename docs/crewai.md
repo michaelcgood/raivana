@@ -16,8 +16,9 @@ guard = RaivanaCrewGuard(policy="policy.txt", catalog="catalog.json").install()
 crew.kickoff()
 ```
 
-CrewAI's hooks are global. An installed guard checks every tool call of every crew and agent in the process, including
-tools from `Agent(mcps=[...])`. `guard.uninstall()` removes it, and `with RaivanaCrewGuard(...):` installs it for one
+CrewAI's hooks are global. An installed guard checks the tool calls of every crew and agent in the process, including
+tools from `Agent(mcps=[...])`. CrewAI runs no hooks for its LangGraph and OpenAI Agents adapters, or for `available_functions`
+passed to an `LLM` call, so the guard doesn't see those. `guard.uninstall()` removes it, and `with RaivanaCrewGuard(...):` installs it for one
 block.
 
 `policy` is a plain-English policy and `catalog` maps tool names onto it, marking the tools that read private data
@@ -28,6 +29,7 @@ demo's [policy](../integrations/kong-authzen/demo/policy.txt) and
 
 A refused call doesn't run. CrewAI tells the agent the call was blocked, and the guard replaces that text with the
 policy's reason. If the decision point can't be reached, the call is refused unless you pass `fail_open=True`.
+An error in the guard itself, such as a `tool_id` function that raises, always refuses the call.
 
 ## How the session is tracked
 

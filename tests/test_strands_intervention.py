@@ -229,6 +229,11 @@ def test_unavailable_pdp_refuses_unless_fail_open(ran):
     assert closed.on_error == "deny" and opened.on_error == "proceed"
 
 
+def test_fail_open_refuses_a_call_the_pdp_rejects(ran, pdp_url):
+    make_agent(RaivanaIntervention(endpoint=pdp_url + "/no-such-prefix", fail_open=True), ran, (READ,))("go")
+    assert ran == []
+
+
 def test_subject_from_invocation_state_and_agent_name(policy_file, ran):
     seen = []
     handler = RaivanaIntervention(policy=policy_file, catalog=CATALOG,

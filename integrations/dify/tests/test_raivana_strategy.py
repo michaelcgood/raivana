@@ -1,6 +1,7 @@
 """The Raivana agent strategy: a tool call that would complete the lethal trifecta is refused before it runs."""
 
 import hashlib
+import io
 import json
 import os
 import shutil
@@ -8,6 +9,7 @@ import socket
 import subprocess
 import sys
 import time
+import urllib.error
 import urllib.parse
 import urllib.request
 from pathlib import Path
@@ -226,6 +228,69 @@ def test_fail_open_runs_tools_when_the_decision_point_is_unreachable(caplog):
                  raivana_fail_open=True)
     assert ran == ["query_customers"]
     assert "running query_customers anyway (fail_open)" in caplog.text
+
+
+def failing_with(monkeypatch, *failures):
+    """Each request fails with the next of these; after them the decision point permits."""
+    left = list(failures)
+
+    def urlopen(req, timeout):
+        if left:
+            raise left.pop(0)
+        return io.BytesIO(json.dumps({"decision": True, "context": {"session_after": CLEAN}}).encode())
+    monkeypatch.setattr(urllib.request, "urlopen", urlopen)
+    return Guard(AuthZenClient("http://pdp.example"), fail_open=True)
+
+
+CLEAN = {"private_data": False, "untrusted_input": False}
+
+
+def http_error(code):
+    return urllib.error.HTTPError("http://pdp.example", code, "", {}, None)
+
+
+@pytest.mark.parametrize("failure", [http_error(400), http_error(413), http_error(500), BrokenPipeError(),
+                                     urllib.error.URLError(ConnectionResetError())], ids=repr)
+def test_fail_open_refuses_a_call_the_decision_point_rejects(monkeypatch, failure):
+    guard = failing_with(monkeypatch, failure)
+    assert "x was not run" in (guard.check("x", {}) or "")
+    assert "x was not run" in (guard.check("x", {}) or "")  # and the rest of the run
+
+
+@pytest.mark.parametrize("failure", [http_error(502), http_error(503), http_error(504), TimeoutError(),
+                                     urllib.error.URLError(ConnectionRefusedError()),
+                                     urllib.error.URLError(socket.gaierror())], ids=repr)
+def test_fail_open_runs_a_call_when_the_decision_point_is_down(monkeypatch, failure):
+    assert failing_with(monkeypatch, failure).check("x", {}) is None
+
+
+def test_fail_open_does_not_run_a_call_that_cannot_be_sent(monkeypatch):
+    deep = []
+    for _ in range(100_000):
+        deep = [deep]
+    for arguments in ({"a": "x" * (1 << 20)}, {"a": deep}):
+        guard = failing_with(monkeypatch, http_error(502))
+        assert "x was not run" in (guard.check("x", arguments) or "")
+
+
+def test_fail_open_runs_calls_when_the_decision_point_is_down_during_the_history(monkeypatch):
+    guard = failing_with(monkeypatch, http_error(503))
+    guard.take_history([("query_customers", {})])
+    assert guard.check("x", {}) is None
+
+
+@pytest.mark.parametrize("answer", [b"<html>", b"[" * 200_000, b"\xff"], ids=["html", "deep", "not-utf-8"])
+def test_fail_open_refuses_a_call_when_the_answer_cannot_be_read(monkeypatch, answer):
+    monkeypatch.setattr(urllib.request, "urlopen", lambda req, timeout: io.BytesIO(answer))
+    assert "x was not run" in (Guard(AuthZenClient("http://pdp.example"), fail_open=True).check("x", {}) or "")
+
+
+def test_a_history_the_decision_point_rejects_refuses_every_call(monkeypatch):
+    """What the session holds is then unknown."""
+    guard = failing_with(monkeypatch, http_error(413))
+    guard.take_history([("query_customers", {})])
+    assert "x was not run" in (guard.check("x", {}) or "")
+    assert "x was not run" in (guard.check("x", {}) or "")
 
 
 def test_an_unreachable_history_replay_also_fails_closed(monkeypatch):

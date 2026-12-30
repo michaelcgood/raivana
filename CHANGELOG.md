@@ -1,5 +1,37 @@
 # Changelog
 
+## 0.3.21 - 2026-12-30
+
+- **Security: the FastMCP middleware checks resources and prompts.** It checked only tool calls, so private data or untrusted
+  input that came in as an MCP resource or prompt was not recorded, and a later call could send it out. List yours in the
+  catalog's `resources` and the new `prompts`. Under a policy that denies by default, an unlisted one is now refused, including
+  `ui://` and `skill://`, and so is every read when there is no user or session to track. A catalog resource or prompt with an
+  `action`, `destination` or `url_arg` is an error with `policy=`, because it has no effect. With `endpoint=`, upgrade
+  `serve-authzen` first: the middleware refuses reads and prompts that an older one permits.
+- **Security: `fail_open` no longer runs a call that the decision point rejected.** This affects every framework integration, and
+  the Kong and Dify plugins. `serve-authzen` rejects a request over 1 MiB, and that counted as unavailable, so with
+  `fail_open` on, an agent could get any call past the policy with a long argument. A URL with a host that can't be parsed or is
+  extremely long could do the same. Such calls are now refused. `fail_open` covers only a decision point that is down: no
+  connection, a timeout, or HTTP 502 to 504. In the Kong plugin it still covers any 5xx or malformed answer, so upgrade
+  `serve-authzen` with it: it no longer answers 5xx because of what a request contains. A client could also cause a 502 with a
+  long `X-Request-ID` when a proxy such as nginx sits between Kong and `serve-authzen`. Both now ignore an
+  `X-Request-ID` that is over 200 characters or has anything but visible ASCII.
+  Without `fail_open`, the default, these calls were already refused, except one with a very long host.
+  **Upgrading `raivana` does not update the plugins:** copy the Kong plugin (0.1.1) again, and update the Dify plugin to 0.1.1.
+- **Security: an error in the CrewAI guard refuses the call.** CrewAI ignores an exception from a hook and runs the tool, so a
+  `tool_id` function that raised, for example for a tool it doesn't know, let the call through, also without `fail_open`.
+- **Security: `serve-authzen` and the Kong plugin no longer miss a private resource under another spelling of its URI.** A
+  read now also counts as the narrower catalog entries inside the one it matches. An unlisted URI, or one with escapes, a query
+  or dot segments, counts as every entry of its scheme, and the policy has to permit them all. More reads are
+  recorded or refused than before; none that was refused is now permitted.
+- **`serve-authzen`: prompts can be listed in the catalog** under `prompts`, with a type, `reads_private` and `ingests_untrusted`.
+- **Security: the FastMCP middleware recognizes a user behind `MultiAuth` when their token's issuer changes.** The user got a clean
+  record, so a call that was refused could then run. Users of two providers with the same client id and subject now share one.
+- **FastMCP middleware: one user no longer blocks another** when a provider sets only the token's `subject` field and no `sub` claim.
+  Tokens with neither still share a record per client.
+- If you pass your own `store=`, upgrade when no session is in progress if you use `MultiAuth`, tokens without a `sub` claim, or
+  client ids that contain a slash. Their records are saved under a new key, so those sessions start clean.
+
 ## 0.3.20 - 2026-12-30
 
 - **Security: a hook installed with `uvx` keeps working after uv's cache is cleared.** `uvx raivana guard install` and

@@ -37,7 +37,7 @@ except ImportError as e:  # pragma: no cover - exercised by the import test with
     raise ImportError('The LangChain middleware needs LangChain 1.x: pip install "raivana[langchain]"') from e
 
 from .authzen import AuthZenPDP
-from .pdp_client import CLEAN, PDPClient, PDPUnavailable, Session
+from .pdp_client import CLEAN, PDPClient, PDPUnavailable, PDPUnreachable, Session
 
 log = logging.getLogger(__name__)
 
@@ -78,7 +78,7 @@ class RaivanaMiddleware(AgentMiddleware):
             subject_id: the user the agent acts for (``subject.id``).
             agent_id: sent as ``context.agent``.
             context: extra ``context`` members for every request, for example ``delegation`` or ``approval``.
-            fail_open: run the tool when the PDP is unavailable. By default the call is refused.
+            fail_open: run the tool when the PDP is down (no connection, a timeout, or HTTP 502-504). By default the call is refused.
             timeout: seconds for each call to ``endpoint``.
             engine: decision engine for the in-process PDP: ``builtin``, ``rego`` or ``cedar``.
         """
@@ -131,7 +131,7 @@ class RaivanaMiddleware(AgentMiddleware):
         try:
             allowed, session, reasons = self.decide(call, messages)
         except PDPUnavailable as e:
-            if self.fail_open:
+            if self.fail_open and isinstance(e, PDPUnreachable):
                 log.warning("Raivana PDP unavailable, running %s anyway (fail_open): %s", call.get("name"), e)
                 return None
             return self._refusal(call, f"Raivana PDP unavailable, so {call.get('name')} was not run: {e}",
