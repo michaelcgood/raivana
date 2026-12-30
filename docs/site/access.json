@@ -1090,9 +1090,9 @@
     "note": "None found"
    },
    "network": {
-    "answer": "yes",
-    "note": "127.0.0.1",
-    "evidence": "https://github.com/googleanalytics/google-analytics-mcp/blob/f4db7102c6c7d8e5203da2b3bb9d1f128b201279/analytics_mcp/server.py#L118"
+    "answer": "partly",
+    "note": "127.0.0.1 in the program; the Docker image listens on 0.0.0.0",
+    "evidence": "https://github.com/googleanalytics/google-analytics-mcp/blob/f4db7102c6c7d8e5203da2b3bb9d1f128b201279/Dockerfile#L35"
    },
    "login": {
     "answer": "yes",
@@ -3027,9 +3027,9 @@
     "evidence": "https://github.com/hashicorp/terraform-mcp-server/blob/5eceab4197f1baa9c3fecfbeb28c843d298c9c8d/README.md#L134"
    },
    "network": {
-    "answer": "yes",
-    "note": "127.0.0.1",
-    "evidence": "https://github.com/hashicorp/terraform-mcp-server/blob/5eceab4197f1baa9c3fecfbeb28c843d298c9c8d/pkg/cli/commands.go#L125"
+    "answer": "partly",
+    "note": "127.0.0.1 in the program; the Helm chart listens on 0.0.0.0",
+    "evidence": "https://github.com/hashicorp/terraform-mcp-server/blob/5eceab4197f1baa9c3fecfbeb28c843d298c9c8d/helm/terraform-mcp-server/templates/deployment.yaml#L49"
    },
    "login": {
     "answer": "no",
