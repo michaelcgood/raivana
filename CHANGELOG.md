@@ -10,6 +10,9 @@
 - **Security: the guard keeps the project's servers when an agent changes folder**, and reads `.claude.json` where
   `CLAUDE_CONFIG_DIR` puts it.
 - Rerun `raivana guard install`, or update the plugin, to get the guard's fixes: the installed guard is a copy.
+- **`raivana scan` copes with hostile configs.** A very long command or hundreds of servers made it run for minutes, deep nesting
+  or a number for `args` stopped it with a traceback, and control characters in a server name reached the terminal and
+  the CI log.
 
 ## 0.3.17 - 2026-12-29
 

@@ -188,11 +188,14 @@ def find_trifectas(servers: list[ServerLegs], command_prefix: str = "raivana") -
     seen: set[tuple[str, tuple[str, ...]]] = set()
     for (client, session), members in sessions(servers).items():
         members = sorted(members, key=lambda s: s.name)
-        minimal: list[set[str]] = []
+        minimal: set[frozenset[str]] = set()
         for size in (1, 2, 3):
-            for combo in itertools.combinations(members, size):
-                names = {s.name for s in combo}
-                if any(m <= names for m in minimal):
+            # in a smallest set, a pair has no server with all three legs, and each of three servers has one leg only
+            able = [s for s in members if size == 1 or 0 < len(s.leg_set) < (3 if size == 2 else 2)]
+            for combo in itertools.combinations(able, size):
+                names = frozenset(s.name for s in combo)
+                if any(frozenset(m) in minimal for n in range(1, len(names) + 1)
+                       for m in itertools.combinations(names, n)):
                     continue
                 union = set().union(*(s.leg_set for s in combo))
                 if not set(LEGS) <= union:
@@ -200,7 +203,7 @@ def find_trifectas(servers: list[ServerLegs], command_prefix: str = "raivana") -
                 if size > 1 and any(set(LEGS) <= set().union(*(s.leg_set for s in combo if s is not x))
                                     for x in combo):
                     continue
-                minimal.append(names)
+                minimal.add(names)
                 key = (client, tuple(sorted(names)))
                 if key in seen:  # the same user-level combo shows up in every project session: report it once
                     continue

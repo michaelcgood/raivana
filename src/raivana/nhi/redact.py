@@ -53,11 +53,13 @@ PATTERNS: list[tuple[str, re.Pattern[str]]] = [
 ]
 
 # scheme://user:password@host -- the password group is the secret.
-URL_PASSWORD_RE = re.compile(r"(?P<scheme>[a-z][a-z0-9+.\-]*)://(?P<user>[^:/@\s]*):(?P<pw>[^@/\s]+)@", re.I)
+URL_PASSWORD_RE = re.compile(r"(?P<scheme>[a-z][a-z0-9+.\-]{0,40})://(?P<user>[^:/@\s]*):(?P<pw>[^@/\s]+)@", re.I)
 # Authorization: Bearer <token> / Basic <b64>
 AUTH_HEADER_RE = re.compile(r"\b(?P<scheme>Bearer|bearer|BEARER|Basic|basic|Token|SSWS)\s+(?P<tok>[A-Za-z0-9._~+/=\-]{8,})")
-# --api-key=xxx / --token xxx / password=xxx inside a single argument
+# --api-key=xxx / --token xxx / password=xxx inside a single argument. The first line only saves time: a name starts where
+# its word starts, and has a value after it. Without it, a long word takes minutes.
 INLINE_KV_RE = re.compile(
+    r"(?<![A-Za-z0-9_\-])(?=[A-Za-z0-9_\-]+=[^\s&;,'\"]{6})"
     r"(?P<k>(?:--?)?[A-Za-z0-9_\-]*(?:secret|token|passw(?:or)?d|pwd|api[_\-]?key|apikey|access[_\-]?key|"
     r"private[_\-]?key|auth|credential)[A-Za-z0-9_\-]*)(?P<sep>=)(?P<v>[^\s&;,'\"]{6,})", re.I)
 

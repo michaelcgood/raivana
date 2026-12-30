@@ -205,7 +205,10 @@ def load_config(path: Path) -> dict[str, Any]:
         except ModuleNotFoundError as e:  # Python 3.10
             raise ValueError("reading TOML configs needs Python 3.11 or later") from e  # message is checked by collect()
         return tomllib.loads(path.read_text(encoding="utf-8-sig"))
-    return json.loads(strip_jsonc(path.read_text(encoding="utf-8-sig")))
+    try:
+        return json.loads(strip_jsonc(path.read_text(encoding="utf-8-sig")))
+    except RecursionError as e:
+        raise ValueError("nested too deep") from e
 
 
 # --------------------------------------------------------------------------- package / pinning
@@ -398,6 +401,7 @@ def _is_broad(p: str, home: Path) -> bool:
 
 # --------------------------------------------------------------------------- collector
 def _entity(loc: ConfigLocation, name: str, cfg: dict[str, Any], home: Path, scope_label: str) -> NHIEntity:
+    name = re.sub(r"[\x00-\x1f\x7f-\x9f]", "?", name)  # a config from a repository: keep it from steering a terminal or CI log
     secrets: list[RedactedSecret] = []
 
     def clean(location: str, key: str | None, value: Any) -> Any:
@@ -408,7 +412,8 @@ def _entity(loc: ConfigLocation, name: str, cfg: dict[str, Any], home: Path, sco
         return safe
 
     command = str(cfg.get("command") or "")
-    raw_args = [str(a) for a in (cfg.get("args") or []) if a is not None]
+    given = cfg.get("args") or []
+    raw_args = [str(a) for a in (given if isinstance(given, list) else [given]) if a is not None]
     url = str(cfg.get("url") or cfg.get("serverUrl") or cfg.get("httpUrl") or "")
     env = cfg.get("env") or {}
     headers = cfg.get("headers") or cfg.get("http_headers") or {}
