@@ -91,13 +91,16 @@ def mode(request) -> str:
 DIFFERENT = {
     "subject field": ({"subject": "alice"}, {"subject": "bob"}),
     "sub claim": ({"claims": {"sub": "alice"}}, {"claims": {"sub": "bob"}}),
-    "same subject, other issuer": ({"subject": "1", "claims": {"iss": "https://a.example"}},
-                                   {"subject": "1", "claims": {"iss": "https://b.example"}}),
     "a slash in the ids": ({"client_id": "a/b", "subject": "c"}, {"client_id": "a", "subject": "b/c"}),
 }
 SAME = {
     "a refreshed token": ({"subject": "alice", "claims": {"jti": "1"}}, {"subject": "alice", "claims": {"jti": "2"}}),
     "subject field and sub claim": ({"subject": "alice"}, {"claims": {"sub": "alice"}}),
+    # A provider can change or leave out the issuer between two calls of one user.
+    "another issuer": ({"subject": "alice", "claims": {"iss": "https://a.example"}},
+                       {"subject": "alice", "claims": {"iss": "https://a.example/resources/1"}}),
+    "issuer gone": ({"subject": "alice", "claims": {"iss": "https://a.example"}}, {"subject": "alice"}),
+    "issuer appears": ({"subject": "alice"}, {"subject": "alice", "claims": {"iss": "https://a.example"}}),
     # Nothing says whose token it is. Keyed on the token, a refresh would clear what the session holds.
     "no subject, another token": ({}, {}),
 }

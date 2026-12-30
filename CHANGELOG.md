@@ -4,10 +4,9 @@
 
 - **FastMCP middleware: one user no longer blocks another.** The default key read the user only from the token's `sub` claim.
   When a provider set only the token's `subject` field, all users of one OAuth client shared a record, so what one user had
-  read could get another user's call refused. The key now uses the client id, the issuer and the subject from either place.
+  read could get another user's call refused. The key now uses the client id and the subject from either place.
   Tokens with no subject at all still share a record. If you pass your own `store=`, records saved under the old keys are
   no longer found: upgrade when no session is in progress.
-- **Docs:** a FastMCP middleware recipe for the same rule without Raivana, in `docs/fastmcp.md`.
 
 ## 0.3.18 - 2026-12-30
 
