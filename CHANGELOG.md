@@ -5,10 +5,17 @@
 - **Security: a hook installed with `uvx` keeps working after uv's cache is cleared.** `uvx raivana guard install` and
   `uvx raivana hook export --install` wrote the path of a Python inside uv's cache into the client's settings. After
   `uv cache prune` or `uv cache clean` the hook could not start. Claude Code 2.1.295 or later then refuses the call;
-  Codex and Gemini CLI let it run. The installers now pick a working Python outside virtual environments and the Nix
-  store. **Run `raivana guard install` again** (or `raivana hook export ... --install`) if you installed with `uvx`,
-  or from a virtual environment. `raivana guard status` and `raivana doctor --claude-code` show a hook whose Python is
-  gone or can be deleted. The Claude Code plugin and `--scope project` were not affected.
+  Codex and Gemini CLI let it run.
+- **Security: a repository can no longer choose the guard's Python.** With pyenv first on `PATH`, the installers wrote pyenv's
+  `python3`, which picks a version from the folder it runs in. A `.python-version` file could make the guard run on a
+  Python too old to read Codex's `config.toml`, or not start. The installers now write the path of the Python itself. asdf
+  and mise are treated the same way.
+- The installers pick a Python that runs and will last: not one in a virtual or conda environment, in the Nix store, or
+  under a Homebrew version number. They prefer 3.11 or later, which the guard needs to read Codex's `config.toml`.
+- `raivana guard status` and `raivana doctor --claude-code` show a hook whose Python is gone, does not work, can be deleted or
+  can be chosen by a project, and for Codex one that is older than 3.11.
+- **Run `raivana guard install` again** (or `raivana hook export ... --install`) if you used `uvx`, a virtual environment or a
+  version manager. The Claude Code plugin and `--scope project` start `python3` from `PATH` and are unchanged.
 
 ## 0.3.19 - 2026-12-30
 

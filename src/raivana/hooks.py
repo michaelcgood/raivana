@@ -210,61 +210,108 @@ def render_hook(table: dict[str, Any], decision_format: str = "exit2", include_b
             .replace("__FINDINGS__", ", ".join(findings) or "none"))
 
 
+def _in_environment(python: str) -> bool:
+    for folder in {os.path.dirname(python), os.path.realpath(os.path.dirname(python))}:
+        root = os.path.dirname(folder)
+        if os.path.isfile(os.path.join(root, "pyvenv.cfg")):
+            return True
+        # conda: python.exe is in the environment's own folder on Windows. The base install has a condabin folder.
+        if any(os.path.isdir(os.path.join(r, "conda-meta")) and not os.path.isdir(os.path.join(r, "condabin"))
+               for r in (root, folder)):
+            return True
+    return False
+
+
 def short_lived(python: str) -> bool:
-    """True for an interpreter that can be deleted while the hook still points at it: one in a virtual environment
-    (uvx puts its own, in uv's cache, first on PATH) or in the Nix store, which garbage collection empties."""
-    folder = os.path.dirname(os.path.abspath(python))
-    return (os.path.isfile(os.path.join(os.path.dirname(folder), "pyvenv.cfg"))
-            or folder.replace("\\", "/").startswith("/nix/store/"))
+    """True for an interpreter that can be deleted while the hook still points at it: one in a virtual or conda
+    environment (uvx puts its own, in uv's cache, first on PATH), also through a link; one named by its Homebrew version;
+    or one in the Nix store, which garbage collection empties."""
+    path = os.path.abspath(python)
+    if path.startswith("/nix/store/") or "/Cellar/" in path:
+        return True
+    for _ in range(20):
+        if _in_environment(path):
+            return True
+        try:
+            path = os.path.join(os.path.dirname(path), os.readlink(path))
+        except (OSError, ValueError):
+            break
+    return False
 
 
-def _version(python: str) -> tuple[int, int] | None:
-    """The version of a Python that runs, else None. macOS and Windows both have a `python3` that only offers an install."""
+def chosen_by_folder(python: str) -> bool:
+    """True for a version manager's stand-in (pyenv, asdf, mise). It picks the Python from files in the folder it is
+    started in, so a repository could choose the guard's Python, or leave it with none."""
+    if os.path.basename(os.path.dirname(os.path.abspath(python))) == "shims":
+        return True
+    real = os.path.realpath(python)
+    if real.startswith("/nix/store/"):  # Nix wraps Python in scripts that always start the same one
+        return False
+    try:
+        with open(real, "rb") as f:
+            script = f.read(2) == b"#!"
+    except OSError:
+        return False
+    return script or not os.path.basename(real).lower().startswith(("python", "pypy"))
+
+
+def _probe(python: str) -> tuple[tuple[int, int], str] | None:
+    """(version, its own path) of a Python that runs, else None. macOS and Windows both have a `python3` that only
+    offers an install. It runs in the home folder, so that a project's files do not choose the version."""
     try:
         if python == "/usr/bin/python3" and sys.platform == "darwin" and subprocess.run(
                 ["/usr/bin/xcode-select", "-p"], capture_output=True, timeout=10).returncode:
             return None  # running it would open an install dialog
-        p = subprocess.run([python, "-I", "-c", "import sys; print(*sys.version_info[:2])"], text=True,
-                           stdin=subprocess.DEVNULL, capture_output=True, timeout=10)
-        major, minor = p.stdout.split()
-        return None if p.returncode else (int(major), int(minor))
-    except (OSError, ValueError, subprocess.SubprocessError):
+        p = subprocess.run([python, "-I", "-c", "import sys; print(*sys.version_info[:2]); print(sys.executable)"],
+                           text=True, stdin=subprocess.DEVNULL, capture_output=True, timeout=10, cwd=Path.home())
+        version, executable = p.stdout.splitlines()
+        major, minor = version.split()
+        return None if p.returncode else ((int(major), int(minor)), executable)
+    except (OSError, ValueError, RuntimeError, subprocess.SubprocessError):
         return None
 
 
 def _base_python() -> str:
-    """The interpreter the current virtual environment was made from."""
+    """The interpreter the current virtual environment was made from, by its most lasting name."""
     base = getattr(sys, "_base_executable", None) or sys.executable
-    if short_lived(base):  # Python 3.10 names the environment's own copy
+    if _in_environment(base):  # Python 3.10 names the environment's own copy
         root = sys.base_prefix
         named = [os.path.join(root, "bin", f"python{sys.version_info[0]}.{sys.version_info[1]}"),
                  os.path.join(root, "bin", "python3"), os.path.join(root, "python.exe")]
         base = next((p for p in named if os.path.isfile(p)), base)
-    # uv keeps cpython-3.13.5-<platform> and a cpython-3.13-<platform> link that survives patch updates
-    lasting = re.sub(r"(cpython-\d+\.\d+)\.\d+(?=-)", r"\1", base)
+    # Homebrew links opt/python@3.12 to the version it has. uv keeps cpython-3.13.5-<platform>, and a
+    # cpython-3.13-<platform> link that survives patch updates.
+    brew = re.match(r"(.*)/Cellar/([^/]+)/.*/([^/]+)$", base)
+    lasting = (f"{brew[1]}/opt/{brew[2]}/bin/{brew[3]}" if brew
+               else re.sub(r"(cpython-\d+\.\d+)\.\d+(?=-)", r"\1", base))
     return lasting if os.path.isfile(lasting) else base
+
+
+READS_TOML = (3, 11)  # the guard runs on Python 3.9, but reads Codex's config.toml only from here on
 
 
 def python_command() -> str:
     """An interpreter that will still be there later, for the command written to a client's settings.
 
-    The guard runs on Python 3.9, but reads Codex's config.toml only on 3.11 or later. So a 3.11 comes first, even when
-    it is the one behind the current environment and PATH has an older one."""
+    One that can read Codex's config.toml comes first, even when it is the one behind the current environment and PATH
+    has an older one."""
     found: list[str] = []
     for name in ("python3", "python"):
         for folder in os.environ.get("PATH", os.defpath).split(os.pathsep):
             p = shutil.which(name, path=folder) if folder else None
-            if p and os.path.isabs(p) and p not in found and not short_lived(p):
+            if p and os.path.isabs(p) and p not in found:
                 found.append(p)
     base = _base_python()
-    if not short_lived(base):
-        found.append(base)
     older = None
-    for p in found:
-        version = _version(p)
-        if version and version >= (3, 11):
+    for p in [*found, base]:
+        probe = None if short_lived(p) else _probe(p)
+        if probe and chosen_by_folder(p):  # name the Python it starts, not the stand-in
+            p = probe[1]
+            if not os.path.isfile(p) or chosen_by_folder(p) or short_lived(p):
+                continue
+        if probe and probe[0] >= READS_TOML:
             return p
-        if version and version >= (3, 9):
+        if probe and probe[0] >= (3, 9):
             older = older or p
     return older or base
 
@@ -275,13 +322,24 @@ def hook_python(command: str) -> str | None:
     return m[1] if m and os.path.isabs(m[1]) else None
 
 
-def python_problem(command: str) -> str | None:
-    """Why the hook with this command does not start, or may stop starting. None when its interpreter is fine."""
+def python_problem(command: str, reads_toml: bool = False) -> str | None:
+    """Why the hook with this command does not start, may stop starting, or (for Codex) knows less than it should.
+    None when its interpreter is fine."""
     python = hook_python(command)
-    if python and not os.path.isfile(python):
+    if python is None:
+        return None
+    if not os.path.isfile(python):
         return f"its Python is gone ({python}), so the hook does not run"
-    if python and short_lived(python):
+    if chosen_by_folder(python):
+        return f"a project's files can choose its Python ({python})"
+    if short_lived(python):
         return f"its Python can be deleted at any time ({python})"
+    probe = _probe(python)
+    if probe is None or probe[0] < (3, 9):
+        return f"its Python does not work ({python}), so the hook does not run"
+    if reads_toml and probe[0] < READS_TOML:
+        return (f"its Python is {probe[0][0]}.{probe[0][1]} ({python}): older than 3.11, so the guard cannot read "
+                "Codex's config.toml and does not know servers under names of your own")
     return None
 
 

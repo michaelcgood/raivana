@@ -1290,7 +1290,7 @@ def guard_install(client: str, scope: str, project_dir: str | None) -> None:
         console.print(f"  [dim]{escape(NOTES[c])}[/]", highlight=False)
         problem = entry_problem(c, scope, project_dir)
         if problem:
-            console.print(f"  [yellow]Warning: {escape(problem)}. Install Python 3.9 or later outside a virtual "
+            console.print(f"  [yellow]Warning: {escape(problem)}. Install Python 3.11 or later outside a virtual "
                           "environment, then run this again.[/]", highlight=False)
     console.print(f"guard script: {escape(str(script_path(scope, project_dir)))}", highlight=False)
     console.print("Covered out of the box: servers with a bundled manifest (filesystem, fetch, GitHub, Playwright, "

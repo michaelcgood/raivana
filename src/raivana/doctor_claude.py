@@ -111,7 +111,7 @@ def check_settings(project_dir: Path, home: Path) -> list[Check]:
                                      f"`{m.get('matcher', '')[:80]}`"))
                 problem = python_problem(str(h.get("command", "")))
                 if problem:
-                    out.append(Check("FAIL" if "is gone" in problem else "WARN", "raivana hook interpreter",
+                    out.append(Check("FAIL" if "does not run" in problem else "WARN", "raivana hook interpreter",
                                      f"{where}: {problem}", "Re-run: raivana hook export ... --install"))
                 script = re.findall(r'"([^"]+' + HOOK_MARK + r'\.py)"', str(h.get("command", "")))
                 if script and not Path(script[0]).exists():

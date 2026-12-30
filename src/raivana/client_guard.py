@@ -732,13 +732,13 @@ def outdated_entry(client: str, scope: str = "user", project_dir: str | Path | N
 
 def entry_problem(client: str, scope: str = "user", project_dir: str | Path | None = None,
                   home: str | Path | None = None) -> str | None:
-    """Why an installed guard does not start, or may stop starting: its interpreter is missing or short-lived."""
+    """What is wrong with the interpreter an installed guard starts with, if anything."""
     if not installed(client, scope, project_dir, home):
         return None
     node: Any = _load(config_path(client, scope, project_dir, home))
     for k in _entry(client, "")[0]:
         node = node[k]
-    return next((p for e in node for c in _our_commands(e) if (p := python_problem(c))), None)
+    return next((p for e in node for c in _our_commands(e) if (p := python_problem(c, client == "codex"))), None)
 
 
 NOTES = {

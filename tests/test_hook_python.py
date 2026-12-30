@@ -22,11 +22,33 @@ from raivana.client_guard import CLIENTS, config_path, entry_problem, install
 posix = pytest.mark.skipif(os.name == "nt", reason="uses shell scripts as stand-in interpreters")
 
 
+VERSIONS: dict[str, str | None] = {}  # what each stand-in interpreter answers
+
+
+@pytest.fixture(autouse=True)
+def answers(monkeypatch):
+    """Stand-ins answer from VERSIONS; every other path is really run."""
+    real = hooks._probe
+
+    def probe(python):
+        if python not in VERSIONS:
+            return real(python)
+        said = VERSIONS[python]
+        if said is None:
+            return None
+        version, _, starts = said.partition(" -> ")
+        major, minor = version.split()
+        return (int(major), int(minor)), starts or python
+    VERSIONS.clear()
+    monkeypatch.setattr(hooks, "_probe", probe)
+
+
 def python_at(folder: Path, version: str | None = "3 12", name: str = "python3") -> Path:
     folder.mkdir(parents=True, exist_ok=True)
     p = folder / name
-    p.write_text(f"#!/bin/sh\necho {version}\n" if version else "#!/bin/sh\nexit 1\n")
+    p.write_text("stand-in")
     p.chmod(0o755)
+    VERSIONS[str(p)] = version
     return p
 
 
@@ -97,6 +119,90 @@ def test_python_3_10_names_the_environments_own_copy_as_its_base(tmp_path, path,
     monkeypatch.setattr(sys, "_base_executable", str(env), raising=False)
     monkeypatch.setattr(sys, "base_prefix", str(root))
     assert hooks.python_command() == str(base)
+
+
+@posix
+def test_a_version_managers_stand_in_is_replaced_by_the_python_it_starts(tmp_path, path):
+    """pyenv, asdf and mise choose by the folder they run in: a repository's .python-version chose the guard's Python."""
+    real = python_at(tmp_path / "versions" / "3.12.1" / "bin")
+    shim = python_at(tmp_path / ".pyenv" / "shims", f"3 12 -> {real}")
+    script = python_at(tmp_path / "wrapper", f"3 12 -> {real}")
+    script.write_text("#!/bin/sh\n")
+    (tmp_path / "bin").mkdir()
+    (tmp_path / "bin" / "mise").write_text("")
+    (tmp_path / "bin" / "mise").chmod(0o755)
+    link = tmp_path / "bin" / "python3"
+    link.symlink_to("mise")
+    VERSIONS[str(link)] = f"3 12 -> {real}"
+    for stand_in in (shim, script, link):
+        path(stand_in.parent)
+        assert hooks.python_command() == str(real)
+        assert "a project's files" in (hooks.python_problem(f'"{stand_in}" "x.py"') or "")
+
+
+@posix
+def test_a_stand_in_for_an_environments_python_is_passed_over(tmp_path, path):
+    env, system = environment(tmp_path / "env"), python_at(tmp_path / "usr" / "bin")
+    shim = python_at(tmp_path / "shims", f"3 12 -> {env}")
+    path(shim.parent, system.parent)
+    assert hooks.python_command() == str(system)
+
+
+@posix
+def test_the_version_is_asked_in_the_home_folder(tmp_path, monkeypatch):
+    monkeypatch.undo()
+    monkeypatch.setenv("HOME", str(tmp_path / "home"))
+    (tmp_path / "home").mkdir()
+    shim = tmp_path / "shims" / "python3"
+    shim.parent.mkdir()
+    shim.write_text('#!/bin/sh\n[ "$(basename "$PWD")" = home ] || exit 1\necho 3 12\necho /real/python3\n')
+    shim.chmod(0o755)
+    monkeypatch.chdir(tmp_path)
+    assert hooks._probe(str(shim)) == ((3, 12), "/real/python3")
+
+
+@posix
+def test_conda_environments_are_short_lived_and_the_base_install_is_not(tmp_path):
+    for root in (tmp_path / "conda", tmp_path / "conda" / "envs" / "work"):
+        (root / "conda-meta").mkdir(parents=True)
+        python_at(root / "bin")
+    (tmp_path / "conda" / "condabin").mkdir()
+    assert not hooks.short_lived(str(tmp_path / "conda" / "bin" / "python3"))
+    assert hooks.short_lived(str(tmp_path / "conda" / "envs" / "work" / "bin" / "python3"))
+
+
+@posix
+def test_links_into_an_environment_are_short_lived(tmp_path):
+    env = environment(tmp_path / "env")
+    (tmp_path / "bin").mkdir()
+    (tmp_path / "bin" / "python3").symlink_to(env)
+    (tmp_path / "current").symlink_to(env.parent)
+    assert hooks.short_lived(str(tmp_path / "bin" / "python3")) and hooks.short_lived(str(tmp_path / "current" / "python3"))
+
+
+@posix
+def test_homebrew_is_named_by_its_lasting_link(tmp_path, path, monkeypatch):
+    path(tmp_path)
+    keg = tmp_path / "Cellar" / "python@3.12" / "3.12.16"
+    base = python_at(keg / "Frameworks" / "Python.framework" / "Versions" / "3.12" / "bin", name="python3.12")
+    python_at(keg / "bin", name="python3.12")
+    (tmp_path / "opt").mkdir()
+    (tmp_path / "opt" / "python@3.12").symlink_to(keg)
+    lasting = tmp_path / "opt" / "python@3.12" / "bin" / "python3.12"
+    VERSIONS[str(lasting)] = "3 12"
+    monkeypatch.setattr(sys, "_base_executable", str(base), raising=False)
+    assert hooks.python_command() == str(lasting)
+    assert hooks.short_lived(str(base)) and not hooks.short_lived(str(lasting))
+
+
+@posix
+@pytest.mark.parametrize("version,words", [(None, "does not work"), ("3 8", "does not work"), ("3 10", "older than 3.11")])
+def test_status_shows_a_python_that_does_not_do_the_job(tmp_path, version, words):
+    p = python_at(tmp_path / "bin", version)
+    install("codex", "user", home=tmp_path, python=str(p))
+    install("claude", "user", home=tmp_path, python=str(p))
+    assert words in (entry_problem("codex", "user", home=tmp_path) or "")
+    assert (entry_problem("claude", "user", home=tmp_path) is None) == (version == "3 10")
 
 
 def test_the_nix_store_and_environments_are_short_lived(tmp_path):
