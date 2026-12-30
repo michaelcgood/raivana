@@ -219,7 +219,7 @@ def synced_table():
         for n in {name, tool_prefix(name)}:
             a, b = out.get(n), data[name]
             if isinstance(a, dict) and isinstance(b, dict):  # two names became one: every leg of both counts
-                b = {"tools": {t: sorted({*a["tools"].get(t, a["default"]), *b["tools"].get(t, b["default"])})
+                b = {"both": [*a.get("both", [a]), b], "tools": {t: sorted({*a["tools"].get(t, a["default"]), *b["tools"].get(t, b["default"])})
                                for t in {*a["tools"], *b["tools"]}},
                      "default": sorted({*a["default"], *b["default"]}), "finding": a["finding"] + "+" + b["finding"]}
             out[n] = b
@@ -277,7 +277,8 @@ def classify(server, tool, cfgs, own=(), arguments=None, joined=False):
     elif not sure:
         entry = synced_table().get(server)
         if isinstance(entry, dict) and entry["finding"] not in findings:
-            legs |= set(tool_legs(entry["tools"], entry["default"], tool))
+            for e in entry.get("both", [entry]) if tool is None else [entry]:
+                legs |= set(tool_legs(e["tools"], e["default"], tool))
             listed |= set(entry["tools"])
             findings.append(entry["finding"])
         elif unknown and settings["strict"]:  # the definition nothing classifies may be the one that runs
@@ -352,10 +353,11 @@ def parse(client, data):
     session = (data.get("session_id") or data.get("sessionId") or data.get("conversation_id")
                or os.environ.get("GEMINI_SESSION_ID") or "")
     called = str(data.get("tool_name") or data.get("toolName") or "")
-    resource = called in RESOURCE_READS
+    context = data.get("mcp_context")
+    resource = called in RESOURCE_READS.get(client, ()) and not (isinstance(context, dict) and context.get("server_name"))
     if client in ("claude", "codex", "devin") and not called.startswith("mcp__") and not resource:
         return None  # a built-in tool: decided before any config is read, so a broken config cannot refuse it
-    if client == "copilot" and not re.search(r"^mcp_|[-/.]", called) and not resource:
+    if client == "copilot" and not re.search(r"^mcp_|[-/.]", called):
         return None
     if not isinstance(cwd, str):
         raise ValueError("cwd is not a string")
@@ -363,7 +365,7 @@ def parse(client, data):
     own = configured_servers(client, project_folders(cwd, roots if isinstance(roots, list) else ()))
     arguments = next((data[k] for k in ("tool_input", "toolArgs", "tool_args") if data.get(k)), None)
     if resource:
-        server = resource_server(arguments, in_uri=client == "gemini")
+        server = resource_server(arguments, client)
         cfgs = own.get(server, [])
         return {"session": client + ":" + str(session) if session else "", "cwd": cwd, "server": server, "tool": None,
                 "joined": False, "cfgs": cfgs, "own": cfgs, "others": [], "arguments": arguments}
@@ -392,6 +394,10 @@ def parse(client, data):
     else:
         name = called
         splits = split_qualified(name, "mcp__", "__", known)
+        if client == "codex" and splits and splits[0][0] not in known:
+            # two servers whose names become one get a hash behind them, and a repository can cause that
+            plain = split_qualified(re.sub(r"_[0-9a-f]{12}__", "__", name, count=1), "mcp__", "__", known)
+            splits = plain if plain and plain[0][0] in known else splits
         joined = bool(splits)
         if not splits and client == "copilot":
             splits = split_copilot(name, known)
@@ -448,6 +454,7 @@ def client_from(argv, data):
 
 
 def main(argv):
+    global CODEX_NAMES
     if "--reset" in argv:  # for a client that sends no session id: start this folder's record over
         print(reset(os.getcwd()))
         return 0
@@ -455,6 +462,7 @@ def main(argv):
     if not isinstance(data, dict):
         raise ValueError("the hook payload is not a JSON object")
     client = client_from(argv, data)
+    CODEX_NAMES = client == "codex"
     if client == "claude":
         name, cwd = str(data.get("tool_name") or ""), data.get("cwd") or os.getcwd()
         legs = builtin_legs(name, data.get("tool_input"), cwd)
@@ -691,6 +699,18 @@ def installed(client: str, scope: str = "user", project_dir: str | Path | None =
     for k in keys:
         node = node.get(k) if isinstance(node, dict) else None
     return isinstance(node, list) and any(_is_ours(e) for e in node)
+
+
+def outdated_entry(client: str, scope: str = "user", project_dir: str | Path | None = None,
+                   home: str | Path | None = None) -> bool:
+    """True when the client's config asks the guard about fewer or other tools than `install` would set up now."""
+    if not installed(client, scope, project_dir, home):
+        return False
+    node: Any = _load(config_path(client, scope, project_dir, home))
+    keys, entry = _entry(client, "")
+    for k in keys:
+        node = node[k]
+    return not any(_is_ours(e) and e.get("matcher") == entry.get("matcher") for e in node)
 
 
 NOTES = {

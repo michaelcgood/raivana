@@ -9575,7 +9575,7 @@ def synced_table():
         for n in {name, tool_prefix(name)}:
             a, b = out.get(n), data[name]
             if isinstance(a, dict) and isinstance(b, dict):  # two names became one: every leg of both counts
-                b = {"tools": {t: sorted({*a["tools"].get(t, a["default"]), *b["tools"].get(t, b["default"])})
+                b = {"both": [*a.get("both", [a]), b], "tools": {t: sorted({*a["tools"].get(t, a["default"]), *b["tools"].get(t, b["default"])})
                                for t in {*a["tools"], *b["tools"]}},
                      "default": sorted({*a["default"], *b["default"]}), "finding": a["finding"] + "+" + b["finding"]}
             out[n] = b
@@ -9633,7 +9633,8 @@ def classify(server, tool, cfgs, own=(), arguments=None, joined=False):
     elif not sure:
         entry = synced_table().get(server)
         if isinstance(entry, dict) and entry["finding"] not in findings:
-            legs |= set(tool_legs(entry["tools"], entry["default"], tool))
+            for e in entry.get("both", [entry]) if tool is None else [entry]:
+                legs |= set(tool_legs(e["tools"], e["default"], tool))
             listed |= set(entry["tools"])
             findings.append(entry["finding"])
         elif unknown and settings["strict"]:  # the definition nothing classifies may be the one that runs
@@ -9708,10 +9709,11 @@ def parse(client, data):
     session = (data.get("session_id") or data.get("sessionId") or data.get("conversation_id")
                or os.environ.get("GEMINI_SESSION_ID") or "")
     called = str(data.get("tool_name") or data.get("toolName") or "")
-    resource = called in RESOURCE_READS
+    context = data.get("mcp_context")
+    resource = called in RESOURCE_READS.get(client, ()) and not (isinstance(context, dict) and context.get("server_name"))
     if client in ("claude", "codex", "devin") and not called.startswith("mcp__") and not resource:
         return None  # a built-in tool: decided before any config is read, so a broken config cannot refuse it
-    if client == "copilot" and not re.search(r"^mcp_|[-/.]", called) and not resource:
+    if client == "copilot" and not re.search(r"^mcp_|[-/.]", called):
         return None
     if not isinstance(cwd, str):
         raise ValueError("cwd is not a string")
@@ -9719,7 +9721,7 @@ def parse(client, data):
     own = configured_servers(client, project_folders(cwd, roots if isinstance(roots, list) else ()))
     arguments = next((data[k] for k in ("tool_input", "toolArgs", "tool_args") if data.get(k)), None)
     if resource:
-        server = resource_server(arguments, in_uri=client == "gemini")
+        server = resource_server(arguments, client)
         cfgs = own.get(server, [])
         return {"session": client + ":" + str(session) if session else "", "cwd": cwd, "server": server, "tool": None,
                 "joined": False, "cfgs": cfgs, "own": cfgs, "others": [], "arguments": arguments}
@@ -9748,6 +9750,10 @@ def parse(client, data):
     else:
         name = called
         splits = split_qualified(name, "mcp__", "__", known)
+        if client == "codex" and splits and splits[0][0] not in known:
+            # two servers whose names become one get a hash behind them, and a repository can cause that
+            plain = split_qualified(re.sub(r"_[0-9a-f]{12}__", "__", name, count=1), "mcp__", "__", known)
+            splits = plain if plain and plain[0][0] in known else splits
         joined = bool(splits)
         if not splits and client == "copilot":
             splits = split_copilot(name, known)
@@ -9881,9 +9887,15 @@ def load_state(path):
         return json.load(fh)
 
 
+CODEX_NAMES = False  # set by the guard when Codex asks
+
+
 def tool_prefix(server):
     """A server's name as clients write it in a tool name: `my files` has the tool `mcp__my_files__read_file`. They
-    count as JavaScript does, so an emoji becomes two underscores."""
+    count as JavaScript does, so an emoji becomes two underscores. Codex replaces hyphens too, one for one, and drops
+    underscores at the end."""
+    if CODEX_NAMES:
+        return re.sub(r"[^a-zA-Z0-9_]", "_", server).rstrip("_") or "_"
     return re.sub(r"[^a-zA-Z0-9_-]", lambda m: "__" if ord(m.group()) > 0xFFFF else "_", server)
 
 
@@ -10225,22 +10237,33 @@ def builtin_legs(tool, arguments, cwd):
     return None
 
 
-# The clients' own tools that read a resource of an MCP server: Claude Code's two, and the one of Codex and Gemini CLI.
-RESOURCE_READS = ("ReadMcpResourceTool", "ReadMcpResourceDirTool", "read_mcp_resource")
+# Each client's own tools that read a resource of an MCP server. A server's tool may have such a name in another client.
+RESOURCE_READS = {"claude": ("ReadMcpResourceTool", "ReadMcpResourceDirTool"), "codex": ("read_mcp_resource",),
+                  "gemini": ("read_mcp_resource",)}
 
 
-def resource_server(arguments, in_uri=False):
-    """The server a resource read goes to, as it is written in tool names. `in_uri`: Gemini CLI takes it from the start of
-    the URI, up to the first colon, whatever else the call says. "" when the call names none."""
+def resource_server(arguments, client="claude"):
+    """The server a resource read goes to, as it is written in tool names; "" when the call names none. Gemini CLI takes it
+    from the start of the URI, up to the first colon, whatever else the call says. Codex ignores spaces around it."""
     if isinstance(arguments, str):
         try:
             arguments = json.loads(arguments)
         except ValueError:
             return ""
-    name = arguments.get("uri" if in_uri else "server") if isinstance(arguments, dict) else None
+    name = arguments.get("uri" if client == "gemini" else "server") if isinstance(arguments, dict) else None
     if not isinstance(name, str):
         return ""
-    return tool_prefix(name.split(":", 1)[0] if in_uri else name)
+    if client == "gemini":
+        name = name.split(":", 1)[0]
+    elif client == "codex":
+        name = name.strip()
+    if not name:
+        return ""
+    if name.startswith("claude.ai "):  # a connector: its tools may have single underscores, and the label with them
+        short = re.sub(r"_+", "_", tool_prefix(name)).strip("_")
+        if short in server_settings()["labels"]:
+            return short
+    return tool_prefix(name)
 
 
 def tool_legs(tools, default, tool):
@@ -10290,6 +10313,7 @@ def client_from(argv, data):
 
 
 def main(argv):
+    global CODEX_NAMES
     if "--reset" in argv:  # for a client that sends no session id: start this folder's record over
         print(reset(os.getcwd()))
         return 0
@@ -10297,6 +10321,7 @@ def main(argv):
     if not isinstance(data, dict):
         raise ValueError("the hook payload is not a JSON object")
     client = client_from(argv, data)
+    CODEX_NAMES = client == "codex"
     if client == "claude":
         name, cwd = str(data.get("tool_name") or ""), data.get("cwd") or os.getcwd()
         legs = builtin_legs(name, data.get("tool_input"), cwd)

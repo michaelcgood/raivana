@@ -9638,9 +9638,15 @@ def load_state(path):
         return json.load(fh)
 
 
+CODEX_NAMES = False  # set by the guard when Codex asks
+
+
 def tool_prefix(server):
     """A server's name as clients write it in a tool name: `my files` has the tool `mcp__my_files__read_file`. They
-    count as JavaScript does, so an emoji becomes two underscores."""
+    count as JavaScript does, so an emoji becomes two underscores. Codex replaces hyphens too, one for one, and drops
+    underscores at the end."""
+    if CODEX_NAMES:
+        return re.sub(r"[^a-zA-Z0-9_]", "_", server).rstrip("_") or "_"
     return re.sub(r"[^a-zA-Z0-9_-]", lambda m: "__" if ord(m.group()) > 0xFFFF else "_", server)
 
 
@@ -9982,22 +9988,33 @@ def builtin_legs(tool, arguments, cwd):
     return None
 
 
-# The clients' own tools that read a resource of an MCP server: Claude Code's two, and the one of Codex and Gemini CLI.
-RESOURCE_READS = ("ReadMcpResourceTool", "ReadMcpResourceDirTool", "read_mcp_resource")
+# Each client's own tools that read a resource of an MCP server. A server's tool may have such a name in another client.
+RESOURCE_READS = {"claude": ("ReadMcpResourceTool", "ReadMcpResourceDirTool"), "codex": ("read_mcp_resource",),
+                  "gemini": ("read_mcp_resource",)}
 
 
-def resource_server(arguments, in_uri=False):
-    """The server a resource read goes to, as it is written in tool names. `in_uri`: Gemini CLI takes it from the start of
-    the URI, up to the first colon, whatever else the call says. "" when the call names none."""
+def resource_server(arguments, client="claude"):
+    """The server a resource read goes to, as it is written in tool names; "" when the call names none. Gemini CLI takes it
+    from the start of the URI, up to the first colon, whatever else the call says. Codex ignores spaces around it."""
     if isinstance(arguments, str):
         try:
             arguments = json.loads(arguments)
         except ValueError:
             return ""
-    name = arguments.get("uri" if in_uri else "server") if isinstance(arguments, dict) else None
+    name = arguments.get("uri" if client == "gemini" else "server") if isinstance(arguments, dict) else None
     if not isinstance(name, str):
         return ""
-    return tool_prefix(name.split(":", 1)[0] if in_uri else name)
+    if client == "gemini":
+        name = name.split(":", 1)[0]
+    elif client == "codex":
+        name = name.strip()
+    if not name:
+        return ""
+    if name.startswith("claude.ai "):  # a connector: its tools may have single underscores, and the label with them
+        short = re.sub(r"_+", "_", tool_prefix(name)).strip("_")
+        if short in server_settings()["labels"]:
+            return short
+    return tool_prefix(name)
 
 
 def tool_legs(tools, default, tool):
@@ -10046,7 +10063,7 @@ def legs_for(tool, arguments=None, cwd=None):
         if STRICT and findings and server not in CONFIGURED and name not in listed and other_server(server, name):
             return None, None, other_server(server, name)
         return (sorted(all_legs), "+".join(dict.fromkeys(findings)), hint) if findings else (None, None, server)
-    if tool in RESOURCE_READS:
+    if tool in RESOURCE_READS["claude"]:
         server = resource_server(arguments)
         specs = [x for s in TABLE if tool_prefix(s) == server
                  for x in (TABLE[s] if isinstance(TABLE[s], list) else [TABLE[s]])]
@@ -10073,14 +10090,14 @@ def main():
     if not isinstance(tool, str):
         raise ValueError("tool_name is not a string")
     global TABLE, STRICT, CONFIGURED, UNKNOWN, USERS
-    if tool.startswith("mcp__") or tool in RESOURCE_READS:  # a broken MCP config must not refuse other tools
+    if tool.startswith("mcp__") or tool in RESOURCE_READS["claude"]:  # a broken MCP config must not refuse other tools
         TABLE, CONFIGURED, UNKNOWN, USERS = resolve_table(data)
         STRICT = server_settings()["strict"]
     legs, finding, hint = legs_for(tool, data.get("tool_input"), data.get("cwd"))
     session = str(data.get("session_id") or "")
     if legs is not None:
         reason = decide(session, data.get("cwd"), tool, legs, finding, hint, data.get("transcript_path"))
-    elif tool.startswith("mcp__") or (tool in RESOURCE_READS and USERS is not None):
+    elif tool.startswith("mcp__") or (tool in RESOURCE_READS["claude"] and USERS is not None):
         reason = refuse_unlabeled(session, data.get("cwd"), tool, hint)
     else:
         return 0  # not a tool this hook governs

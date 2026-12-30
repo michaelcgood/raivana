@@ -1312,11 +1312,13 @@ def guard_uninstall(client: str, scope: str, project_dir: str | None) -> None:
 @_GUARD_PROJECT
 def guard_status(scope: str, project_dir: str | None) -> None:
     """Show which clients have the guard installed."""
-    from .client_guard import CLIENT_LABEL, CLIENTS, config_path, detect, installed
+    from .client_guard import CLIENT_LABEL, CLIENTS, config_path, detect, installed, outdated_entry
 
     found = set(detect())
     for c in CLIENTS:
         mark = "[green]installed[/]" if installed(c, scope, project_dir) else "not installed"
+        if outdated_entry(c, scope, project_dir):
+            mark = "[yellow]installed, but out of date: run raivana guard install again[/]"
         seen = "" if scope == "project" or c in found else " [dim](client not found)[/]"
         console.print(f"  {CLIENT_LABEL[c]:<26} {mark}{seen}  [dim]{escape(str(config_path(c, scope, project_dir)))}[/]",
                       highlight=False)

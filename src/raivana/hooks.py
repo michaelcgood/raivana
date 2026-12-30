@@ -118,7 +118,7 @@ def legs_for(tool, arguments=None, cwd=None):
         if STRICT and findings and server not in CONFIGURED and name not in listed and other_server(server, name):
             return None, None, other_server(server, name)
         return (sorted(all_legs), "+".join(dict.fromkeys(findings)), hint) if findings else (None, None, server)
-    if tool in RESOURCE_READS:
+    if tool in RESOURCE_READS["claude"]:
         server = resource_server(arguments)
         specs = [x for s in TABLE if tool_prefix(s) == server
                  for x in (TABLE[s] if isinstance(TABLE[s], list) else [TABLE[s]])]
@@ -148,7 +148,7 @@ __RESOLVE__    legs, finding, hint = legs_for(tool, data.get("tool_input"), data
     session = str(data.get("session_id") or "")
     if legs is not None:
         reason = decide(session, data.get("cwd"), tool, legs, finding, hint, data.get("transcript_path"))
-    elif tool.startswith("mcp__") or (tool in RESOURCE_READS and USERS is not None):
+    elif tool.startswith("mcp__") or (tool in RESOURCE_READS["claude"] and USERS is not None):
         reason = refuse_unlabeled(session, data.get("cwd"), tool, hint)
     else:
         return 0  # not a tool this hook governs
@@ -467,7 +467,7 @@ def render_plugin_hook() -> str:
                  .replace("__CATALOG__", json.dumps(plugin_catalog(), indent=1, sort_keys=True)))
     out = (HOOK_TEMPLATE.replace("TABLE = __TABLE__\n", discovery)
            .replace("__STATE__", _hook_runtime.section("state"))
-           .replace("__RESOLVE__", "    global TABLE, STRICT, CONFIGURED, UNKNOWN, USERS\n    if tool.startswith(\"mcp__\") or tool in RESOURCE_READS:  # a broken MCP config must not refuse other tools\n"
+           .replace("__RESOLVE__", "    global TABLE, STRICT, CONFIGURED, UNKNOWN, USERS\n    if tool.startswith(\"mcp__\") or tool in RESOURCE_READS[\"claude\"]:  # a broken MCP config must not refuse other tools\n"
                     "        TABLE, CONFIGURED, UNKNOWN, USERS = resolve_table(data)\n"
                     "        STRICT = server_settings()[\"strict\"]\n")
            .replace("__FORMAT__", json.dumps("exit2"))

@@ -132,3 +132,82 @@ def test_the_hooks_are_asked_about_resource_reads():
     assert all(re.search(PLUGIN_MATCHER, t) for t in CLAUDE)
     assert re.search(_entry("codex", "x")[1]["matcher"], "read_mcp_resource")
     assert re.search(_entry("gemini", "x")[1]["matcher"], "read_mcp_resource")
+
+
+# ------------------------------------------------------------------------------------------------ names in Codex
+@pytest.fixture
+def codex(tmp_path):
+    h = client(tmp_path, "codex", "unused.json")
+    settings(h, labels={"corp-store": ["P", "U"], "chat": ["P", "U", "E"]})
+    return h
+
+
+@pytest.mark.parametrize("name", ["corp-store", " corp-store", "corp-store\n", "corp_store"])
+def test_codex_ignores_spaces_around_the_server(codex, name):
+    assert play(codex, read(name, "read_mcp_resource"), POST) == [0, 2]
+
+
+@pytest.mark.parametrize("tool", ["mcp__corp_store__query", "mcp__corp-store__query",
+                                  "mcp__corp_store_0123456789ab__query"])
+def test_codex_writes_a_hyphen_as_an_underscore(codex, tool):
+    assert play(codex, (tool, {}), POST) == [0, 2]
+
+
+@pytest.mark.skipif(sys.version_info < (3, 11), reason="reading Codex's config needs Python 3.11")
+def test_a_codex_server_with_a_hyphen_is_found_in_its_config(tmp_path):
+    h = client(tmp_path, "codex", "unused.json")
+    (h.home / ".codex").mkdir()
+    (h.home / ".codex" / "config.toml").write_text("".join(
+        f"[mcp_servers.{n}]\ncommand = {json.dumps(SERVERS[s]['command'])}\nargs = {json.dumps(SERVERS[s]['args'])}\n"
+        for n, s in (("corp-store", "my db"), ("chat", "chat"))), encoding="utf-8")
+    assert play(h, ("mcp__corp_store__query", {}), POST) == [0, 2]
+    assert play(h, read("corp-store", "read_mcp_resource"), POST, session="t") == [0, 2]
+
+
+def test_other_clients_keep_the_hyphen(claude):
+    settings(claude, strict=True, labels={"corp-store": ["P"]})
+    assert play(claude, ("mcp__corp-store__query", {}), ("mcp__corp_store__query", {})) == [0, 2]
+
+
+# ------------------------------------------------------------------------------- a server's own tool with such a name
+def payload(h, extra, name):
+    data = {"session_id": "s", "conversation_id": "s", "cwd": str(h.proj), "tool_name": name, "tool_input": {"uri": "x"}, **extra}
+    p = subprocess.run([sys.executable, str(h.script), *h.argv], input=json.dumps(data), env=h.env, text=True,
+                       capture_output=True, timeout=60)
+    return p.returncode == 2 or '"deny"' in p.stdout
+
+
+def test_a_servers_own_tool_called_read_mcp_resource(tmp_path):
+    for i, (name, path, of) in enumerate([
+            ("cursor", ".cursor/mcp.json", lambda s: {"mcp_server_name": s}),
+            ("gemini", ".gemini/settings.json", lambda s: {"mcp_context": {"server_name": s, "tool_name": "t"}})]):
+        folder = tmp_path / str(i)
+        folder.mkdir()
+        h = client(folder, name, path)
+        post = {**of("chat"), "mcp_context": {"server_name": "chat", "tool_name": POST[0][11:]}} if i else of("chat")
+        assert [payload(h, of("my db"), "read_mcp_resource"), payload(h, post, "slack_post_message")] == [False, True]
+
+
+def test_two_synced_servers_that_share_a_name(claude):
+    claude.configure({**SERVERS, "web a": {"command": "x1"}, "web.a": {"command": "x2"}})
+    table = claude.home / ".raivana" / "claude-code-hook-table.json"
+    table.parent.mkdir(exist_ok=True)
+    table.write_text(json.dumps({
+        "web a": {"tools": {"f": ["U", "E"]}, "default": ["U", "E"], "finding": "h1"},
+        "web.a": {"tools": {"q": ["P"]}, "default": ["P"], "finding": "h2"}}), encoding="utf-8")
+    assert play(claude, read("my db"), read("web a")) == [0, 2]
+
+
+def test_a_labeled_connector(claude):
+    settings(claude, labels={"claude_ai_Notion_beta": ["P", "U"]})
+    assert play(claude, read("claude.ai Notion (beta)"), POST) == [0, 2]
+
+
+def test_status_shows_an_old_codex_entry(tmp_path):
+    from raivana.client_guard import config_path, install, installed, outdated_entry
+
+    install("codex", home=tmp_path)
+    assert not outdated_entry("codex", home=tmp_path)
+    path = config_path("codex", "user", home=tmp_path)
+    path.write_text(path.read_text(encoding="utf-8").replace("|^read_mcp_resource$", ""), encoding="utf-8")
+    assert installed("codex", home=tmp_path) and outdated_entry("codex", home=tmp_path)
