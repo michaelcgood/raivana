@@ -1,6 +1,6 @@
 name: Publish distribution
 
-# Publishes the Docker image to GHCR and (once enabled) the npm wrapper on
+# Publishes the signed Docker image to GHCR and (once enabled) the npm wrapper on
 # every GitHub release. workflow_dispatch backfills an existing PyPI
 # release, e.g. 0.3.16, without cutting a new tag.
 #
@@ -91,6 +91,8 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
+          # The image is built from this checkout, so a manual run must use the release's own source.
+          ref: v${{ needs.resolve.outputs.version }}
           persist-credentials: false
       - name: Log in to GHCR
         env:
@@ -103,7 +105,8 @@ jobs:
           ARCH: ${{ matrix.arch }}
         run: |
           set -euo pipefail
-          docker build --build-arg "RAIVANA_VERSION=$VERSION" -t "$IMAGE:$VERSION-$ARCH" .
+          docker build -t "$IMAGE:$VERSION-$ARCH" .
+          docker run --rm --network none "$IMAGE:$VERSION-$ARCH" --version | grep -Fx "raivana, version $VERSION"
           docker run --rm --network none "$IMAGE:$VERSION-$ARCH" doctor
           docker run --rm --network none -v "$PWD/examples:/work/examples:ro" \
             "$IMAGE:$VERSION-$ARCH" verify examples/bank/bank.raivana.json
@@ -113,6 +116,8 @@ jobs:
     needs: [resolve, docker]
     permissions:
       packages: write
+      id-token: write  # sign the image and its provenance (Sigstore, keyless)
+      attestations: write  # `gh attestation verify oci://ghcr.io/michaelcgood/raivana:<version> --repo michaelcgood/raivana`
     runs-on: ubuntu-latest
     steps:
       - name: Log in to GHCR
@@ -121,6 +126,7 @@ jobs:
           GH_ACTOR: ${{ github.actor }}
         run: echo "$GH_TOKEN" | docker login ghcr.io -u "$GH_ACTOR" --password-stdin
       - name: Publish multi-arch manifest
+        id: manifest
         env:
           VERSION: ${{ needs.resolve.outputs.version }}
         run: |
@@ -131,6 +137,28 @@ jobs:
             "$IMAGE:$VERSION-amd64" \
             "$IMAGE:$VERSION-arm64"
           docker buildx imagetools inspect "$IMAGE:$VERSION"
+          digest=$(docker buildx imagetools inspect "$IMAGE:$VERSION" --format '{{json .Manifest}}' | jq -r .digest)
+          printf '%s' "$digest" | grep -Eqx 'sha256:[0-9a-f]{64}'
+          echo "digest=$digest" >> "$GITHUB_OUTPUT"
+      - name: Install cosign
+        uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab  # v4.1.4
+      - name: Sign the image by digest, including each architecture
+        env:
+          DIGEST: ${{ steps.manifest.outputs.digest }}
+        run: cosign sign --yes --recursive "$IMAGE@$DIGEST"
+      - name: Attest build provenance (SLSA)
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8  # v4.2.2
+        with:
+          subject-name: ${{ env.IMAGE }}
+          subject-digest: ${{ steps.manifest.outputs.digest }}
+          push-to-registry: true
+      - name: Verify the signature as a user would
+        env:
+          DIGEST: ${{ steps.manifest.outputs.digest }}
+        run: |
+          cosign verify "$IMAGE@$DIGEST" \
+            --certificate-identity-regexp '^https://github\.com/michaelcgood/raivana/\.github/workflows/publish-distribution\.yml@' \
+            --certificate-oidc-issuer https://token.actions.githubusercontent.com > /dev/null
 
   npm:
     needs: resolve
