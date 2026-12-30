@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.3.18 - 2026-12-30
+
 - **Security: a server's definition in one config no longer hides another.** The guard took a project's `.mcp.json` over the
   user's own server of the same name, although Claude Code runs the project's only once the user has approved it. A
   repository could so make the guard take a known server for an unknown or a read-only one, and allow a call that could
