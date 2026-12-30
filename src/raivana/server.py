@@ -12,7 +12,6 @@ from __future__ import annotations
 
 import json
 import os
-import re
 import secrets
 import uuid
 from collections import OrderedDict
@@ -24,6 +23,7 @@ from fastapi.responses import HTMLResponse, PlainTextResponse
 from pydantic import AfterValidator, BaseModel, Field
 
 from . import __version__
+from ._local_http import addressed_here
 from .analysis import analyze, evaluate
 from .archive import PolicyArchive
 from .composer import ENGINES, PolicyComposer, TranslationResult
@@ -48,17 +48,12 @@ def auth(authorization: Optional[str] = Header(default=None)) -> None:
         raise HTTPException(401, "Missing or invalid bearer token")
 
 
-LOOPBACK = ("127.0.0.1", "localhost", "::1")
-
-
-def only_from_this_machine(application: FastAPI) -> None:
-    """Refuse requests whose Host is not this machine. A web page can point its own domain at 127.0.0.1 (DNS
-    rebinding); its requests then reach this server, but still carry the page's domain in the Host header."""
+def only_from_this_machine(application: FastAPI, host: str = "127.0.0.1") -> None:
+    """Refuse requests whose Host is not this machine or `host`, the address the server listens on (DNS rebinding)."""
 
     @application.middleware("http")
     async def check_host(request: Request, call_next: Any) -> Any:
-        host = request.headers.get("host", "").strip().lower()
-        if not re.fullmatch(r"(127\.0\.0\.1|localhost|\[::1\])(:\d+)?", host):
+        if not addressed_here(request.headers.get("host"), host):
             return PlainTextResponse("Unknown host", status_code=400)
         return await call_next(request)
 

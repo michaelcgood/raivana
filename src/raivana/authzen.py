@@ -53,6 +53,7 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import urlparse
 
+from ._local_http import addressed_here, listens_locally
 from .analysis import evaluate
 from .ir import CombiningAlgorithm, Effect, Policy
 
@@ -567,7 +568,19 @@ class _Handler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(data)
 
+    def _refused(self) -> bool:
+        """A server on this machine only answers requests addressed to it or to its public URL (DNS rebinding)."""
+        public = urlparse(self.server.pdp.base_url).hostname or ""  # type: ignore[attr-defined]
+        host = str(self.server.server_address[0])  # type: ignore[attr-defined]
+        if not self.server.local or addressed_here(self.headers.get("Host"), host, public):  # type: ignore[attr-defined]
+            return False
+        self.close_connection = True  # a body is not read
+        self._send(400, "unknown host")
+        return True
+
     def do_GET(self) -> None:  # noqa: N802
+        if self._refused():
+            return
         path = urlparse(self.path).path
         if path == WELL_KNOWN:
             self._send(200, self.server.pdp.metadata())  # type: ignore[attr-defined]
@@ -577,6 +590,8 @@ class _Handler(BaseHTTPRequestHandler):
             self._send(404, "not found")
 
     def do_POST(self) -> None:  # noqa: N802
+        if self._refused():
+            return
         path = urlparse(self.path).path
         pdp: AuthZenPDP = self.server.pdp  # type: ignore[attr-defined]
         handler = {EVALUATION: pdp.evaluation, EVALUATIONS: pdp.evaluations}.get(path)
@@ -610,4 +625,5 @@ def make_server(pdp: AuthZenPDP, host: str = "127.0.0.1", port: int = 8080,
     httpd.daemon_threads = True
     httpd.pdp = pdp  # type: ignore[attr-defined]
     httpd.verbose = verbose  # type: ignore[attr-defined]
+    httpd.local = listens_locally(host)  # type: ignore[attr-defined]
     return httpd

@@ -700,9 +700,10 @@ def serve(host: str, port: int) -> None:
         import uvicorn
     except ImportError as e:
         raise click.ClickException("Install server extras: pip install 'raivana[server]'") from e
-    from .server import LOOPBACK, app, only_from_this_machine
-    if host in LOOPBACK:
-        only_from_this_machine(app)
+    from ._local_http import listens_locally
+    from .server import app, only_from_this_machine
+    if listens_locally(host):
+        only_from_this_machine(app, host)
     console.print(f"Raivana web UI on [bold cyan]http://{host}:{port}[/]  (API docs at /docs)")
     uvicorn.run(app, host=host, port=port, log_level="warning")
 
@@ -1505,7 +1506,7 @@ def guard_log(everything: bool, session: str | None, limit: int, as_json: bool) 
         click.echo("The guard has recorded nothing" + (" for that session." if session else " yet. `raivana guard status` "
                                                        "shows where it is installed."))
     else:
-        calls = [x for x in entries if x.get("decision") != "reset"]
+        calls = [x for x in entries if x.get("decision") not in ("reset", "forked")]
         refused = sum(x.get("decision") == "deny" for x in calls)
         click.echo(f"{len(calls)} calls in {len({x.get('session') for x in calls})} sessions since "
                    f"{when(entries[0].get('ts', ''))}, {refused} refused.")

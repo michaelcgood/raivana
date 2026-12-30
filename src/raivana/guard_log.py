@@ -58,9 +58,9 @@ def read_log(folder: str) -> tuple[list[dict[str, Any]], int]:
                     if leg in entry.get("legs", []) and tool not in found:
                         found.append(tool)
             elif entry.get("rule") == "no-egress-after-private-and-untrusted":
-                entry["private_from"] = sources["P"] or ([tool] if "P" in entry.get("legs", []) else [])
-                entry["untrusted_from"] = list(sources["U"])
-                entry["private_from"] = list(entry["private_from"])
+                for leg, key in (("P", "private_from"), ("U", "untrusted_from")):
+                    if not isinstance(entry.get(key), list):  # older guards left it to this log to say
+                        entry[key] = list(sources[leg]) or ([tool] if leg == "P" and "P" in entry.get("legs", []) else [])
             entries.append(entry)
     return entries, bad
 
@@ -82,6 +82,9 @@ def lines_for(entry: dict[str, Any]) -> list[str]:
     out = [f"{when(entry.get('ts', ''))}  {plain(entry.get('session', ''))[:8]}  {word}  {plain(entry.get('tool', ''))}".rstrip()]
     if entry.get("decision") == "deny":
         out.append("    " + WHY.get(entry.get("rule", ""), plain(entry.get("rule", ""))))
+    if entry.get("decision") == "forked" and not (entry.get("private_from") or entry.get("untrusted_from")):
+        out.append("    the session it was forked from held nothing yet")
+    elif entry.get("decision") in ("deny", "forked"):
         for key, what in (("private_from", "private data"), ("untrusted_from", "untrusted input")):
             if key in entry:
                 names = entry[key]

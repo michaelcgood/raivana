@@ -49,6 +49,8 @@ def call(request, tmp_path):
                            env=env, timeout=60)
         return p.returncode, p.stderr
     run.state = tmp_path / "state"
+    run.write = lambda session, rows: (tmp_path / (session + ".jsonl")).write_text(
+        "".join(json.dumps(r) + "\n" for r in rows), encoding="utf-8")
     return run
 
 
@@ -113,6 +115,42 @@ def test_what_the_parent_reads_later_stays_with_the_parent(call):
     assert call("child", FETCH)[0] == 0
 
 
+def copied(parent):
+    return dict(USER, forkedFrom={"sessionId": parent, "messageUuid": "1"})
+
+
+def test_a_branch_of_a_branch_written_in_two_steps(call):
+    """/branch writes the copied messages, which name only the last parent, before the row that names them all."""
+    tainted(call)
+    assert call("child", READ, [copied("middle")])[0] == 0
+    assert call("child", FETCH, [copied("middle"), derived(("parent", "branch"), ("middle", "branch")), USER])[0] == 2
+
+
+def test_a_branch_of_a_branch_that_names_only_the_last_one(call):
+    tainted(call)
+    call.write("middle", [copied("parent"), USER])
+    assert call("child", FETCH, [copied("middle"), USER])[0] == 2
+
+
+def test_a_parent_name_cannot_leave_the_folder(call):
+    tainted(call)
+    assert call("child", FETCH, [copied("../middle"), USER])[0] == 0
+
+
+def test_a_row_nested_too_deep_is_skipped(call):
+    raw = '{"note": "derived-from", "x": ' + "[" * 200000 + "]" * 200000 + "}\n" + json.dumps(USER) + "\n"
+    assert call("new", FETCH, raw=raw)[0] == 0
+
+
+def test_a_parent_recorded_by_the_other_hook(call, tmp_path):
+    from raivana.client_guard import render_guard as guard
+    from raivana.hooks import render_plugin_hook as plugin
+    tainted(call)
+    script = tmp_path / "raivana_guard.py"
+    script.write_text(plugin() if script.read_text(encoding="utf-8") == guard() else guard(), encoding="utf-8")
+    assert call("child", FETCH, [derived(("parent", "fork")), USER])[0] == 2
+
+
 def test_the_log_says_where_it_came_from(call):
     tainted(call)
     call("child", FETCH, [derived(("parent", "fork")), USER])
@@ -123,3 +161,20 @@ def test_the_log_says_where_it_came_from(call):
     assert "read_text_file" in "".join(entries[-1]["private_from"])
     assert "no longer in the log" not in "\n".join(lines_for(entries[-1]))
     assert "forked" in lines_for(entries[-3])[0]
+    assert "read_text_file" in "\n".join(lines_for(entries[-3]))
+
+
+def test_the_guard_runs_on_the_oldest_python(tmp_path):
+    """The plugin runs `python3`, which is 3.9 on macOS; parsing there is not enough."""
+    import shutil
+    old = next((p for p in (shutil.which("python3.9"), "/usr/bin/python3") if p and Path(p).exists() and subprocess.run(
+        [p, "-c", "import sys; sys.exit(sys.version_info[:2] != (3, 9))"], capture_output=True).returncode == 0), None)
+    if not old:
+        pytest.skip("no Python 3.9 on this machine")
+    (tmp_path / ".mcp.json").write_text(json.dumps({"mcpServers": SERVERS}), encoding="utf-8")
+    env = {"HOME": str(tmp_path), "USERPROFILE": str(tmp_path), "RAIVANA_HOOK_STATE_DIR": str(tmp_path / "state"), "PATH": ""}
+    for script in ("integrations/guard/raivana_guard.py", "integrations/claude-code/hooks/raivana_guard.py"):
+        codes = [subprocess.run([old, str(ROOT / script)], capture_output=True, text=True, env=env, timeout=60,
+                                input=json.dumps({"session_id": script, "cwd": str(tmp_path), "tool_name": t, "tool_input": {},
+                                                  "hook_event_name": "PreToolUse"})).returncode for t in (FETCH, READ, FETCH)]
+        assert codes == [0, 0, 2]

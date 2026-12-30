@@ -9447,7 +9447,7 @@ def switch_words(cfg):
         args, passed = container_args(argv)
         env_ok = {p.partition("=")[0] for p in passed}
         args += [p for p in passed if "=" in p]  # -e NAME=value sets it directly
-    out = args + [a + " " + b for a, b in zip(args, args[1:], strict=False)]
+    out = args + [a + " " + b for a, b in zip(args, args[1:])]  # noqa: B905 - the guard also runs on Python 3.9
     remote = any(cfg.get(k) for k in ("url", "serverUrl", "httpUrl"))
     for key in ("headers", "http_headers") if remote else ("env",):
         values = cfg.get(key)
@@ -9847,52 +9847,71 @@ def save_state(folder, path, state):
 
 
 def forked_from(transcript, session):
-    """(ids of the sessions this one was forked from, whether that is final). Claude Code gives a fork a new session
-    id and copies the conversation into it; the transcript names every session it came from in a `derived-from` row,
-    and some versions name the last one on each copied message (`forkedFrom`). Only a row's own fields count, so text
-    inside a message cannot pose as one. Not final while the transcript has no conversation in it yet: it is written
-    a little after the fact. A transcript that is not kept says nothing; one that cannot be read is an error."""
-    found, started = [], False
-    try:
-        fh = open(transcript, "rb")
-    except (FileNotFoundError, NotADirectoryError):
-        return found, False
-    with fh:
+    """(ids of the sessions this one was forked from, whether that is final, whether they are all listed). Claude Code gives a fork a new session
+    id and copies the conversation into it. A `derived-from` row in the transcript names every session it came from;
+    `/branch` also marks each copied message with the last one (`forkedFrom`), and writes those first. Only a row's
+    own fields count, so text inside a message cannot pose as one. Final once the session has a message of its own:
+    the transcript is written a little after the fact. One that is not kept says nothing; one that cannot be read is
+    an error."""
+    found, last, own, listed = [], [], False, False
+    if not os.path.isfile(transcript):
+        return found, False, False
+    with open(transcript, "rb") as fh:
         for line in fh:
-            if not (b"derived-from" in line or b"forkedFrom" in line or not started):
+            if not (b"derived-from" in line or b"forkedFrom" in line or not own):
                 continue
             try:
                 row = json.loads(line)
-            except ValueError:  # the last line may be half written
+            except (ValueError, RecursionError):  # half written, or nested too deep to be one of these rows
                 continue
             if not isinstance(row, dict):
                 continue
-            started = started or row.get("type") in ("user", "assistant")
+            copied = row.get("forkedFrom")
+            own = own or (row.get("type") in ("user", "assistant") and not copied)
+            if isinstance(copied, dict):
+                last.append(copied.get("sessionId"))
             sources = row.get("sessions") if row.get("type") == "derived-from" else None
             for source in sources if isinstance(sources, list) else []:
+                listed = True
                 # a session started by a command of another one gets a prompt, not its conversation
                 if isinstance(source, dict) and source.get("via") != "subprocess":
                     found.append(source.get("id"))
-            if isinstance(row.get("forkedFrom"), dict):
-                found.append(row["forkedFrom"].get("sessionId"))
-    return [s for s in dict.fromkeys(x for x in found if isinstance(x, str)) if s and s != session], started
+    ids = [s for s in dict.fromkeys(x for x in found + last if isinstance(x, str)) if s and s != session]
+    return ids, own, listed
+
+
+def ancestors_of(transcript, session):
+    """forked_from, for the whole line of forks: where a transcript names only the last one, that one's transcript, in
+    the same folder, names the one before."""
+    parents, final, listed = forked_from(transcript, session)
+    todo = [] if listed else list(parents)
+    while todo:
+        parent = todo.pop()
+        if re.fullmatch(r"[A-Za-z0-9_-]{1,100}", parent):
+            more, _, _ = forked_from(os.path.join(os.path.dirname(transcript), parent + ".jsonl"), parent)
+            new = [m for m in more if m not in parents and m != session]
+            parents += new
+            todo += new
+    return parents, final
 
 
 def record_path(folder, session, cwd):
     return os.path.join(folder, hashlib.sha256(session_key(session, cwd).encode()).hexdigest()[:16] + ".json")
 
 
-def carry_over(folder, path, state, session, transcript, entry):
-    """Add to `state` what the sessions this one was forked from hold: the fork's conversation contains it too. Done
-    once per session, so what a parent reads after that stays with the parent. Call it with the lock held."""
-    if not session or not isinstance(transcript, str) or not transcript or "forked_from" in state:
+def carry_over(folder, path, state, session, forks, entry):
+    """Add to `state` what the sessions this one was forked from hold: the fork's conversation contains it too. Read
+    at the fork's first checked calls, so it can include what a parent read between the fork and then; after that,
+    what a parent reads stays with the parent. Call it with the lock held."""
+    if forks is None or "forked_from" in state:
         return
-    client, colon, sid = session.rpartition(":")  # `raivana guard` puts the client's name before the id
-    parents, final = forked_from(transcript, sid)
+    parents, final = forks
+    client, colon, _ = session.rpartition(":")  # `raivana guard` puts the client's name before the id
     for parent in parents:
-        held = load_state(record_path(folder, client + colon + parent, ""))
-        for k in ("P", "U"):
-            state[k] = list(dict.fromkeys([*state.get(k, []), *held.get(k, [])]))
+        for name in dict.fromkeys((client + colon + parent, parent, "claude:" + parent)):  # by either hook
+            held = load_state(record_path(folder, name, ""))
+            for k in ("P", "U"):
+                state[k] = list(dict.fromkeys([*state.get(k, []), *held.get(k, [])]))
     if final:
         state["forked_from"] = parents
         save_state(folder, path, state)
@@ -9910,14 +9929,21 @@ def decide(session, cwd, label, legs, finding, hint="", transcript=None):
     path = os.path.join(folder, sid + ".json")
     now = datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds")
     entry = {"ts": now, "session": sid, "tool": label, "legs": sorted(legs), "finding": finding}
+    forks = None
+    if session and isinstance(transcript, str) and transcript:
+        with Locked(folder):
+            known = "forked_from" in load_state(path)
+        if not known:  # a transcript can be large: read it without holding up the other hooks
+            forks = ancestors_of(transcript, session.rpartition(":")[2])
     with Locked(folder):
         state = load_state(path)
-        carry_over(folder, path, state, session, transcript, entry)
+        carry_over(folder, path, state, session, forks, entry)
         # what the session held before this call, plus this call's own private read; this call's untrusted input
         # arrives in its response, after the egress decision, so it cannot have steered this call
         held = {k for k in ("P", "U") if state.get(k)} | (set(legs) & {"P"})
         if "E" in legs and {"P", "U"} <= held:
-            log(folder, dict(entry, decision="deny", rule="no-egress-after-private-and-untrusted"))
+            log(folder, dict(entry, decision="deny", rule="no-egress-after-private-and-untrusted",
+                             private_from=state.get("P") or [label], untrusted_from=state.get("U", [])))
             return ("Blocked by raivana (" + str(finding) + "): this session already holds private data (from "
                     + (state.get("P") or [label])[0] + ") and untrusted input (from "
                     + (state.get("U") or [label])[0] + "), and " + label + " can send data out. Policy: no egress "
