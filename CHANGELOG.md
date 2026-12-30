@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.3.20 - 2026-12-30
 
 - **Security: a hook installed with `uvx` keeps working after uv's cache is cleared.** `uvx raivana guard install` and
   `uvx raivana hook export --install` wrote the path of a Python inside uv's cache into the client's settings. After

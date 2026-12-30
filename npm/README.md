@@ -11,7 +11,7 @@ npx raivana scan .
 This package is a thin launcher. Raivana itself is the Python package on
 PyPI; the launcher runs the exact same version through
 [uvx](https://docs.astral.sh/uv/) or [pipx](https://pipx.pypa.io/), so
-`npx raivana@0.3.19` always runs Raivana 0.3.19. One of uv or pipx must be
+`npx raivana@0.3.20` always runs Raivana 0.3.20. One of uv or pipx must be
 on your PATH.
 
 Other ways to run it:
