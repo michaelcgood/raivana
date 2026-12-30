@@ -617,8 +617,8 @@
    },
    "tools": {
     "answer": "yes",
-    "note": "Per person or service, with an access file",
-    "evidence": "https://github.com/bytebase/dbhub/blob/78109e4a76db9aa4218b7f8a50cecfc26fd23ff3/README.md#L43"
+    "note": "Per person or service, with `[[principals]]` and `[[iam]]` in `dbhub.toml`",
+    "evidence": "https://github.com/bytebase/dbhub/blob/78109e4a76db9aa4218b7f8a50cecfc26fd23ff3/docs/docs/config/access-control.mdx#L6"
    },
    "network": {
     "answer": "no",
@@ -627,7 +627,7 @@
    },
    "login": {
     "answer": "no",
-    "note": "Off unless a token is set; the startup log says so",
+    "note": "Off unless a token or a principal is set; the startup log says so",
     "evidence": "https://github.com/bytebase/dbhub/blob/78109e4a76db9aa4218b7f8a50cecfc26fd23ff3/src/utils/auth-token.ts#L146"
    },
    "confirm": {
