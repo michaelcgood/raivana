@@ -170,14 +170,6 @@ def config_files(client, folders):
     return [(*f, False)[:4] for f in files[client] if f[0]]
 
 
-def inside_project(base, folders):
-    """True for a settings folder that the opened project holds, unless the home folder is what was opened."""
-    base, user = os.path.realpath(base), os.path.realpath(home())
-    above = [os.path.realpath(d) for d in folders]
-    return base != user and any(base.startswith(d.rstrip(os.sep) + os.sep) for d in above
-                                if not (user + os.sep).startswith(d.rstrip(os.sep) + os.sep))
-
-
 def claude_servers(folders):
     """(section, whether a project holds it) for every section that can define a Claude Code server: user and local
     scope from .claude.json, project scope from .mcp.json. Which one runs cannot be told from here: a project's definition wins only once the user has approved

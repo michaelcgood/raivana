@@ -9011,9 +9011,7 @@ def configured_servers(cwd):
     for base in (os.path.expanduser("~"), os.environ.get("CLAUDE_CONFIG_DIR")):
         path = os.path.join(base, ".claude.json") if base else ""
         data = read_json(path) if path and os.path.exists(path) else {}
-        home, real = os.path.join(os.path.realpath(os.path.expanduser("~")), ""), os.path.realpath(base or "~")
-        project = real + os.sep != home and any(  # a settings folder that the opened project holds
-            real.startswith(d) for d in (os.path.join(os.path.realpath(f), "") for f in folders) if not home.startswith(d))
+        project = bool(base) and inside_project(base, folders)
         sections.append((data.get("mcpServers"), project))
         sections += [(p.get("mcpServers"), project) for d, p in (data.get("projects") or {}).items()
                      if isinstance(p, dict) and os.path.normpath(d) in folders]  # one folder can be written two ways
@@ -9262,6 +9260,29 @@ def pick_manifest(name, cfg, catalog):
 
 # Servers for the same databases, often configured under the database's name whichever of them runs.
 DATABASES = ("dbhub", "mysql", "postgres", "postgres-mcp")
+
+
+def inside_project(base, folders):
+    """True for a settings folder that is one of the project's `folders` or lies in one. The home folder and those above
+    it are nobody's project. Compares the folders themselves: one can be written in several ways."""
+    def with_parents(path):
+        path, found = os.path.realpath(path), []
+        while path not in found:
+            found.append(path)
+            path = os.path.dirname(path)
+        return found
+
+    def ids(paths):
+        found = set()
+        for p in paths:
+            try:
+                st = os.stat(p)
+            except (OSError, ValueError):  # not there: it holds no settings either
+                continue
+            found.add((st.st_dev, st.st_ino))
+        return found
+
+    return bool(ids(with_parents(base)) & (ids(folders) - ids(with_parents(os.path.expanduser("~")))))
 
 
 def also_named(name, catalog, findings):

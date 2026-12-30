@@ -9095,14 +9095,6 @@ def config_files(client, folders):
     return [(*f, False)[:4] for f in files[client] if f[0]]
 
 
-def inside_project(base, folders):
-    """True for a settings folder that the opened project holds, unless the home folder is what was opened."""
-    base, user = os.path.realpath(base), os.path.realpath(home())
-    above = [os.path.realpath(d) for d in folders]
-    return base != user and any(base.startswith(d.rstrip(os.sep) + os.sep) for d in above
-                                if not (user + os.sep).startswith(d.rstrip(os.sep) + os.sep))
-
-
 def claude_servers(folders):
     """(section, whether a project holds it) for every section that can define a Claude Code server: user and local
     scope from .claude.json, project scope from .mcp.json. Which one runs cannot be told from here: a project's definition wins only once the user has approved
@@ -9375,6 +9367,29 @@ def pick_manifest(name, cfg, catalog):
 
 # Servers for the same databases, often configured under the database's name whichever of them runs.
 DATABASES = ("dbhub", "mysql", "postgres", "postgres-mcp")
+
+
+def inside_project(base, folders):
+    """True for a settings folder that is one of the project's `folders` or lies in one. The home folder and those above
+    it are nobody's project. Compares the folders themselves: one can be written in several ways."""
+    def with_parents(path):
+        path, found = os.path.realpath(path), []
+        while path not in found:
+            found.append(path)
+            path = os.path.dirname(path)
+        return found
+
+    def ids(paths):
+        found = set()
+        for p in paths:
+            try:
+                st = os.stat(p)
+            except (OSError, ValueError):  # not there: it holds no settings either
+                continue
+            found.add((st.st_dev, st.st_ino))
+        return found
+
+    return bool(ids(with_parents(base)) & (ids(folders) - ids(with_parents(os.path.expanduser("~")))))
 
 
 def also_named(name, catalog, findings):

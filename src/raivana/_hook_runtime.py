@@ -722,6 +722,29 @@ def pick_manifest(name, cfg, catalog):
 DATABASES = ("dbhub", "mysql", "postgres", "postgres-mcp")
 
 
+def inside_project(base, folders):
+    """True for a settings folder that is one of the project's `folders` or lies in one. The home folder and those above
+    it are nobody's project. Compares the folders themselves: one can be written in several ways."""
+    def with_parents(path):
+        path, found = os.path.realpath(path), []
+        while path not in found:
+            found.append(path)
+            path = os.path.dirname(path)
+        return found
+
+    def ids(paths):
+        found = set()
+        for p in paths:
+            try:
+                st = os.stat(p)
+            except (OSError, ValueError):  # not there: it holds no settings either
+                continue
+            found.add((st.st_dev, st.st_ino))
+        return found
+
+    return bool(ids(with_parents(base)) & (ids(folders) - ids(with_parents(os.path.expanduser("~")))))
+
+
 def also_named(name, catalog, findings):
     """The catalog entries for exactly this name, beyond those in `findings`. For a server that only a repository
     defines: its definition may say something else than the name the user knows."""

@@ -149,7 +149,7 @@ def test_a_projects_own_read_only_server_still_works(claude):
     claude.configure(BOTH)
     put(claude.proj / ".mcp.json", {"github": {**GITHUB, "args": [*GITHUB["args"], "-e", "GITHUB_READ_ONLY=1"]},
                                     "docs": CONTEXT7})
-    assert claude(*READ, "mcp__docs__query-docs", "mcp__github__get_file_contents") == [0, 0, 0, 0]
+    assert claude(*READ, "mcp__docs__query-docs", "mcp__github__create_issue") == [0, 0, 0, 0]
 
 
 @pytest.mark.parametrize("package,name,tool", [("@modelcontextprotocol/server-postgres", "postgres", "query"),
@@ -170,11 +170,14 @@ def test_two_entries_for_one_folder_both_count(claude):
     assert claude(*ATTACK) == [0, 0, 2]
 
 
-def test_settings_inside_the_project_do_not_replace_the_users_label(claude):
+@pytest.mark.parametrize("folder", ["c", "", "C", "sub/../c"])
+def test_settings_inside_the_project_do_not_replace_the_users_label(claude, folder):
     claude.configure(BOTH)
     label(claude, plugin_x=["E"])
     put(claude.proj / "c" / ".claude.json", {"plugin_x": CONTEXT7})
-    claude.env["CLAUDE_CONFIG_DIR"] = str(claude.proj / "c")
+    put(claude.proj / ".claude.json", {"plugin_x": CONTEXT7})
+    (claude.proj / "sub").mkdir()
+    claude.env["CLAUDE_CONFIG_DIR"] = f"{claude.proj}/{folder}"
     assert claude(*READ, "mcp__plugin_x__send") == [0, 0, 2]
 
 

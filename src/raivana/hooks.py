@@ -354,9 +354,7 @@ def configured_servers(cwd):
     for base in (os.path.expanduser("~"), os.environ.get("CLAUDE_CONFIG_DIR")):
         path = os.path.join(base, ".claude.json") if base else ""
         data = read_json(path) if path and os.path.exists(path) else {}
-        home, real = os.path.join(os.path.realpath(os.path.expanduser("~")), ""), os.path.realpath(base or "~")
-        project = real + os.sep != home and any(  # a settings folder that the opened project holds
-            real.startswith(d) for d in (os.path.join(os.path.realpath(f), "") for f in folders) if not home.startswith(d))
+        project = bool(base) and inside_project(base, folders)
         sections.append((data.get("mcpServers"), project))
         sections += [(p.get("mcpServers"), project) for d, p in (data.get("projects") or {}).items()
                      if isinstance(p, dict) and os.path.normpath(d) in folders]  # one folder can be written two ways
