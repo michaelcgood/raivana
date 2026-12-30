@@ -22,10 +22,10 @@ from raivana.client_guard import CLIENTS, config_path, entry_problem, install
 posix = pytest.mark.skipif(os.name == "nt", reason="uses shell scripts as stand-in interpreters")
 
 
-def python_at(folder: Path, works: bool = True, name: str = "python3") -> Path:
+def python_at(folder: Path, version: str | None = "3 12", name: str = "python3") -> Path:
     folder.mkdir(parents=True, exist_ok=True)
     p = folder / name
-    p.write_text(f"#!/bin/sh\nexit {0 if works else 1}\n")
+    p.write_text(f"#!/bin/sh\necho {version}\n" if version else "#!/bin/sh\nexit 1\n")
     p.chmod(0o755)
     return p
 
@@ -51,7 +51,7 @@ def test_the_environment_uvx_puts_first_is_passed_over(tmp_path, path):
 
 @posix
 def test_an_interpreter_that_does_not_run_is_passed_over(tmp_path, path):
-    stub, system = python_at(tmp_path / "stub", works=False), python_at(tmp_path / "usr" / "bin")
+    stub, system = python_at(tmp_path / "stub", version=None), python_at(tmp_path / "usr" / "bin")
     path(stub.parent, system.parent)
     assert hooks.python_command() == str(system)
 
@@ -73,6 +73,20 @@ def test_with_no_other_python_it_uses_the_one_the_environment_was_made_from(tmp_
     assert hooks.python_command() == str(base)
     (tmp_path / "uv" / "cpython-3.13-linux-x86_64-gnu").symlink_to(base.parent.parent)
     assert hooks.python_command() == str(tmp_path / "uv" / "cpython-3.13-linux-x86_64-gnu" / "bin" / "python3.13")
+
+
+@posix
+def test_a_python_that_can_read_codex_settings_comes_first(tmp_path, path, monkeypatch):
+    env, old = environment(tmp_path / "env"), python_at(tmp_path / "usr" / "bin", "3 9")
+    newer, too_old = python_at(tmp_path / "opt" / "bin", "3 11"), python_at(tmp_path / "ancient", "3 8")
+    base = python_at(tmp_path / "uv" / "bin", "3 13")
+    monkeypatch.setattr(sys, "_base_executable", str(base), raising=False)
+    path(env.parent, too_old.parent, old.parent, newer.parent)
+    assert hooks.python_command() == str(newer)
+    path(env.parent, too_old.parent, old.parent)
+    assert hooks.python_command() == str(base)
+    monkeypatch.setattr(sys, "_base_executable", str(python_at(tmp_path / "uv310" / "bin", "3 10")), raising=False)
+    assert hooks.python_command() == str(old)
 
 
 def test_the_nix_store_and_environments_are_short_lived(tmp_path):

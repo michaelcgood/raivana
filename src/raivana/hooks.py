@@ -218,16 +218,18 @@ def short_lived(python: str) -> bool:
             or folder.replace("\\", "/").startswith("/nix/store/"))
 
 
-def _runs(python: str) -> bool:
-    """Whether this is a working Python 3.9 or later. macOS and Windows both have a `python3` that only offers an install."""
+def _version(python: str) -> tuple[int, int] | None:
+    """The version of a Python that runs, else None. macOS and Windows both have a `python3` that only offers an install."""
     try:
         if python == "/usr/bin/python3" and sys.platform == "darwin" and subprocess.run(
                 ["/usr/bin/xcode-select", "-p"], capture_output=True, timeout=10).returncode:
-            return False  # running it would open an install dialog
-        return subprocess.run([python, "-I", "-c", "import sys; sys.exit(sys.version_info < (3, 9))"],
-                              stdin=subprocess.DEVNULL, capture_output=True, timeout=10).returncode == 0
-    except (OSError, subprocess.SubprocessError):
-        return False
+            return None  # running it would open an install dialog
+        p = subprocess.run([python, "-I", "-c", "import sys; print(*sys.version_info[:2])"], text=True,
+                           stdin=subprocess.DEVNULL, capture_output=True, timeout=10)
+        major, minor = p.stdout.split()
+        return None if p.returncode else (int(major), int(minor))
+    except (OSError, ValueError, subprocess.SubprocessError):
+        return None
 
 
 def _base_python() -> str:
@@ -239,13 +241,27 @@ def _base_python() -> str:
 
 
 def python_command() -> str:
-    """An interpreter that will still be there later, for the command written to a client's settings."""
+    """An interpreter that will still be there later, for the command written to a client's settings.
+
+    The guard runs on Python 3.9, but reads Codex's config.toml only on 3.11 or later. So a 3.11 comes first, even when
+    it is the one behind the current environment and PATH has an older one."""
+    found: list[str] = []
     for name in ("python3", "python"):
         for folder in os.environ.get("PATH", os.defpath).split(os.pathsep):
             p = shutil.which(name, path=folder) if folder else None
-            if p and os.path.isabs(p) and not short_lived(p) and _runs(p):
-                return p
-    return _base_python()
+            if p and os.path.isabs(p) and p not in found and not short_lived(p):
+                found.append(p)
+    base = _base_python()
+    if not short_lived(base):
+        found.append(base)
+    older = None
+    for p in found:
+        version = _version(p)
+        if version and version >= (3, 11):
+            return p
+        if version and version >= (3, 9):
+            older = older or p
+    return older or base
 
 
 def hook_python(command: str) -> str | None:
