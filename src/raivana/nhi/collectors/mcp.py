@@ -205,7 +205,10 @@ def load_config(path: Path) -> dict[str, Any]:
         except ModuleNotFoundError as e:  # Python 3.10
             raise ValueError("reading TOML configs needs Python 3.11 or later") from e  # message is checked by collect()
         return tomllib.loads(path.read_text(encoding="utf-8-sig"))
-    return json.loads(strip_jsonc(path.read_text(encoding="utf-8-sig")))
+    try:
+        return json.loads(strip_jsonc(path.read_text(encoding="utf-8-sig")))
+    except RecursionError as e:
+        raise ValueError("nested too deep") from e
 
 
 # --------------------------------------------------------------------------- package / pinning
@@ -397,7 +400,21 @@ def _is_broad(p: str, home: Path) -> bool:
 
 
 # --------------------------------------------------------------------------- collector
+def _writable(value: Any, depth: int = 0) -> Any:
+    """Half a character (`"\\ud800"` in JSON) cannot be printed or saved: replace it.
+    No client nests settings deeply: what lies deeper than 20 levels is dropped."""
+    if depth > 20:
+        return None
+    if isinstance(value, str):
+        return value.encode("utf-8", "replace").decode()
+    if isinstance(value, dict):
+        return {_writable(k): _writable(v, depth + 1) for k, v in value.items()}
+    return [_writable(v, depth + 1) for v in value] if isinstance(value, list) else value
+
+
 def _entity(loc: ConfigLocation, name: str, cfg: dict[str, Any], home: Path, scope_label: str) -> NHIEntity:
+    cfg = _writable(cfg)
+    name = re.sub(r"[\x00-\x1f\x7f-\x9f\ud800-\udfff]", "?", name)  # a config from a repository: keep it from steering a terminal or CI log
     secrets: list[RedactedSecret] = []
 
     def clean(location: str, key: str | None, value: Any) -> Any:
@@ -408,7 +425,8 @@ def _entity(loc: ConfigLocation, name: str, cfg: dict[str, Any], home: Path, sco
         return safe
 
     command = str(cfg.get("command") or "")
-    raw_args = [str(a) for a in (cfg.get("args") or []) if a is not None]
+    given = cfg.get("args") or []
+    raw_args = [str(a) for a in (given if isinstance(given, list) else [given]) if a is not None]
     url = str(cfg.get("url") or cfg.get("serverUrl") or cfg.get("httpUrl") or "")
     env = cfg.get("env") or {}
     headers = cfg.get("headers") or cfg.get("http_headers") or {}
