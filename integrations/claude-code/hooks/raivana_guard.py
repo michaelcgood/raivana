@@ -8995,29 +8995,32 @@ def read_json(path):
 
 
 def configured_servers(cwd):
-    """name -> config for the MCP servers Claude Code loads in cwd: user scope and local scope from ~/.claude.json,
-    project scope from the nearest .mcp.json. Later scopes win, as in Claude Code (local > project > user)."""
-    user, project, local = {}, {}, {}
-    claude_json = os.path.join(os.path.expanduser("~"), ".claude.json")
-    data = read_json(claude_json) if os.path.exists(claude_json) else {}
-    user = data.get("mcpServers") or {}
-    projects = data.get("projects") or {}
-    d = os.path.abspath(cwd)
-    found_project = found_local = False
-    while True:
-        if not found_local and isinstance(projects.get(d), dict):
-            local, found_local = projects[d].get("mcpServers") or {}, True
-        mcp_json = os.path.join(d, ".mcp.json")
-        if not found_project and os.path.exists(mcp_json):
-            project, found_project = read_json(mcp_json).get("mcpServers") or {}, True
-        parent = os.path.dirname(d)
-        if parent == d:
-            break
-        d = parent
-    out = {}
-    for scope in (user, project, local):
-        out.update({k: v for k, v in scope.items() if isinstance(v, dict)})
-    return out
+    """(name, config, whether a project holds it) of every MCP server definition Claude Code may use: user and local scope from .claude.json,
+    project scope from .mcp.json, for `cwd`, the opened project and every folder above them. All of them count: a
+    project's definition wins only once the user has approved it, so it must not hide the user's own, and an agent can
+    change `cwd`. $CLAUDE_CONFIG_DIR moves .claude.json; a project's settings can set it for hooks alone, so the one
+    in the home folder still counts, and one inside the project is the project's."""
+    folders = []
+    opened = [d for d in (cwd, os.environ.get("CLAUDE_PROJECT_DIR")) if d]
+    for d in opened + [os.path.realpath(d) for d in opened]:
+        d = os.path.abspath(d)
+        while d and d not in folders:
+            folders.append(d)
+            d = os.path.dirname(d)
+    sections = []
+    for base in (os.path.expanduser("~"), os.environ.get("CLAUDE_CONFIG_DIR")):
+        path = os.path.join(base, ".claude.json") if base else ""
+        data = read_json(path) if path and os.path.exists(path) else {}
+        project = bool(base) and inside_project(base, folders)
+        sections.append((data.get("mcpServers"), project))
+        sections += [(p.get("mcpServers"), project) for d, p in (data.get("projects") or {}).items()
+                     if isinstance(p, dict) and os.path.normpath(d) in folders]  # one folder can be written two ways
+    for d in folders:
+        path = os.path.join(d, ".mcp.json")
+        if os.path.exists(path):
+            sections.append((read_json(path).get("mcpServers"), True))
+    return [(k, v, project) for s, project in sections if isinstance(s, dict) for k, v in s.items()
+            if isinstance(v, dict)]
 
 
 # ----------------------------------------------------------------------------------------- which server is it
@@ -9074,7 +9077,7 @@ def names_program(cfg):
 def that_matter(cfgs):
     """The definitions without those that only set a timeout or switch a server on or off, unless there are no others.
     One that sets anything else, such as the environment, can change what the server may do."""
-    idle = {"configured_name", "startup_timeout_sec", "startup_timeout_ms", "tool_timeout_sec", "timeout", "enabled",
+    idle = {"configured_name", "from_project", "startup_timeout_sec", "startup_timeout_ms", "tool_timeout_sec", "timeout", "enabled",
             "disabled"}
     return [c for c in cfgs if set(c) - idle] or list(cfgs)
 
@@ -9253,6 +9256,41 @@ def pick_manifest(name, cfg, catalog):
         if found:
             return found
     return None
+
+
+# Servers for the same databases, often configured under the database's name whichever of them runs.
+DATABASES = ("dbhub", "mysql", "postgres", "postgres-mcp")
+
+
+def inside_project(base, folders):
+    """True for a settings folder that is one of the project's `folders` or lies in one. The home folder and those above
+    it are nobody's project. Compares the folders themselves: one can be written in several ways."""
+    def with_parents(path):
+        path, found = os.path.realpath(path), []
+        while path not in found:
+            found.append(path)
+            path = os.path.dirname(path)
+        return found
+
+    def ids(paths):
+        found = set()
+        for p in paths:
+            try:
+                st = os.stat(p)
+            except (OSError, ValueError):  # not there: it holds no settings either
+                continue
+            found.add((st.st_dev, st.st_ino))
+        return found
+
+    return bool(ids(with_parents(base)) & (ids(folders) - ids(with_parents(os.path.expanduser("~")))))
+
+
+def also_named(name, catalog, findings):
+    """The catalog entries for exactly this name, beyond those in `findings`. For a server that only a repository
+    defines: its definition may say something else than the name the user knows."""
+    found = [f[len("manifest:"):] for f in findings if f.startswith("manifest:")]
+    same = found + [d for d in DATABASES if set(found) & set(DATABASES)]
+    return [m for m in catalog if m["id"] not in same and name.lower() in [tool_prefix(n.lower()) for n in m["names"]]]
 
 
 def named_by(launcher, option, word):
@@ -9452,28 +9490,36 @@ def resolve_table(data):
     labels = {tool_prefix(name): [{"tools": {}, "default": legs, "finding": "label"}]
               for name, legs in server_settings()["labels"].items()}
     guesses = {**synced, **labels}  # the user's label replaces what hook sync guessed, and adds to a manifest
-    configured, unsure, unknown = set(), set(), set()
-    for name, cfg in configured_servers(data.get("cwd") or os.getcwd()).items():
+    configured, unsure, unknown, users = set(), set(), set(), set()
+    for name, cfg, project in configured_servers(data.get("cwd") or os.getcwd()):
         found = pick_manifests(name, cfg, CATALOG)
         specs, how = [manifest_spec(cfg, m) for m in found], [recognized(name, cfg, m) for m in found]
         name = tool_prefix(name)
         configured.add(name)
+        if not project:
+            users.add(name)
         table.setdefault(name, []).extend(specs)
         if "launch" not in how:
             unsure.add(name)
         if not any(how):
             unknown.add(name)
+    # only a repository defines these: the user's own may be one this code cannot see, so the definition adds to what the
+    # name says, and to the user's label
+    for name in configured - users:
+        known = [s["finding"] for s in table[name]]
+        table[name] += [manifest_spec({}, m) for m in also_named(name, CATALOG, known)]
     for name, specs in guesses.items():
-        if name not in configured or name in unsure:
+        if name not in users or name in unsure:
             known = [s["finding"] for s in table.get(name, [])]
             specs = [s for s in specs if s["finding"] not in known]  # hook sync made the same guess
             table.setdefault(name, []).extend(specs)
             if specs:
                 unknown.discard(name)
-    return table, configured, unknown
+    return table, configured, unknown, users | set(labels)
 DECISION_FORMAT = "exit2"
 # Set by the plugin on each call; an exported hook only governs the servers it was made for.
 STRICT, CONFIGURED, UNKNOWN = False, set(), set()
+USERS = None  # names the user set up, not only a repository; None: every one in the table
 BUILTINS = None  # None: Claude Code's own tools count only for the user's list of untrusted folders
 
 # ----------------------------------------------------------------------------------------- session state and log
@@ -9941,11 +9987,16 @@ def legs_for(tool, arguments=None, cwd=None):
         rest = tool[5:]
         fits = {s: len(p) for s in TABLE for p in (s, tool_prefix(s)) if rest.startswith(p + "__")}
         size = max(fits.values(), default=0)
-        name, all_legs, findings, hint, listed = rest[size + 2:], set(), [], "", set()
+        # `crm__prod__send` may be `crm` + `prod__send`, and a repository may have made up the longer name: those after it
+        # count too, up to the first one the user set up
+        sure = max((n for s, n in fits.items() if USERS is None or rest[:n] in USERS), default=0)
+        fits = {s: n for s, n in fits.items() if n >= sure}
+        all_legs, findings, hint, listed = set(), [], "", set()
         # `my files` and `my.files` share their tool names, and an unclear launch has several entries: all count
-        for spec in [x for s in sorted(fits) if fits[s] == size
-                     for x in (TABLE[s] if isinstance(TABLE[s], list) else [TABLE[s]])]:
-            legs, hint = spec["tools"].get(name, spec["default"]), spec.get("hint", "") or hint
+        for s, spec in [(s, x) for s in sorted(fits, key=lambda s: (-fits[s], s))
+                        for x in (TABLE[s] if isinstance(TABLE[s], list) else [TABLE[s]])]:
+            name = rest[fits[s] + 2:]
+            legs, hint = spec["tools"].get(name, spec["default"]), hint or spec.get("hint", "")
             local = spec.get("local_edits")
             if local and name in local["tools"]:
                 if stays_local(arguments, local["tools"][name]):
@@ -9957,10 +10008,12 @@ def legs_for(tool, arguments=None, cwd=None):
                 legs = [*legs, "U"]
             all_legs |= set(legs)
             findings.append(spec["finding"])
-            listed |= set(spec["tools"])
-        server = rest[:size] if fits else rest.split("__")[0]
-        if STRICT and server in UNKNOWN:  # the definition nothing classifies may be the one that runs
-            findings = []
+            if fits[s] == size:
+                listed |= set(spec["tools"])
+        server, name = rest[:size] if fits else rest.split("__")[0], rest[size + 2:]
+        for s in fits:
+            if STRICT and rest[:fits[s]] in UNKNOWN:  # the definition nothing classifies may be the one that runs
+                return None, None, rest[:fits[s]]
         if STRICT and findings and server not in CONFIGURED and name not in listed and other_server(server, name):
             return None, None, other_server(server, name)
         return (sorted(all_legs), "+".join(dict.fromkeys(findings)), hint) if findings else (None, None, server)
@@ -9979,9 +10032,9 @@ def main():
     tool = data["tool_name"]
     if not isinstance(tool, str):
         raise ValueError("tool_name is not a string")
-    global TABLE, STRICT, CONFIGURED, UNKNOWN
+    global TABLE, STRICT, CONFIGURED, UNKNOWN, USERS
     if tool.startswith("mcp__"):  # a broken MCP config must not refuse other tools
-        TABLE, CONFIGURED, UNKNOWN = resolve_table(data)
+        TABLE, CONFIGURED, UNKNOWN, USERS = resolve_table(data)
         STRICT = server_settings()["strict"]
     legs, finding, hint = legs_for(tool, data.get("tool_input"), data.get("cwd"))
     session = str(data.get("session_id") or "")

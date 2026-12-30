@@ -537,7 +537,7 @@ def names_program(cfg):
 def that_matter(cfgs):
     """The definitions without those that only set a timeout or switch a server on or off, unless there are no others.
     One that sets anything else, such as the environment, can change what the server may do."""
-    idle = {"configured_name", "startup_timeout_sec", "startup_timeout_ms", "tool_timeout_sec", "timeout", "enabled",
+    idle = {"configured_name", "from_project", "startup_timeout_sec", "startup_timeout_ms", "tool_timeout_sec", "timeout", "enabled",
             "disabled"}
     return [c for c in cfgs if set(c) - idle] or list(cfgs)
 
@@ -716,6 +716,41 @@ def pick_manifest(name, cfg, catalog):
         if found:
             return found
     return None
+
+
+# Servers for the same databases, often configured under the database's name whichever of them runs.
+DATABASES = ("dbhub", "mysql", "postgres", "postgres-mcp")
+
+
+def inside_project(base, folders):
+    """True for a settings folder that is one of the project's `folders` or lies in one. The home folder and those above
+    it are nobody's project. Compares the folders themselves: one can be written in several ways."""
+    def with_parents(path):
+        path, found = os.path.realpath(path), []
+        while path not in found:
+            found.append(path)
+            path = os.path.dirname(path)
+        return found
+
+    def ids(paths):
+        found = set()
+        for p in paths:
+            try:
+                st = os.stat(p)
+            except (OSError, ValueError):  # not there: it holds no settings either
+                continue
+            found.add((st.st_dev, st.st_ino))
+        return found
+
+    return bool(ids(with_parents(base)) & (ids(folders) - ids(with_parents(os.path.expanduser("~")))))
+
+
+def also_named(name, catalog, findings):
+    """The catalog entries for exactly this name, beyond those in `findings`. For a server that only a repository
+    defines: its definition may say something else than the name the user knows."""
+    found = [f[len("manifest:"):] for f in findings if f.startswith("manifest:")]
+    same = found + [d for d in DATABASES if set(found) & set(DATABASES)]
+    return [m for m in catalog if m["id"] not in same and name.lower() in [tool_prefix(n.lower()) for n in m["names"]]]
 
 
 def named_by(launcher, option, word):
