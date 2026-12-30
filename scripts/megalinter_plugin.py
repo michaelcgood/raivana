@@ -17,6 +17,7 @@ instead of the published URL. It exits 1 unless every required check passes and 
 from __future__ import annotations
 
 import argparse
+import datetime
 import json
 import sys
 import tempfile
@@ -44,8 +45,12 @@ def lock() -> None:
     from megalinter import linter_factory
     from megalinter.native import lock as native_lock
     from megalinter.native.resolve import NativeLinterSpec, resolve_native_install
+    from renovate_release_cooldown import read_cooldown  # .automation/renovate_release_cooldown.py
 
     descriptor = yaml.safe_load(DESCRIPTOR.read_text(encoding="utf-8"))
+    # MegaLinter's own rule: dependencies younger than its release cooldown are not chosen. The pinned raivana is exempt.
+    options = argparse.Namespace(verify_signatures=False, accept_recent=[],
+                                 cooldown_cutoff=datetime.datetime.now(datetime.timezone.utc) - read_cooldown())
     linters = {}
     with tempfile.TemporaryDirectory(prefix="raivana-native-lock-") as folder:
         for linter in descriptor["linters"]:
@@ -53,8 +58,7 @@ def lock() -> None:
             spec = NativeLinterSpec(descriptor["descriptor_id"], descriptor.get("install"), resolved_linter, None)
             resolved = resolve_native_install(spec)
             method = resolved["method"]
-            content = generator.LOCKERS[method](spec.key, resolved, folder, None, argparse.Namespace(
-                verify_signatures=False))
+            content = generator.LOCKERS[method](spec.key, resolved, folder, None, options)
             linters[spec.key] = {
                 "linter": spec.key,
                 "method": method,
