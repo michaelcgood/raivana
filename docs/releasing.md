@@ -67,7 +67,8 @@ existing PyPI version, e.g. 0.3.16, without a new tag.
 
 ### One-time setup (maintainer)
 
-1. **npm first publish is manual.** Trusted publishing only works for a
+1. **npm first publish is manual** (done on 2026-12-29, together with the steps
+   below). Trusted publishing only works for a
    package that already exists on npm, and the `raivana` name starts
    unregistered. From a checkout: `cd npm && npm publish --access public`
    (npm account with 2FA). After that, on npmjs.com open the package's
