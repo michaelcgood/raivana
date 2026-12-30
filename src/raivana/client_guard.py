@@ -227,7 +227,7 @@ def synced_table():
 
 
 def classify(server, tool, cfgs, own=(), arguments=None, joined=False):
-    """(legs, finding, hint) for one MCP tool; when nothing classifies its server, legs is None and hint is the name to
+    """(legs, finding, hint) for one MCP tool, or for a resource read (`tool` None); when nothing classifies its server, legs is None and hint is the name to
     label. `joined`: server and tool came as one name, split at the longest server name known. A server defined in
     several of this client's configs (user and project, CLI and editor) gets every leg any of them gives it: which
     one the client runs cannot be told from here, so none of them may take a leg away. A browser counts as signed
@@ -245,7 +245,7 @@ def classify(server, tool, cfgs, own=(), arguments=None, joined=False):
         for m in found_here:
             listed |= set(m["tools"])
             tools = m["ro_tools"] if read_only_on(cfg, m["read_only_switches"]) else m["tools"]
-            found = set(tools.get(tool, m["default"]))
+            found = set(tool_legs(tools, m["default"], tool))
             browser = m.get("signed_out")
             if browser and not all(signed_out(c, browser) for c in [cfg, *own]):
                 hint = browser["hint"]
@@ -260,14 +260,15 @@ def classify(server, tool, cfgs, own=(), arguments=None, joined=False):
             files = m.get("file_reads")
             if files:
                 spec = dict(files, elsewhere=any(elsewhere(c) for c in [cfg, *own]))
-                if reads_untrusted(tool, arguments, spec):
+                # which file a resource is cannot be told, so with a list of untrusted folders it may be in one
+                if untrusted_folders() if tool is None else reads_untrusted(tool, arguments, spec):
                     found.add("U")
             legs |= found
             findings.append("manifest:" + m["id"])
     settings, name = server_settings(), tool_prefix(server)
     # a repository's definition adds to what the name says, and to the user's label
     for m in also_named(name, CATALOG, findings) if unseen else ():
-        legs |= set(m["tools"].get(tool, m["default"]))
+        legs |= set(tool_legs(m["tools"], m["default"], tool))
         findings.append("manifest:" + m["id"])
     sure = sure and not unseen
     if not sure and name in settings["labels"]:  # adds to what a manifest says, replaces what hook sync guessed
@@ -276,7 +277,7 @@ def classify(server, tool, cfgs, own=(), arguments=None, joined=False):
     elif not sure:
         entry = synced_table().get(server)
         if isinstance(entry, dict) and entry["finding"] not in findings:
-            legs |= set(entry["tools"].get(tool, entry["default"]))
+            legs |= set(tool_legs(entry["tools"], entry["default"], tool))
             listed |= set(entry["tools"])
             findings.append(entry["finding"])
         elif unknown and settings["strict"]:  # the definition nothing classifies may be the one that runs
@@ -345,20 +346,27 @@ def split_copilot(name, known):
 
 def parse(client, data):
     """{session, server, tool, cfg} for an MCP tool call, or None for any other tool. `server` is empty when the
-    call is an MCP call but its server cannot be told."""
+    call is an MCP call but its server cannot be told. `tool` is None for a read of one of the server's resources."""
     cwd = (data.get("cwd") or (data.get("workspace_roots") or [None])[0] or os.environ.get("CLAUDE_PROJECT_DIR")
            or os.environ.get("GEMINI_PROJECT_DIR") or os.environ.get("DEVIN_PROJECT_DIR") or os.getcwd())
     session = (data.get("session_id") or data.get("sessionId") or data.get("conversation_id")
                or os.environ.get("GEMINI_SESSION_ID") or "")
     called = str(data.get("tool_name") or data.get("toolName") or "")
-    if client in ("claude", "codex", "devin") and not called.startswith("mcp__"):
+    resource = called in RESOURCE_READS
+    if client in ("claude", "codex", "devin") and not called.startswith("mcp__") and not resource:
         return None  # a built-in tool: decided before any config is read, so a broken config cannot refuse it
-    if client == "copilot" and not re.search(r"^mcp_|[-/.]", called):
+    if client == "copilot" and not re.search(r"^mcp_|[-/.]", called) and not resource:
         return None
     if not isinstance(cwd, str):
         raise ValueError("cwd is not a string")
     roots = data.get("workspace_roots")
     own = configured_servers(client, project_folders(cwd, roots if isinstance(roots, list) else ()))
+    arguments = next((data[k] for k in ("tool_input", "toolArgs", "tool_args") if data.get(k)), None)
+    if resource:
+        server = resource_server(arguments, in_uri=client == "gemini")
+        cfgs = own.get(server, [])
+        return {"session": client + ":" + str(session) if session else "", "cwd": cwd, "server": server, "tool": None,
+                "joined": False, "cfgs": cfgs, "own": cfgs, "others": [], "arguments": arguments}
     known = set(own) | set(synced_table()) | set(server_settings()["labels"])
     users = {n for n in own if not all(c["from_project"] for c in own[n])} | {
         x for n in server_settings()["labels"] for x in (n, tool_prefix(n))}
@@ -398,7 +406,7 @@ def parse(client, data):
     return {"session": client + ":" + str(session) if session else "", "cwd": cwd, "server": str(server),
             "tool": str(tool), "joined": joined, "cfgs": [cfg] if cfg else own.get(server, []), "own": own.get(server, []),
             "others": [(s, t, own.get(s, [])) for s, t in splits[1:]],
-            "arguments": next((data[k] for k in ("tool_input", "toolArgs", "tool_args") if data.get(k)), None)}
+            "arguments": arguments}
 
 
 __STATE__
@@ -458,7 +466,8 @@ def main(argv):
     if call is None:
         return respond(client, None)
     legs, finding, hint = classify_call(call) if call["server"] else (None, None, "")
-    label = call["server"] + "." + call["tool"] if call["server"] else call["tool"]
+    tool = call["tool"] or "(resource read)"
+    label = call["server"] + "." + tool if call["server"] else tool
     if legs is None:  # nothing classifies its server: allowed, unless the user turned strict mode on
         return respond(client, refuse_unlabeled(call["session"], call["cwd"], label, hint))
     return respond(client, decide(call["session"], call["cwd"], label, legs, finding, hint,
@@ -552,7 +561,7 @@ def _entry(client: str, command: str) -> tuple[list[str], Any]:
         return ["hooks", "PreToolUse"], {"matcher": PLUGIN_MATCHER, "hooks": [
             {"type": "command", "command": command, "timeout": TIMEOUT, "onFailure": "block"}]}
     if client == "codex":
-        return ["hooks", "PreToolUse"], {"matcher": "^mcp__.*", "hooks": [
+        return ["hooks", "PreToolUse"], {"matcher": "^mcp__.*|^read_mcp_resource$", "hooks": [
             {"type": "command", "command": command, "timeout": TIMEOUT, "statusMessage": "raivana guard"}]}
     if client == "gemini":
         return ["hooks", "BeforeTool"], {"matcher": "mcp_.*", "hooks": [

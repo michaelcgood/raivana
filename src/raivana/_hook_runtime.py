@@ -479,6 +479,35 @@ def builtin_legs(tool, arguments, cwd):
     if tool in BUILTIN_READS["tools"] and builtin_reads_untrusted(tool, arguments, cwd):
         return ["P", "U"]
     return None
+
+
+# The clients' own tools that read a resource of an MCP server: Claude Code's two, and the one of Codex and Gemini CLI.
+RESOURCE_READS = ("ReadMcpResourceTool", "ReadMcpResourceDirTool", "read_mcp_resource")
+
+
+def resource_server(arguments, in_uri=False):
+    """The server a resource read goes to, as it is written in tool names. `in_uri`: Gemini CLI takes it from the start of
+    the URI, up to the first colon, whatever else the call says. "" when the call names none."""
+    if isinstance(arguments, str):
+        try:
+            arguments = json.loads(arguments)
+        except ValueError:
+            return ""
+    name = arguments.get("uri" if in_uri else "server") if isinstance(arguments, dict) else None
+    if not isinstance(name, str):
+        return ""
+    return tool_prefix(name.split(":", 1)[0] if in_uri else name)
+
+
+def tool_legs(tools, default, tool):
+    """What a tool of a server can do; `tool` None stands for reading one of its resources. No manifest lists those, so a
+    read can bring in what any of the server's tools can. It sends data out only where all its reading tools do, as
+    a web fetcher's; a server with no tools listed, such as one the user labeled, goes by its default."""
+    if tool is not None or not tools:
+        return tools.get(tool, default)
+    reads = [legs for legs in tools.values() if "P" in legs or "U" in legs]
+    legs = {x for found in [*tools.values(), default] for x in found} - {"E"}
+    return sorted(legs | ({"E"} if reads and all("E" in found for found in reads) else set()))
 # [/state]
 
 
