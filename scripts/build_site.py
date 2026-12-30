@@ -691,12 +691,12 @@ def _access_pages(out: Path, site_url: str) -> list[str]:
                 f"<h2>What stands out</h2><p><strong>{len(bare)} of {len(data)} give you none of the three limits on what the agent does:</strong> no read-only switch, no choice of tools, "
                 "and no question to a person. For those, limit the account you connect.</p>"
                 f"<p><strong>{sum(x['facts']['network']['answer'] == 'yes' for x in online)} of the {len(online)} you can run over a network accept only your own machine by default.</strong> "
-                f"Another {sum(x['facts']['network']['answer'] == 'partly' for x in online)} keep to it in the program, but their container setup opens it to other machines.</p>"
+                f"Another {sum(x['facts']['network']['answer'] == 'partly' for x in online)} keep to it in the program, but the container setup they supply listens on every address.</p>"
                 "<h2>What this does not show</h2><ul>"
                 f"<li>We picked these {len(data)} servers. They are not a random sample, so the counts do not describe every MCP server.</li>"
                 "<li>We read the source or the vendor&rsquo;s documentation, twice. We did not run the servers.</li>"
                 f"<li>Owners have confirmed {checked} of the {len(data)} entries so far.</li>"
-                "<li>Some AI apps ask a person themselves before a tool runs. We count only what the server does.</li>"
+                "<li>Some AI apps ask a person themselves before a tool runs. We count only what the server does, and some servers can ask only if the app supports it.</li>"
                 "<li>A &ldquo;No&rdquo; is not a vulnerability. Many projects document the choice.</li></ul>" + cite))
     write("index.html", title=f"MCP server access controls: {len(data)} servers compared",
           desc="Which MCP servers have a read-only mode, tool selection, safe network defaults, login and confirmation. Every answer links to its source.",
