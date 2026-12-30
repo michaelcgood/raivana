@@ -9,12 +9,12 @@
   untrusted input, and allowed a call that could send them out. A fork now starts with its parent's record. It needs
   the session transcript that Claude Code keeps on this machine; a fork without one still starts clean.
   `raivana guard log --all` shows what a fork brought along.
-- **Guard: works on Python 3.9 again**, the `python3` that comes with macOS. There it refused every call to an MCP server
-  with a launch command in its configuration, with a TypeError.
+- **Guard: works on Python 3.9 again**, the `python3` that comes with macOS. There it refused calls to the MCP
+  servers it knows, with a TypeError.
 - **Security: `raivana serve` and `raivana serve-authzen` on this machine answer only requests addressed to this machine.**
   A web page open in your browser could point its own domain at them (DNS rebinding) while they ran, and read saved
-  policies, start model calls, or ask for decisions. A proxy in front of `raivana serve` must now send a local Host
-  header; `serve-authzen` also accepts the host in `--public-url`. With `--host 0.0.0.0` nothing is checked, as before:
+  policies, start model calls, or ask for decisions. A proxy in front of either must now send a local Host header;
+  `serve-authzen` also accepts the host in `--public-url`. With `--host 0.0.0.0` nothing is checked, as before:
   set `RAIVANA_SERVER_TOKEN` for `raivana serve`.
 - Rerun `raivana guard install`, or update the plugin, to get the guard's fixes: the installed guard is a copy.
 - **Distribution:** multi-arch Docker image on GHCR, published on release, and an `npx` wrapper.

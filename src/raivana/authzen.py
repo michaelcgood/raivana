@@ -570,9 +570,11 @@ class _Handler(BaseHTTPRequestHandler):
 
     def _refused(self) -> bool:
         """A server on this machine only answers requests addressed to it or to its public URL (DNS rebinding)."""
-        public = urlparse(self.server.pdp.base_url).hostname or ""  # type: ignore[attr-defined]
+        url, sent = self.server.pdp.base_url, self.headers.get("Host")  # type: ignore[attr-defined]
+        public = urlparse(url if "//" in url else "//" + url).hostname or ""
         host = str(self.server.server_address[0])  # type: ignore[attr-defined]
-        if not self.server.local or addressed_here(self.headers.get("Host"), host, public):  # type: ignore[attr-defined]
+        # a browser always sends a Host; an HTTP/1.0 health check may not
+        if not self.server.local or sent is None or addressed_here(sent, host, public):  # type: ignore[attr-defined]
             return False
         self.close_connection = True  # a body is not read
         self._send(400, "unknown host")

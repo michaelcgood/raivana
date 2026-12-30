@@ -9724,14 +9724,14 @@ class Locked:
     """One lock for the state files and the log. Clients run hooks for parallel tool calls at the same time; without
     it, two of them read the same state and one overwrites what the other recorded."""
 
-    def __init__(self, folder):
-        self.path = os.path.join(folder, "lock")
+    def __init__(self, folder, wait=None):
+        self.path, self.wait = os.path.join(folder, "lock"), LOCK_WAIT if wait is None else wait
 
     def __enter__(self):
         import errno
         import time
         self.fd = open_private(self.path, os.O_RDWR | os.O_CREAT)
-        deadline = time.monotonic() + LOCK_WAIT
+        deadline = time.monotonic() + self.wait
         while True:
             try:
                 if os.name == "nt":
@@ -9847,15 +9847,19 @@ def save_state(folder, path, state):
 
 
 def forked_from(transcript, session):
-    """(ids of the sessions this one was forked from, whether that is final, whether they are all listed). Claude Code gives a fork a new session
+    """(ids of the sessions this one was forked from, whether that is final, those named only on copied messages). Claude Code gives a fork a new session
     id and copies the conversation into it. A `derived-from` row in the transcript names every session it came from;
     `/branch` also marks each copied message with the last one (`forkedFrom`), and writes those first. Only a row's
     own fields count, so text inside a message cannot pose as one. Final once the session has a message of its own:
     the transcript is written a little after the fact. One that is not kept says nothing; one that cannot be read is
     an error."""
-    found, last, own, listed = [], [], False, False
-    if not os.path.isfile(transcript):
-        return found, False, False
+    found, last, own = [], [], False
+    import stat
+    try:
+        if not stat.S_ISREG(os.stat(transcript).st_mode):
+            return [], False, []
+    except (FileNotFoundError, NotADirectoryError, ValueError):
+        return [], False, []
     with open(transcript, "rb") as fh:
         for line in fh:
             if not (b"derived-from" in line or b"forkedFrom" in line or not own):
@@ -9872,19 +9876,17 @@ def forked_from(transcript, session):
                 last.append(copied.get("sessionId"))
             sources = row.get("sessions") if row.get("type") == "derived-from" else None
             for source in sources if isinstance(sources, list) else []:
-                listed = True
                 # a session started by a command of another one gets a prompt, not its conversation
                 if isinstance(source, dict) and source.get("via") != "subprocess":
                     found.append(source.get("id"))
     ids = [s for s in dict.fromkeys(x for x in found + last if isinstance(x, str)) if s and s != session]
-    return ids, own, listed
+    return ids, own, [s for s in ids if s not in found]
 
 
 def ancestors_of(transcript, session):
-    """forked_from, for the whole line of forks: where a transcript names only the last one, that one's transcript, in
-    the same folder, names the one before."""
-    parents, final, listed = forked_from(transcript, session)
-    todo = [] if listed else list(parents)
+    """forked_from, for the whole line of forks: where only copied messages name the last one, that one's transcript,
+    in the same folder, names the one before."""
+    parents, final, todo = forked_from(transcript, session)
     while todo:
         parent = todo.pop()
         if re.fullmatch(r"[A-Za-z0-9_-]{1,100}", parent):
@@ -9929,13 +9931,16 @@ def decide(session, cwd, label, legs, finding, hint="", transcript=None):
     path = os.path.join(folder, sid + ".json")
     now = datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds")
     entry = {"ts": now, "session": sid, "tool": label, "legs": sorted(legs), "finding": finding}
-    forks = None
+    import time
+    forks, wait = None, LOCK_WAIT
     if session and isinstance(transcript, str) and transcript:
+        asked = time.monotonic()
         with Locked(folder):
+            wait = max(0.0, wait - (time.monotonic() - asked))  # one wait in all, or the client's timeout comes first
             known = "forked_from" in load_state(path)
         if not known:  # a transcript can be large: read it without holding up the other hooks
             forks = ancestors_of(transcript, session.rpartition(":")[2])
-    with Locked(folder):
+    with Locked(folder, wait):
         state = load_state(path)
         carry_over(folder, path, state, session, forks, entry)
         # what the session held before this call, plus this call's own private read; this call's untrusted input

@@ -132,6 +132,12 @@ def test_a_branch_of_a_branch_that_names_only_the_last_one(call):
     assert call("child", FETCH, [copied("middle"), USER])[0] == 2
 
 
+def test_a_row_about_a_subprocess_does_not_hide_a_branch(call):
+    tainted(call)
+    call.write("middle", [copied("parent"), USER])
+    assert call("child", FETCH, [copied("middle"), derived(("shell", "subprocess")), USER])[0] == 2
+
+
 def test_a_parent_name_cannot_leave_the_folder(call):
     tainted(call)
     assert call("child", FETCH, [copied("../middle"), USER])[0] == 0

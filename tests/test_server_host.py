@@ -49,6 +49,7 @@ def test_serve_turns_the_check_on(monkeypatch, host, own, status):
 
 def test_the_decision_server_checks_too():
     import http.client
+    import socket
     import threading
 
     from raivana.authzen import AuthZenPDP, Catalog, load_policy, make_server
@@ -57,6 +58,7 @@ def test_the_decision_server_checks_too():
     pdp = AuthZenPDP(policy, "builtin", Catalog.load(None), dictionary)
     httpd = make_server(pdp, port=0)
     pdp.base_url = "https://pdp.example"
+    assert httpd.local
     threading.Thread(target=httpd.serve_forever, daemon=True).start()
     try:
         def status(host, method="GET", path="/.well-known/authzen-configuration", body=None):
@@ -64,6 +66,11 @@ def test_the_decision_server_checks_too():
             c.request(method, path, body, {"Host": host})
             return c.getresponse().status
         assert [status(h) for h in ("127.0.0.1:1", "pdp.example", "attacker.example")] == [200, 200, 400]
+        pdp.base_url = "pdp.example"
+        assert status("pdp.example") == 200
+        with socket.create_connection(httpd.server_address[:2], timeout=10) as s:  # no Host at all
+            s.sendall(b"GET /.well-known/authzen-configuration HTTP/1.0\r\n\r\n")
+            assert b" 200 " in s.recv(100)
         assert status("attacker.example", "POST", "/access/v1/evaluation", "{}") == 400
     finally:
         httpd.shutdown()
