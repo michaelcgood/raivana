@@ -18,6 +18,7 @@ Exit codes: `0` scan completed (findings may still be present without `--fail-on
 
 ## Docs
 
+- [MCP server access-control database](https://raivana.dev/access/): read-only mode, tool selection, network defaults, login and confirmation, server by server ([JSON](https://raivana.dev/access/data.json))
 - [Agent snippet](https://github.com/michaelcgood/raivana/blob/main/docs/agent-snippet.md): AGENTS.md, Cursor rules, and CLAUDE.md blocks for adopter projects.
 - [secure-mcp-setup skill](https://github.com/michaelcgood/raivana/blob/main/skills/secure-mcp-setup/SKILL.md)
 - [JSON contract and exit codes](https://github.com/michaelcgood/raivana/blob/main/docs/json-contract.md)

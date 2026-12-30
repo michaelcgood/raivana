@@ -53,6 +53,30 @@ Or install from PyPI (Python 3.10 or later): `pip install raivana`, then `raivan
 - In JSON output, read `findings[]` first: each finding names the `private_server`, `untrusted_server`, and `egress_server`, plus `severity`, `summary`, `recommendation`, and `fix`. Also check `warnings`, `unreadable_configs`, and `missing_packages` before declaring a setup clean.
 - Never disable or bypass the guard, and never suppress a finding, without explicit human approval. Prefer removing one leg of the trifecta, scoping credentials, or splitting servers across sessions.
 
+## Look up an MCP server's access controls
+
+The [access-control database](https://raivana.dev/access/) records what popular MCP servers let you lock down, read from each project's source or documentation at a pinned commit.
+
+- All entries as JSON: https://raivana.dev/access/data.json
+- One page per server: `https://raivana.dev/access/<owner>-<repo>.html`, in lower case, with every other character replaced by `-`. For example, https://raivana.dev/access/zereight-gitlab-mcp.html
+
+Each JSON entry has `server` (the GitHub repository), `commit`, `commit_date`, `read_on`, `owner_checked`, and five `facts`:
+
+- `readonly`: can you turn off every tool that changes data?
+- `tools`: can you choose which tools the agent gets?
+- `network`: over HTTP, does it accept only this machine unless you change it?
+- `login`: over HTTP, does it refuse callers who haven't signed in?
+- `confirm`: does it ask a person before it changes something?
+
+Each fact has an `answer`, a `note` naming the setting to use, and usually `evidence`, a link to the line it was read from. `answer` is `yes`, `partly`, `no`, `hosted` (the vendor runs it) or `n/a` (it runs only as a local program).
+
+When you quote an entry:
+
+- Give the commit and the `evidence` link. A later release may differ.
+- "None found" means we looked and did not find it. The servers were read, not run.
+- A `no` is not a vulnerability, and the answers are not a security score.
+- `owner_checked` is `null` until the project's owner has confirmed the entry. Otherwise it holds the date and a link to their answer.
+
 ## Docs
 
 - [README](https://github.com/michaelcgood/raivana/blob/main/README.md): overview, install, and guard behavior.

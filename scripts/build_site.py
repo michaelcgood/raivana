@@ -22,6 +22,7 @@ or if the trifecta demo stops blocking the exfiltration.
                                          commands it shows, run with `--target rego`
       check/                             paste an MCP config, scanned in the browser by Pyodide with a wheel built
                                          from this commit (docs/site/check.html); nothing is uploaded
+      llms.txt                           the repository's llms.txt, for AI agents
       access/                            the access-control database (docs/site/access.json): a table, a page per server
                                          and data.json
       authzen/                           the AuthZEN guide (docs/site/authzen.html), filled with the responses of
@@ -759,6 +760,7 @@ def build(out: Path, pdf: bool = False, site_url: str = SITE_URL) -> dict:
     index = _index(stats, pdf, site_url, tri.stdout, snippet, trace)
     (out / "policies.html").write_text(index, encoding="utf-8")
     shutil.copyfile(LOGO, out / "raivana-logo.png")
+    shutil.copyfile(ROOT / "llms.txt", out / "llms.txt")
     (out / "index.html").write_text(_home(site_url), encoding="utf-8")
     for page in [out / "index.html", out / "policies.html", out / "check" / "index.html", out / "opa" / "index.html", out / "authzen" / "index.html",
                  *(out / "servers").glob("*.html"), *(out / "access").glob("*.html"), *out.rglob("*.rego.html")]:

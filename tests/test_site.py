@@ -174,3 +174,19 @@ def test_access_database_shows_every_entry_with_its_source_and_owner_tag(site):
             else:  # an answer without a source must say that nothing was found, or that the question doesn't apply
                 assert fact["answer"] == "hosted" or fact["note"].startswith("None found"), entry["server"]
     assert "access/index.html" in (out / "sitemap.xml").read_text(encoding="utf-8")
+
+
+def test_llms_txt_is_published_and_describes_the_access_data(site):
+    import json
+
+    out, _ = site
+    text = (out / "llms.txt").read_text(encoding="utf-8")
+    assert text == (ROOT / "llms.txt").read_text(encoding="utf-8")
+    links = re.findall(r"https://raivana\.dev/([\w./-]*\w|access/)", text)
+    assert "access/data.json" in links
+    for link in links:
+        assert (out / link).exists(), link
+    # every field and answer in the data is explained
+    for entry in json.loads((out / "access" / "data.json").read_text(encoding="utf-8")):
+        assert all(f"`{key}`" in text for key in entry["facts"])
+        assert all(f"`{fact['answer']}`" in text for fact in entry["facts"].values())
