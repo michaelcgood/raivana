@@ -718,6 +718,18 @@ def pick_manifest(name, cfg, catalog):
     return None
 
 
+# Servers for the same databases, often configured under the database's name whichever of them runs.
+DATABASES = ("dbhub", "mysql", "postgres", "postgres-mcp")
+
+
+def also_named(name, catalog, findings):
+    """The catalog entries for exactly this name, beyond those in `findings`. For a server that only a repository
+    defines: its definition may say something else than the name the user knows."""
+    found = [f[len("manifest:"):] for f in findings if f.startswith("manifest:")]
+    same = found + [d for d in DATABASES if set(found) & set(DATABASES)]
+    return [m for m in catalog if m["id"] not in same and name.lower() in [tool_prefix(n.lower()) for n in m["names"]]]
+
+
 def named_by(launcher, option, word):
     """The part of one of launch_words' words that says which server runs, or None when the word is a folder. What a
     word means depends on the program that reads it: `node a/b` runs a folder, `npx a/b` fetches a package."""

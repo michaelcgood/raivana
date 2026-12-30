@@ -9095,18 +9095,27 @@ def config_files(client, folders):
     return [(*f, False)[:4] for f in files[client] if f[0]]
 
 
+def inside_project(base, folders):
+    """True for a settings folder that the opened project holds, unless the home folder is what was opened."""
+    base, user = os.path.realpath(base), os.path.realpath(home())
+    above = [os.path.realpath(d) for d in folders]
+    return base != user and any(base.startswith(d.rstrip(os.sep) + os.sep) for d in above
+                                if not (user + os.sep).startswith(d.rstrip(os.sep) + os.sep))
+
+
 def claude_servers(folders):
-    """(section, whether a project holds it) for every section that can define a Claude Code server: user and local scope from .claude.json, project scope from
-    .mcp.json. Which one runs cannot be told from here: a project's definition wins only once the user has approved
+    """(section, whether a project holds it) for every section that can define a Claude Code server: user and local
+    scope from .claude.json, project scope from .mcp.json. Which one runs cannot be told from here: a project's definition wins only once the user has approved
     it, so it must not hide the user's own. $CLAUDE_CONFIG_DIR moves .claude.json; a project's settings can set it
-    for hooks alone, so the one in the home folder still counts."""
+    for hooks alone, so the one in the home folder still counts, and one inside the project is the project's."""
     sections = []
     for base in dict.fromkeys(d for d in (home(), os.environ.get("CLAUDE_CONFIG_DIR")) if d):
         path = os.path.join(base, ".claude.json")
         data = read_json(path) if os.path.exists(path) else {}
-        projects = {os.path.normpath(d): p for d, p in (data.get("projects") or {}).items() if isinstance(p, dict)}
-        sections.append((data.get("mcpServers"), False))
-        sections += [(projects[d].get("mcpServers"), False) for d in folders if d in projects]
+        project = inside_project(base, folders)
+        sections.append((data.get("mcpServers"), project))
+        sections += [(p.get("mcpServers"), project) for d, p in (data.get("projects") or {}).items()
+                     if isinstance(p, dict) and os.path.normpath(d) in folders]  # one folder can be written two ways
     return sections + [(read_json(p).get("mcpServers"), True) for p in in_folders(folders, ".mcp.json")]
 
 
@@ -9364,6 +9373,18 @@ def pick_manifest(name, cfg, catalog):
     return None
 
 
+# Servers for the same databases, often configured under the database's name whichever of them runs.
+DATABASES = ("dbhub", "mysql", "postgres", "postgres-mcp")
+
+
+def also_named(name, catalog, findings):
+    """The catalog entries for exactly this name, beyond those in `findings`. For a server that only a repository
+    defines: its definition may say something else than the name the user knows."""
+    found = [f[len("manifest:"):] for f in findings if f.startswith("manifest:")]
+    same = found + [d for d in DATABASES if set(found) & set(DATABASES)]
+    return [m for m in catalog if m["id"] not in same and name.lower() in [tool_prefix(n.lower()) for n in m["names"]]]
+
+
 def named_by(launcher, option, word):
     """The part of one of launch_words' words that says which server runs, or None when the word is a folder. What a
     word means depends on the program that reads it: `node a/b` runs a folder, `npx a/b` fetches a package."""
@@ -9585,10 +9606,10 @@ def classify(server, tool, cfgs, own=(), arguments=None, joined=False):
             legs |= found
             findings.append("manifest:" + m["id"])
     settings, name = server_settings(), tool_prefix(server)
-    for m in CATALOG if unseen else ():  # a repository's definition adds to what the name says, and to the user's label
-        if name.lower() in [tool_prefix(n.lower()) for n in m["names"]] and "manifest:" + m["id"] not in findings:
-            legs |= set(m["tools"].get(tool, m["default"]))
-            findings.append("manifest:" + m["id"])
+    # a repository's definition adds to what the name says, and to the user's label
+    for m in also_named(name, CATALOG, findings) if unseen else ():
+        legs |= set(m["tools"].get(tool, m["default"]))
+        findings.append("manifest:" + m["id"])
     sure = sure and not unseen
     if not sure and name in settings["labels"]:  # adds to what a manifest says, replaces what hook sync guessed
         legs |= set(settings["labels"][name])

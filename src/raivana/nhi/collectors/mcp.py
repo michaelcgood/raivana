@@ -400,13 +400,16 @@ def _is_broad(p: str, home: Path) -> bool:
 
 
 # --------------------------------------------------------------------------- collector
-def _writable(value: Any) -> Any:
-    """Half a character (`"\\ud800"` in JSON) cannot be printed or saved: replace it."""
+def _writable(value: Any, depth: int = 0) -> Any:
+    """Half a character (`"\\ud800"` in JSON) cannot be printed or saved: replace it.
+    No client nests settings deeply: what lies deeper than 20 levels is dropped."""
+    if depth > 20:
+        return None
     if isinstance(value, str):
         return value.encode("utf-8", "replace").decode()
     if isinstance(value, dict):
-        return {_writable(k): _writable(v) for k, v in value.items()}
-    return [_writable(v) for v in value] if isinstance(value, list) else value
+        return {_writable(k): _writable(v, depth + 1) for k, v in value.items()}
+    return [_writable(v, depth + 1) for v in value] if isinstance(value, list) else value
 
 
 def _entity(loc: ConfigLocation, name: str, cfg: dict[str, Any], home: Path, scope_label: str) -> NHIEntity:

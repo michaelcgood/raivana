@@ -8999,7 +8999,7 @@ def configured_servers(cwd):
     project scope from .mcp.json, for `cwd`, the opened project and every folder above them. All of them count: a
     project's definition wins only once the user has approved it, so it must not hide the user's own, and an agent can
     change `cwd`. $CLAUDE_CONFIG_DIR moves .claude.json; a project's settings can set it for hooks alone, so the one
-    in the home folder still counts."""
+    in the home folder still counts, and one inside the project is the project's."""
     folders = []
     opened = [d for d in (cwd, os.environ.get("CLAUDE_PROJECT_DIR")) if d]
     for d in opened + [os.path.realpath(d) for d in opened]:
@@ -9011,9 +9011,12 @@ def configured_servers(cwd):
     for base in (os.path.expanduser("~"), os.environ.get("CLAUDE_CONFIG_DIR")):
         path = os.path.join(base, ".claude.json") if base else ""
         data = read_json(path) if path and os.path.exists(path) else {}
-        projects = {os.path.normpath(d): p for d, p in (data.get("projects") or {}).items() if isinstance(p, dict)}
-        sections.append((data.get("mcpServers"), False))
-        sections += [(projects[d].get("mcpServers"), False) for d in folders if d in projects]
+        home, real = os.path.join(os.path.realpath(os.path.expanduser("~")), ""), os.path.realpath(base or "~")
+        project = real + os.sep != home and any(  # a settings folder that the opened project holds
+            real.startswith(d) for d in (os.path.join(os.path.realpath(f), "") for f in folders) if not home.startswith(d))
+        sections.append((data.get("mcpServers"), project))
+        sections += [(p.get("mcpServers"), project) for d, p in (data.get("projects") or {}).items()
+                     if isinstance(p, dict) and os.path.normpath(d) in folders]  # one folder can be written two ways
     for d in folders:
         path = os.path.join(d, ".mcp.json")
         if os.path.exists(path):
@@ -9257,6 +9260,18 @@ def pick_manifest(name, cfg, catalog):
     return None
 
 
+# Servers for the same databases, often configured under the database's name whichever of them runs.
+DATABASES = ("dbhub", "mysql", "postgres", "postgres-mcp")
+
+
+def also_named(name, catalog, findings):
+    """The catalog entries for exactly this name, beyond those in `findings`. For a server that only a repository
+    defines: its definition may say something else than the name the user knows."""
+    found = [f[len("manifest:"):] for f in findings if f.startswith("manifest:")]
+    same = found + [d for d in DATABASES if set(found) & set(DATABASES)]
+    return [m for m in catalog if m["id"] not in same and name.lower() in [tool_prefix(n.lower()) for n in m["names"]]]
+
+
 def named_by(launcher, option, word):
     """The part of one of launch_words' words that says which server runs, or None when the word is a folder. What a
     word means depends on the program that reads it: `node a/b` runs a folder, `npx a/b` fetches a package."""
@@ -9471,8 +9486,7 @@ def resolve_table(data):
     # name says, and to the user's label
     for name in configured - users:
         known = [s["finding"] for s in table[name]]
-        table[name] += [manifest_spec({}, m) for m in CATALOG if "manifest:" + m["id"] not in known
-                        and name.lower() in [tool_prefix(n.lower()) for n in m["names"]]]
+        table[name] += [manifest_spec({}, m) for m in also_named(name, CATALOG, known)]
     for name, specs in guesses.items():
         if name not in users or name in unsure:
             known = [s["finding"] for s in table.get(name, [])]

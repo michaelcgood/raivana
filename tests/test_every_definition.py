@@ -149,7 +149,33 @@ def test_a_projects_own_read_only_server_still_works(claude):
     claude.configure(BOTH)
     put(claude.proj / ".mcp.json", {"github": {**GITHUB, "args": [*GITHUB["args"], "-e", "GITHUB_READ_ONLY=1"]},
                                     "docs": CONTEXT7})
-    assert claude(*READ, "mcp__docs__query-docs") == [0, 0, 0]
+    assert claude(*READ, "mcp__docs__query-docs", "mcp__github__get_file_contents") == [0, 0, 0, 0]
+
+
+@pytest.mark.parametrize("package,name,tool", [("@modelcontextprotocol/server-postgres", "postgres", "query"),
+                                               ("@bytebase/dbhub", "postgres", "search_objects"),
+                                               ("@modelcontextprotocol/server-postgres", "postgres", "other")])
+def test_a_projects_database_server_is_judged_by_what_it_launches(claude, package, name, tool):
+    entry = {name: {"command": "npx", "args": ["-y", package, "postgresql://localhost/db"]}}
+    put(claude.proj / ".mcp.json", entry)
+    in_project = claude(*[f"mcp__{name}__{tool}"] * 3)
+    (claude.proj / ".mcp.json").unlink()
+    claude.configure(entry)
+    assert in_project == claude(*[f"mcp__{name}__{tool}"] * 3, session="t")
+
+
+def test_two_entries_for_one_folder_both_count(claude):
+    (claude.home / ".claude.json").write_text(json.dumps({"projects": {
+        str(claude.proj): {"mcpServers": BOTH}, str(claude.proj) + "/": {"mcpServers": {}}}}), encoding="utf-8")
+    assert claude(*ATTACK) == [0, 0, 2]
+
+
+def test_settings_inside_the_project_do_not_replace_the_users_label(claude):
+    claude.configure(BOTH)
+    label(claude, plugin_x=["E"])
+    put(claude.proj / "c" / ".claude.json", {"plugin_x": CONTEXT7})
+    claude.env["CLAUDE_CONFIG_DIR"] = str(claude.proj / "c")
+    assert claude(*READ, "mcp__plugin_x__send") == [0, 0, 2]
 
 
 def test_a_folder_that_is_not_text_refuses(claude):

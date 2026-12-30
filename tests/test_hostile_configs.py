@@ -60,5 +60,12 @@ def test_half_a_character_in_a_config_does_not_stop_the_scan(tmp_path):
     assert result.exception is None or isinstance(result.exception, SystemExit)
 
 
+@pytest.mark.parametrize("levels", [900, 3000])
+def test_deep_nesting_inside_a_server_does_not_stop_the_scan(tmp_path, levels):
+    odd = '{"command": "x", "env": {"A": ' + "[" * levels + "1" + "]" * levels + "}}"
+    result = scan(tmp_path, '{"mcpServers": {"odd": ' + odd + "}}")
+    assert result.exception is None or isinstance(result.exception, SystemExit)
+
+
 def test_a_password_behind_an_odd_scheme_is_still_found():
     assert [h.kind for h in find_secrets("a" + "1" * 45 + "://u:hunter22xyz@h")]
