@@ -619,7 +619,7 @@ def _access_pages(out: Path, site_url: str) -> list[str]:
         source = "source and the vendor&rsquo;s documentation" if docs else "source"
         commit = f"https://github.com/{x['server']}/tree/{x['commit']}"
         report = f"{form}&title={x['server'].replace('/', '%2F')}&server={x['server'].replace('/', '%2F')}"
-        badge = "<p>Once you confirm it, you also get a badge for your README.</p>"
+        badge = ""
         if x["owner_checked"]:
             (folder / "badge").mkdir(exist_ok=True)
             (folder / "badge" / f"{slug}.svg").write_text(_access_badge(x["owner_checked"]["date"]), encoding="utf-8")

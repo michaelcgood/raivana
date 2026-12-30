@@ -225,6 +225,7 @@ def test_only_a_checked_entry_gets_a_badge(site):
     for slug, check in slugs.items():
         page = (out / "access" / f"{slug}.html").read_text(encoding="utf-8")
         assert (f"access/badge/{slug}.svg" in page) == bool(check)
+        assert ("badge" in page) == bool(check)  # never offered as a reward for confirming
         if check:
             assert f"checked by owner {check['date']}" in (out / "access" / "badge" / f"{slug}.svg").read_text(encoding="utf-8")
 
