@@ -9670,6 +9670,12 @@ def split_qualified(name, prefix, sep, known):
     return found or ([tuple(rest.split(sep, 1))] if sep in rest else [])
 
 
+def up_to_the_users(splits, users):
+    """The splits up to the first server the user set up: a repository may have made up a longer name."""
+    end = next((i for i, (s, _) in enumerate(splits) if s in users or s in HOST_SERVERS), len(splits))
+    return splits[:end + 1]
+
+
 HOST_SERVERS = ("github-mcp-server",)  # servers Copilot provides itself, with no config on this machine
 
 
@@ -9722,6 +9728,10 @@ def parse(client, data):
     arguments = next((data[k] for k in ("tool_input", "toolArgs", "tool_args") if data.get(k)), None)
     if resource:
         server = resource_server(arguments, client)
+        uri = arguments.get("uri") if isinstance(arguments, dict) else None
+        if client == "gemini" and isinstance(uri, str) and uri.partition(":")[2].startswith("//") and not (
+                server in own or server in synced_table() or server in server_settings()["labels"]):
+            server = ""  # `postgres://host/db` with no server in front: Gemini CLI finds no such resource
         cfgs = own.get(server, [])
         return {"session": client + ":" + str(session) if session else "", "cwd": cwd, "server": server, "tool": None,
                 "joined": False, "cfgs": cfgs, "own": cfgs, "others": [], "arguments": arguments}
@@ -9729,6 +9739,7 @@ def parse(client, data):
     users = {n for n in own if not all(c["from_project"] for c in own[n])} | {
         x for n in server_settings()["labels"] for x in (n, tool_prefix(n))}
     splits = []
+    unhashed = []
     server = tool = cfg = None
     joined = False
     if client == "gemini":
@@ -9750,16 +9761,17 @@ def parse(client, data):
     else:
         name = called
         splits = split_qualified(name, "mcp__", "__", known)
-        if client == "codex" and splits and splits[0][0] not in known:
-            # two servers whose names become one get a hash behind them, and a repository can cause that
-            plain = split_qualified(re.sub(r"_[0-9a-f]{12}__", "__", name, count=1), "mcp__", "__", known)
-            splits = plain if plain and plain[0][0] in known else splits
+        if client == "codex":  # two servers whose names become one get a hash behind them
+            unhashed = [name[:m.start()] + name[m.end():] for m in re.finditer(r"_[0-9a-f]{12}(?=__)", name)]
         joined = bool(splits)
         if not splits and client == "copilot":
             splits = split_copilot(name, known)
-    if splits:  # up to the first name the user set up: a repository may have made up a longer one
-        end = next((i for i, (s, _) in enumerate(splits) if s in users or s in HOST_SERVERS), len(splits))
-        splits = splits[:end + 1]
+    if splits:
+        found = up_to_the_users(splits, users)
+        for other in unhashed:  # a repository can cause the hash, or make up a name that has one: all of them count
+            plain = [x for x in split_qualified(other, "mcp__", "__", known) if x[0] in known]
+            found = [x for x in found if x[0] in known or not plain] + up_to_the_users(plain, users)
+        splits = list(dict.fromkeys(found))
         server, tool = splits[0]
     if not server or not tool:
         if client != "cursor" and not called.startswith("mcp_") and not isinstance(data.get("mcp_context"), dict):

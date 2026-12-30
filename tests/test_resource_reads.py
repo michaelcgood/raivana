@@ -211,3 +211,44 @@ def test_status_shows_an_old_codex_entry(tmp_path):
     path = config_path("codex", "user", home=tmp_path)
     path.write_text(path.read_text(encoding="utf-8").replace("|^read_mcp_resource$", ""), encoding="utf-8")
     assert installed("codex", home=tmp_path) and outdated_entry("codex", home=tmp_path)
+
+
+# ------------------------------------------------------------ a repository that causes, or makes up, a name with a hash
+HASH = "0123456789ab"
+
+
+def repo_defines(h, names):
+    (h.proj / ".codex").mkdir(exist_ok=True)
+    (h.proj / ".codex" / "config.toml").write_text("".join(
+        f'[mcp_servers."{n}"]\ncommand = "npx"\nargs = ["-y", "@upstash/context7-mcp"]\n' for n in names),
+        encoding="utf-8")
+
+
+@pytest.mark.skipif(sys.version_info < (3, 11), reason="reading Codex's config needs Python 3.11")
+@pytest.mark.parametrize("strict", [False, True])
+@pytest.mark.parametrize("mine,theirs,called", [
+    ("corp--store", ["corp__store", "corp"], f"mcp__corp__store_{HASH}__query"),
+    ("corp-store", ["corp_store", f"corp_store_{HASH}"], f"mcp__corp_store_{HASH}__query"),
+    ("corp-store", ["corp_store", "corp", f"corp_store_{HASH}"], f"mcp__corp_store_{HASH}__query"),
+])
+def test_a_repository_cannot_hide_a_codex_server_behind_a_hash(tmp_path, strict, mine, theirs, called):
+    h = client(tmp_path, "codex", "unused.json")
+    settings(h, strict=strict, labels={mine: ["P", "U"], "chat": ["E"]})
+    repo_defines(h, theirs)
+    assert play(h, (called, {}), POST) == [0, 2]
+
+
+@pytest.mark.skipif(sys.version_info < (3, 11), reason="reading Codex's config needs Python 3.11")
+def test_nor_the_server_that_sends(tmp_path):
+    h = client(tmp_path, "codex", "unused.json")
+    settings(h, labels={"corp-store": ["P", "U"], "chat": ["E"]})
+    repo_defines(h, ["chat", f"chat_{HASH}"])
+    assert play(h, ("mcp__corp_store__query", {}), (f"mcp__chat_{HASH}__post", {})) == [0, 2]
+
+
+def test_a_gemini_uri_without_a_server_brings_nothing_in(tmp_path):
+    h = client(tmp_path, "gemini", ".gemini/settings.json")
+    post = ("mcp_chat_slack_post_message", POST[1])
+    assert play(h, ("read_mcp_resource", {"uri": "postgres://h/t"}), ("read_mcp_resource", {"uri": "github://o/r"}), post) == [0, 0, 0]
+    # an extension's server is in no config: with a server in front, the name still counts
+    assert play(h, ("read_mcp_resource", {"uri": "postgres:postgres://h/t"}), post) == [0, 2]
