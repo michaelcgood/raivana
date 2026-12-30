@@ -25,7 +25,7 @@ from typing import Any
 
 from strands.interventions import Deny, InterventionHandler, OnError, Proceed
 
-from .pdp_client import CLEAN, PDPClient, PDPUnavailable, Session
+from .pdp_client import CLEAN, PDPClient, PDPUnavailable, PDPUnreachable, Session
 
 log = logging.getLogger(__name__)
 
@@ -58,7 +58,8 @@ class RaivanaIntervention(InterventionHandler):
             tool_id: maps a tool name to the catalog's tool id. Default: the name unchanged.
             shared_session: one session for every agent this handler is attached to, for a swarm or graph whose
                 agents pass data to each other. By default each agent has its own.
-            fail_open: run the tool when the PDP is unavailable. By default the call is refused.
+            fail_open: run the tool when the PDP is down (no connection, a timeout, or HTTP 502-504), or when `tool_id`
+                or `subject_id` raises. By default the call is refused.
             timeout: seconds for each call to ``endpoint``.
             engine: decision engine for the in-process PDP: ``builtin``, ``rego`` or ``cedar``.
         """
@@ -122,7 +123,7 @@ class RaivanaIntervention(InterventionHandler):
                 allowed, after, reasons = self.client.evaluate(subject, self.tool_id(tool), arguments, session,
                                                                context)
             except PDPUnavailable as e:
-                if self.fail_open:
+                if self.fail_open and isinstance(e, PDPUnreachable):
                     log.warning("Raivana PDP unavailable, running %s anyway (fail_open): %s", tool, e)
                     return None
                 return f"Raivana PDP unavailable, so {tool} was not run: {e}"

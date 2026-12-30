@@ -11,7 +11,8 @@ reach a private-data tool, an untrusted-input tool and an egress tool at once::
 
 Before each ``tools/call`` the middleware asks an AuthZEN 1.0 decision point (Raivana's, in-process or over HTTP)
 whether the call may run, given what the session has already done. A refused call raises ``ToolError`` and never
-reaches the tool.
+reaches the tool. Reading a resource or getting a prompt is checked and recorded the same way, and a refused one raises
+``ResourceError`` or ``PromptError``. What a mounted server does inside its own tools doesn't pass through here.
 
 Session state is kept in a store under a key, never taken from the client. FastMCP's ``session_id`` can't be the
 key: on MCP 2026-07-28 connections every request is its own connection and gets a new id, so taint would never
@@ -26,6 +27,7 @@ Needs ``pip install "raivana[fastmcp]"``.
 from __future__ import annotations
 
 import asyncio
+import json
 import logging
 import threading
 import time
@@ -34,12 +36,12 @@ from pathlib import Path
 from typing import Any, Protocol
 
 try:
-    from fastmcp.exceptions import ToolError
+    from fastmcp.exceptions import AuthorizationError, PromptError, ResourceError, ToolError
     from fastmcp.server.middleware import Middleware, MiddlewareContext
 except ImportError as e:  # pragma: no cover
     raise ImportError('The FastMCP middleware needs FastMCP: pip install "raivana[fastmcp]"') from e
 
-from .pdp_client import CLEAN, PDPClient, PDPUnavailable, Session
+from .pdp_client import CLEAN, PDPClient, PDPUnavailable, PDPUnreachable, Session
 
 log = logging.getLogger(__name__)
 
@@ -78,8 +80,24 @@ class MemorySessionStore:
             self._data[key] = (now + self.ttl, {k: old[k] or after.get(k) is True for k in CLEAN})
 
 
+def _own_client_id(client: str) -> str:
+    """The client's own id, if one MultiAuth is behind another: then `client` is the id that the inner one made up."""
+    try:
+        parts = json.loads(client)
+    except (ValueError, RecursionError):
+        return client
+    if isinstance(parts, list) and len(parts) == 4 and isinstance(parts[1], str):
+        return _own_client_id(parts[1])
+    return client
+
+
 def _principal() -> str | None:
-    """The authenticated caller: the access token's client id and `sub` claim, if FastMCP auth is configured."""
+    """The authenticated caller: the access token's client id and subject, if FastMCP auth is configured.
+
+    The subject is the token's ``sub`` claim, or its ``subject`` field if there is no such claim. A token with neither
+    doesn't say whose it is, so all such tokens of one client share a key. FastMCP's own ``current_principal`` keys
+    those on the token instead, but then a refreshed token would start with a clean record. The issuer is left out for
+    the same reason: it can change or be missing between two calls of one user."""
     try:
         from fastmcp.server.dependencies import get_access_token
         token = get_access_token()
@@ -87,10 +105,16 @@ def _principal() -> str | None:
         return None
     if token is None:
         return None
-    client = getattr(token, "client_id", None) or ""
+    # MultiAuth puts the issuer and subject into client_id, and keeps the client's own id here.
+    client = getattr(token, "original_client_id", None)
+    client = _own_client_id(str(client)) if client is not None else str(getattr(token, "client_id", None) or "")
     claims = getattr(token, "claims", None)
-    sub = claims.get("sub", "") if isinstance(claims, Mapping) else ""
-    return f"{client}/{sub}" if (client or sub) else None
+    claims = claims if isinstance(claims, Mapping) else {}
+    subject = claims.get("sub") or getattr(token, "subject", None) or ""
+    if not (client or subject):
+        return None
+    # The first form is what 0.3.18 and earlier saved in a store. Don't change it: every session would start clean.
+    return f"{client}/{subject}" if "/" not in client else json.dumps([client, str(subject)], separators=(",", ":"))
 
 
 def _negotiated_session_id(context: MiddlewareContext) -> str | None:
@@ -120,7 +144,7 @@ def process_key(context: MiddlewareContext) -> str:
 
 
 class RaivanaMiddleware(Middleware):
-    """Asks an AuthZEN PDP about each tool call before it runs, and refuses the calls the PDP denies."""
+    """Asks an AuthZEN PDP about each tool call, resource read and prompt before it runs, and refuses what the PDP denies."""
 
     def __init__(self, *, policy: str | Path | None = None, catalog: str | Path | Mapping[str, Any] | None = None,
                  endpoint: str | None = None, headers: Mapping[str, str] | None = None,
@@ -137,10 +161,15 @@ class RaivanaMiddleware(Middleware):
             store: where session taint is kept. Default: ``MemorySessionStore()``.
             subject_id: ``subject.id`` sent to the PDP, or a function of the context that returns it.
             tool_id: maps the tool name FastMCP sees (for example ``crm_query_customers`` on a proxy) to the catalog id.
-            fail_open: run the tool when the PDP is unavailable. By default the call is refused.
+            fail_open: run the tool when the PDP is down (no connection, a timeout, or HTTP 502-504). By default the call is refused.
         """
         self.client = PDPClient(policy=policy, catalog=catalog, endpoint=endpoint, headers=headers, timeout=timeout,
                                 engine=engine)
+        if self.client.pdp is not None:
+            cat = self.client.pdp.catalog
+            for name, p in [*cat.resources, *cat.prompts.items()]:
+                if p.action != "read" or p.destination or p.url_arg:
+                    raise ValueError(f"catalog resource or prompt {name!r}: action, destination and url_arg have no effect")
         self.key = key
         self.store = store if store is not None else MemorySessionStore()
         self.subject_id = subject_id
@@ -152,28 +181,64 @@ class RaivanaMiddleware(Middleware):
         msg = context.message
         name = str(getattr(msg, "name", ""))
         args = getattr(msg, "arguments", None) or {}
+        return self._decide(context, name, lambda subject, session: self.client.evaluate(
+            subject, self.tool_id(name), args, session))
+
+    def decide_read(self, context: MiddlewareContext, record: bool = True) -> str | None:
+        """The same for reading a resource. ``record=False`` only asks."""
+        uri = str(getattr(context.message, "uri", ""))
+        return self._decide(context, uri[:200], lambda subject, session: self.client.evaluate_read(
+            subject, uri, session), record, "not read")
+
+    def decide_prompt(self, context: MiddlewareContext) -> str | None:
+        """The same for getting a prompt."""
+        name = str(getattr(context.message, "name", ""))
+        return self._decide(context, name, lambda subject, session: self.client.evaluate_prompt(
+            subject, name, session), undone="not read")
+
+    def _decide(self, context: MiddlewareContext, name: str,
+                ask: Callable[[dict[str, Any], Session], tuple[bool, Session, list[str]]],
+                record: bool = True, undone: str = "not run") -> str | None:
         key = self.key(context)
         if not key:
-            return (f"Blocked by Raivana: {name} was not run, because there is no authenticated principal or stable "
+            return (f"Blocked by Raivana: {name} was {undone}, because there is no authenticated principal or stable "
                     "session to track. Configure auth, or pass key= to RaivanaMiddleware.")
         subject = self.subject_id(context) if callable(self.subject_id) else self.subject_id
         try:
-            allowed, after, reasons = self.client.evaluate({"type": "user", "id": subject}, self.tool_id(name), args,
-                                                           self.store.get(key))
+            allowed, after, reasons = ask({"type": "user", "id": subject}, self.store.get(key))
             if allowed:
-                self.store.add(key, after)
+                if record:
+                    self.store.add(key, after)
                 return None
         except PDPUnavailable as e:
-            if self.fail_open:
+            if self.fail_open and isinstance(e, PDPUnreachable):
                 log.warning("Raivana PDP unavailable, running %s anyway (fail_open): %s", name, e)
                 return None
-            return f"Raivana PDP unavailable, so {name} was not run: {e}"
+            return f"Raivana PDP unavailable, so {name} was {undone}: {e}"
         except Exception as e:  # noqa: BLE001 - a store failure refuses the call
-            return f"Blocked by Raivana: {name} was not run ({e})."
-        return f"Blocked by Raivana: {name} was not run. {' '.join(reasons) or 'No rule permits it.'}"
+            return f"Blocked by Raivana: {name} was {undone} ({e})."
+        return f"Blocked by Raivana: {name} was {undone}. {' '.join(reasons) or 'No rule permits it.'}"
 
     async def on_call_tool(self, context: MiddlewareContext, call_next: Callable[[MiddlewareContext], Any]) -> Any:
         refusal = await asyncio.to_thread(self.decide, context)
         if refusal is not None:
             raise ToolError(refusal)
         return await call_next(context)
+
+    async def on_read_resource(self, context: MiddlewareContext, call_next: Callable[[MiddlewareContext], Any]) -> Any:
+        refusal = await asyncio.to_thread(self.decide_read, context)
+        if refusal is not None:
+            raise ResourceError(refusal)
+        return await call_next(context)
+
+    async def on_get_prompt(self, context: MiddlewareContext, call_next: Callable[[MiddlewareContext], Any]) -> Any:
+        refusal = await asyncio.to_thread(self.decide_prompt, context)
+        if refusal is not None:
+            raise PromptError(refusal)
+        return await call_next(context)
+
+    async def check_resource_access(self, context: MiddlewareContext) -> None:
+        """FastMCP asks this about resources it lists but doesn't read, so nothing is recorded."""
+        refusal = await asyncio.to_thread(self.decide_read, context, False)
+        if refusal is not None:
+            raise AuthorizationError(refusal)

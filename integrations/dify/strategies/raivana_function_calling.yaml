@@ -89,7 +89,7 @@ parameters:
     label:
       en_US: Fail open
     help:
-      en_US: Run tool calls when the decision point is unreachable or gives an unusable answer. Off by default, so those calls are refused.
+      en_US: Run tool calls when the decision point is down (no connection, a timeout, or HTTP 502 to 504), for the rest of the run. Off by default, so those calls are refused. Calls that the decision point rejects, such as very large ones, are always refused, and so is the rest of that run.
   - name: raivana_timeout
     type: number
     required: false

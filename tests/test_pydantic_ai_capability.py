@@ -274,6 +274,11 @@ def test_fail_open_runs_the_tool_when_the_pdp_is_unreachable(ran, caplog):
     assert "running query_customers anyway (fail_open)" in caplog.text
 
 
+def test_fail_open_refuses_a_call_the_pdp_rejects(ran, pdp_url):
+    run(RaivanaCapability(endpoint=pdp_url + "/no-such-prefix", fail_open=True), ran, (READ,))
+    assert ran == []
+
+
 @pytest.mark.parametrize("answer", [
     {"decision": True, "context": {}},
     {"context": {"session_after": {"private_data": False, "untrusted_input": False}}},

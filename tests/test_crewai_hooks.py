@@ -4,6 +4,7 @@ import json
 import os
 import socket
 import threading
+from types import SimpleNamespace
 
 import pytest
 
@@ -264,6 +265,42 @@ def test_fail_open_runs_the_tool_when_the_pdp_is_unreachable(ran, caplog):
         make_crew(ran, READ)[0].kickoff()
     assert ran == ["query_customers"]
     assert "running query_customers anyway (fail_open)" in caplog.text
+
+
+def test_fail_open_refuses_a_call_the_pdp_rejects(ran, pdp_url):
+    with RaivanaCrewGuard(endpoint=pdp_url + "/no-such-prefix", fail_open=True):
+        make_crew(ran, READ)[0].kickoff()
+    assert ran == []
+
+
+@pytest.mark.parametrize("fail_open", [False, True])
+@pytest.mark.parametrize("native", [False, True], ids=["react", "native"])
+def test_an_error_in_the_guard_refuses_the_call(ran, policy_file, native, fail_open):
+    """CrewAI ignores an exception from a hook and runs the tool."""
+    crew, llm = make_crew(ran, READ, native=native)
+    with RaivanaCrewGuard(policy=policy_file, catalog=CATALOG, tool_id={}.__getitem__, fail_open=fail_open):
+        crew.kickoff()
+    assert ran == []
+    assert "Blocked by Raivana: query_customers was not run" in llm.transcript[-1]
+
+
+def test_an_error_without_a_message_refuses_the_call(ran, policy_file):
+    class Odd(Exception):
+        def __str__(self):
+            raise RuntimeError
+
+    def tool_id(name):
+        raise Odd
+
+    with RaivanaCrewGuard(policy=policy_file, catalog=CATALOG, tool_id=tool_id):
+        make_crew(ran, READ)[0].kickoff()
+    assert ran == []
+
+
+@pytest.mark.parametrize("tool_input", ["text", ["a", "b"], 5], ids=repr)
+def test_arguments_that_are_not_an_object_are_refused(policy_file, tool_input):
+    ctx = SimpleNamespace(tool_name="query_customers", tool_input=tool_input, tool=None, agent=None, crew=None)
+    assert RaivanaCrewGuard(policy=policy_file, catalog=CATALOG).before_tool_call(ctx) is False
 
 
 @pytest.mark.parametrize("answer", [

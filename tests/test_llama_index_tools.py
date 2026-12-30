@@ -285,6 +285,11 @@ def test_fail_open_runs_the_tool_when_the_pdp_is_unreachable(ran, caplog):
     assert "running query_customers anyway (fail_open)" in caplog.text
 
 
+def test_fail_open_refuses_a_call_the_pdp_rejects(ran, pdp_url):
+    run(RaivanaGuard(endpoint=pdp_url + "/no-such-prefix", fail_open=True), ran, (READ,))
+    assert ran == []
+
+
 def test_requests_carry_subject_agent_and_context(ran, monkeypatch):
     guard = RaivanaGuard(endpoint="http://pdp.example", subject_id="dana", agent_id="support",
                          context={"approval": {"by": "lee"}})

@@ -7,8 +7,10 @@ tool calls already in the conversation history, and after every permitted call p
 
 from __future__ import annotations
 
+import errno
 import json
 import logging
+import socket
 import urllib.error
 import urllib.request
 from collections.abc import Generator, Iterable, Mapping
@@ -24,6 +26,24 @@ log = logging.getLogger(__name__)
 
 class PDPUnavailable(RuntimeError):
     """The decision point could not be reached or gave no usable answer."""
+
+
+class PDPUnreachable(PDPUnavailable):
+    """The decision point is down. Only this may fail open: the model can cause other failures with the arguments it writes."""
+
+
+# The same rules as in raivana.pdp_client, which the plugin doesn't install.
+MAX_BODY = 1 << 20
+_NO_ROUTE = {errno.EHOSTUNREACH, errno.ENETUNREACH, errno.EHOSTDOWN, errno.ENETDOWN}
+
+
+def _is_down(e: BaseException) -> bool:
+    if isinstance(e, urllib.error.HTTPError):
+        return e.code in (502, 503, 504)
+    if isinstance(e, urllib.error.URLError) and isinstance(e.reason, BaseException):
+        e = e.reason
+    return isinstance(e, (ConnectionRefusedError, TimeoutError, socket.gaierror)) or (
+        isinstance(e, OSError) and e.errno in _NO_ROUTE)
 
 
 class Decision:
@@ -53,14 +73,24 @@ class AuthZenClient:
                 "context": {"session": dict(session), "arguments": dict(arguments)}}
 
     def post(self, body: dict[str, Any]) -> Any:
-        req = urllib.request.Request(self.url, json.dumps(body, default=str).encode(), self.headers, method="POST")
+        try:
+            data = json.dumps(body, default=str).encode()
+        except (ValueError, TypeError, RecursionError) as e:
+            raise PDPUnavailable(f"the request cannot be sent: {e}") from e
+        if len(data) > MAX_BODY:
+            raise PDPUnavailable(f"the request is larger than the {MAX_BODY} bytes that the decision point reads")
+        req = urllib.request.Request(self.url, data, self.headers, method="POST")
         try:
             with urllib.request.urlopen(req, timeout=self.timeout) as resp:  # noqa: S310 - the configured PDP URL
                 return json.loads(resp.read())
         except urllib.error.HTTPError as e:
-            raise PDPUnavailable(f"the decision point answered HTTP {e.code}") from e
-        except (urllib.error.URLError, OSError, ValueError) as e:
-            raise PDPUnavailable(f"the decision point could not be reached: {e}") from e
+            raise (PDPUnreachable if _is_down(e) else PDPUnavailable)(f"the decision point answered HTTP {e.code}") from e
+        except OSError as e:
+            if _is_down(e):
+                raise PDPUnreachable(f"the decision point could not be reached: {e}") from e
+            raise PDPUnavailable(f"the connection to the decision point failed: {e}") from e
+        except Exception as e:  # noqa: BLE001 - an answer that can't be read refuses the call
+            raise PDPUnavailable(f"the decision point's answer cannot be read: {e}") from e
 
     def evaluate(self, tool: str, arguments: Mapping[str, Any], session: Mapping[str, bool]) -> Decision:
         resp = self.post(self.request_body(tool, arguments, session))
@@ -88,7 +118,8 @@ class Guard:
         self.client = client
         self.fail_open = fail_open
         self.session = {f: False for f in FLAGS}
-        self.unavailable: str | None = None
+        self.unavailable: str | None = None  # why the rest of the run is not decided
+        self.down = False  # whether that is because the decision point is down, the only case that may fail open
 
     def take_history(self, calls: Iterable[tuple[str, Mapping[str, Any]]]) -> None:
         """Replay tool calls already in the conversation. Each counts as having run, so its effect is recorded."""
@@ -96,7 +127,7 @@ class Guard:
             for tool, arguments in calls:
                 self.session = self.client.evaluate(tool, arguments, self.session).session
         except PDPUnavailable as e:
-            self.unavailable = str(e)
+            self.unavailable, self.down = str(e), isinstance(e, PDPUnreachable)
 
     def check(self, tool: str, arguments: Mapping[str, Any]) -> str | None:
         """None if the call may run, or the refusal the model is told instead."""
@@ -104,14 +135,14 @@ class Guard:
             try:
                 decision = self.client.evaluate(tool, arguments, self.session)
             except PDPUnavailable as e:
-                self.unavailable = str(e)
+                self.unavailable, self.down = str(e), isinstance(e, PDPUnreachable)
             else:
                 if decision.allowed:
                     self.session = decision.session
                     return None
                 why = " ".join(decision.reasons) or "No rule permits it."
                 return f"Blocked by Raivana: {tool} was not run. {why}"
-        if self.fail_open:
+        if self.fail_open and self.down:
             log.warning("Raivana decision point unavailable, running %s anyway (fail_open): %s", tool, self.unavailable)
             return None
         return f"Raivana decision point unavailable, so {tool} was not run: {self.unavailable}"

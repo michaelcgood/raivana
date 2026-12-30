@@ -36,7 +36,7 @@ try:
 except ImportError as e:  # pragma: no cover - exercised when pydantic-ai is not installed
     raise ImportError('The Pydantic AI capability needs pydantic-ai 2.x: pip install "raivana[pydantic-ai]"') from e
 
-from .pdp_client import CLEAN, PDPClient, PDPUnavailable, Session
+from .pdp_client import CLEAN, PDPClient, PDPUnavailable, PDPUnreachable, Session
 
 log = logging.getLogger(__name__)
 
@@ -80,7 +80,7 @@ class RaivanaCapability(AbstractCapability):
             context: extra ``context`` members for every request, for example ``delegation`` or ``approval``.
             tool_id: maps a Pydantic AI tool name to the catalog's tool id, for example to undo an MCP toolset's
                 prefix. Default: the name unchanged.
-            fail_open: run the tool when the PDP is unavailable. By default the call is refused.
+            fail_open: run the tool when the PDP is down (no connection, a timeout, or HTTP 502-504). By default the call is refused.
             timeout: seconds for each call to ``endpoint``.
             engine: decision engine for the in-process PDP: ``builtin``, ``rego`` or ``cedar``.
         """
@@ -117,7 +117,7 @@ class RaivanaCapability(AbstractCapability):
         try:
             allowed, session, reasons = self.decide(call, messages)
         except PDPUnavailable as e:
-            if self.fail_open:
+            if self.fail_open and isinstance(e, PDPUnreachable):
                 log.warning("Raivana PDP unavailable, running %s anyway (fail_open): %s", call.tool_name, e)
                 return None
             return ToolReturn(f"Raivana PDP unavailable, so {call.tool_name} was not run: {e}",
