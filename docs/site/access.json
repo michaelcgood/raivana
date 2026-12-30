@@ -466,7 +466,7 @@
     "evidence": "https://github.com/zereight/gitlab-mcp/blob/08e8bd9316facbe5b62e782eb65d646c97156e74/tools/approval-gate.ts#L5"
    }
   },
-  "owner_checked": null
+  "owner_checked": {"date": "2026-12-30", "link": "https://github.com/zereight/gitlab-mcp/discussions/1326#discussioncomment-20911824"}
  },
  {
   "title": "Google Analytics",
