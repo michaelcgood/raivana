@@ -634,7 +634,7 @@ def _access_pages(out: Path, site_url: str, changed: dict[str, list[str]] | None
             (folder / "badge").mkdir(exist_ok=True)
             (folder / "badge" / f"{slug}.svg").write_text(_access_badge(x["owner_checked"]["date"], x["title"] in changed), encoding="utf-8")
             image, page = f"{site_url}access/badge/{slug}.svg", f"{site_url}access/{slug}.html"
-            badge = (f'<p>A badge for your README, free. It says you checked this entry, not that the server is secure.</p><p><img src="badge/{slug}.svg" '
+            badge = (f'<h2>Add this badge to your README</h2><p>Copy the Markdown snippet below into your README; it links back to this entry.</p><p>The badge is free. It says you checked this entry, not that the server is secure, and it is not a security certification.</p><p><img src="badge/{slug}.svg" '
                      f'alt="MCP access controls: checked by owner" height="20"></p><pre>{e(f"[![MCP access controls: checked by owner]({image})]({page})")}</pre>')
         body += (f'<h2>How we know</h2><p>Read on {e(x["read_on"])} from <a href="{e(commit)}">the code of {e(x["commit_date"])}</a>. '
                  f"We read the {source}; we did not run the server. &ldquo;None found&rdquo; means we looked and did not find it.</p>"
