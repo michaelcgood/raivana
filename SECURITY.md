@@ -44,7 +44,7 @@ Every release is built by GitHub Actions from a version tag, with no human handl
 
   ```bash
   cosign verify ghcr.io/michaelcgood/raivana:latest \
-    --certificate-identity-regexp '^https://github\.com/michaelcgood/raivana/\.github/workflows/publish-distribution\.yml@refs/(tags/v|heads/main)' \
+    --certificate-identity-regexp '^https://github\.com/michaelcgood/raivana/\.github/workflows/publish-distribution\.yml@refs/(tags/v[0-9.]+(rc[0-9]+)?|heads/main)$' \
     --certificate-oidc-issuer https://token.actions.githubusercontent.com
   gh attestation verify oci://ghcr.io/michaelcgood/raivana:latest --repo michaelcgood/raivana
   ```
