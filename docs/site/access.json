@@ -635,7 +635,10 @@
     "note": "None found"
    }
   },
-  "owner_checked": null
+  "owner_checked": {
+   "date": "2026-12-30",
+   "link": "https://github.com/bytebase/dbhub/issues/945#issuecomment-8226496493"
+  }
  },
  {
   "title": "dbt",
