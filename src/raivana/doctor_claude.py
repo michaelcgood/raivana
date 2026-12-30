@@ -30,7 +30,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-from .hooks import HOOK_MARK, MIN_ONFAILURE_VERSION, render_hook
+from .hooks import HOOK_MARK, MIN_ONFAILURE_VERSION, python_problem, render_hook
 
 
 @dataclass
@@ -109,6 +109,10 @@ def check_settings(project_dir: Path, home: Path) -> list[Check]:
                 else:
                     out.append(Check("PASS", "raivana hook onFailure", f"{where}: fail-closed, matcher "
                                      f"`{m.get('matcher', '')[:80]}`"))
+                problem = python_problem(str(h.get("command", "")))
+                if problem:
+                    out.append(Check("FAIL" if "is gone" in problem else "WARN", "raivana hook interpreter",
+                                     f"{where}: {problem}", "Re-run: raivana hook export ... --install"))
                 script = re.findall(r'"([^"]+' + HOOK_MARK + r'\.py)"', str(h.get("command", "")))
                 if script and not Path(script[0]).exists():
                     out.append(Check("FAIL", "raivana hook script", f"{script[0]} is missing: with onFailure block "

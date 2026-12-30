@@ -1277,7 +1277,7 @@ _GUARD_PROJECT = click.option("--project-dir", default=None, type=click.Path(exi
 @_GUARD_PROJECT
 def guard_install(client: str, scope: str, project_dir: str | None) -> None:
     """Install the guard into each client's pre-tool hook (configs are backed up first)."""
-    from .client_guard import CLIENT_LABEL, NOTES, install, script_path
+    from .client_guard import CLIENT_LABEL, NOTES, entry_problem, install, script_path
 
     for c in _guard_clients(client, scope):
         try:
@@ -1288,6 +1288,10 @@ def guard_install(client: str, scope: str, project_dir: str | None) -> None:
         console.print(f"[green]{CLIENT_LABEL[c]}[/]: {escape(str(r['config']))}"
                       + (" (replaced the earlier raivana entry)" if r["replaced"] else ""), highlight=False)
         console.print(f"  [dim]{escape(NOTES[c])}[/]", highlight=False)
+        problem = entry_problem(c, scope, project_dir)
+        if problem:
+            console.print(f"  [yellow]Warning: {escape(problem)}. Install Python 3.9 or later outside a virtual "
+                          "environment, then run this again.[/]", highlight=False)
     console.print(f"guard script: {escape(str(script_path(scope, project_dir)))}", highlight=False)
     console.print("Covered out of the box: servers with a bundled manifest (filesystem, fetch, GitHub, Playwright, "
                   "Context7, PostgreSQL, Slack). Run [bold]raivana hook sync[/] to cover the rest.")
@@ -1312,13 +1316,16 @@ def guard_uninstall(client: str, scope: str, project_dir: str | None) -> None:
 @_GUARD_PROJECT
 def guard_status(scope: str, project_dir: str | None) -> None:
     """Show which clients have the guard installed."""
-    from .client_guard import CLIENT_LABEL, CLIENTS, config_path, detect, installed, outdated_entry
+    from .client_guard import CLIENT_LABEL, CLIENTS, config_path, detect, entry_problem, installed, outdated_entry
 
     found = set(detect())
     for c in CLIENTS:
         mark = "[green]installed[/]" if installed(c, scope, project_dir) else "not installed"
         if outdated_entry(c, scope, project_dir):
             mark = "[yellow]installed, but out of date: run raivana guard install again[/]"
+        problem = entry_problem(c, scope, project_dir)
+        if problem:
+            mark = f"[red]installed, but {escape(problem)}: run raivana guard install again[/]"
         seen = "" if scope == "project" or c in found else " [dim](client not found)[/]"
         console.print(f"  {CLIENT_LABEL[c]:<26} {mark}{seen}  [dim]{escape(str(config_path(c, scope, project_dir)))}[/]",
                       highlight=False)

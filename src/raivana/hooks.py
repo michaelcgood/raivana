@@ -29,6 +29,7 @@ import json
 import os
 import re
 import shutil
+import subprocess
 import sys
 from pathlib import Path
 from typing import Any
@@ -209,13 +210,58 @@ def render_hook(table: dict[str, Any], decision_format: str = "exit2", include_b
             .replace("__FINDINGS__", ", ".join(findings) or "none"))
 
 
+def short_lived(python: str) -> bool:
+    """True for an interpreter that can be deleted while the hook still points at it: one in a virtual environment
+    (uvx puts its own, in uv's cache, first on PATH) or in the Nix store, which garbage collection empties."""
+    folder = os.path.dirname(os.path.abspath(python))
+    return (os.path.isfile(os.path.join(os.path.dirname(folder), "pyvenv.cfg"))
+            or folder.replace("\\", "/").startswith("/nix/store/"))
+
+
+def _runs(python: str) -> bool:
+    """Whether this is a working Python 3.9 or later. macOS and Windows both have a `python3` that only offers an install."""
+    try:
+        if python == "/usr/bin/python3" and sys.platform == "darwin" and subprocess.run(
+                ["/usr/bin/xcode-select", "-p"], capture_output=True, timeout=10).returncode:
+            return False  # running it would open an install dialog
+        return subprocess.run([python, "-I", "-c", "import sys; sys.exit(sys.version_info < (3, 9))"],
+                              stdin=subprocess.DEVNULL, capture_output=True, timeout=10).returncode == 0
+    except (OSError, subprocess.SubprocessError):
+        return False
+
+
+def _base_python() -> str:
+    """The interpreter the current virtual environment was made from."""
+    base = getattr(sys, "_base_executable", None) or sys.executable
+    # uv keeps cpython-3.13.5-<platform> and a cpython-3.13-<platform> link that survives patch updates
+    lasting = re.sub(r"(cpython-\d+\.\d+)\.\d+(?=-)", r"\1", base)
+    return lasting if os.path.isfile(lasting) else base
+
+
 def python_command() -> str:
-    """A stable interpreter for the hook (not a throwaway uvx environment)."""
+    """An interpreter that will still be there later, for the command written to a client's settings."""
     for name in ("python3", "python"):
-        p = shutil.which(name)
-        if p:
-            return p
-    return sys.executable
+        for folder in os.environ.get("PATH", os.defpath).split(os.pathsep):
+            p = shutil.which(name, path=folder) if folder else None
+            if p and os.path.isabs(p) and not short_lived(p) and _runs(p):
+                return p
+    return _base_python()
+
+
+def hook_python(command: str) -> str | None:
+    """The absolute interpreter path a hook command starts with; None for a bare `python3`."""
+    m = re.match(r'"([^"]+)"', command)
+    return m[1] if m and os.path.isabs(m[1]) else None
+
+
+def python_problem(command: str) -> str | None:
+    """Why the hook with this command does not start, or may stop starting. None when its interpreter is fine."""
+    python = hook_python(command)
+    if python and not os.path.isfile(python):
+        return f"its Python is gone ({python}), so the hook does not run"
+    if python and short_lived(python):
+        return f"its Python can be deleted at any time ({python})"
+    return None
 
 
 def matcher(table: dict[str, Any], include_builtins: bool = False) -> str:

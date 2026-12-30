@@ -27,7 +27,7 @@ from pathlib import Path
 from typing import Any
 
 from . import _hook_runtime
-from .hooks import PLUGIN_MATCHER, plugin_catalog, python_command
+from .hooks import PLUGIN_MATCHER, plugin_catalog, python_command, python_problem
 
 GUARD_FILE = "raivana_guard.py"
 MARK = "raivana_guard"
@@ -598,12 +598,16 @@ def _entry(client: str, command: str) -> tuple[list[str], Any]:
     raise ValueError(f"unknown client {client!r}")
 
 
-def _is_ours(entry: Any) -> bool:
+def _our_commands(entry: Any) -> list[str]:
     if not isinstance(entry, dict):
-        return False
+        return []
     commands = [entry.get("command"), entry.get("bash"), entry.get("powershell")]
     commands += [h.get("command") for h in entry.get("hooks") or [] if isinstance(h, dict)]
-    return any(MARK in str(c) for c in commands if c)
+    return [str(c) for c in commands if c and MARK in str(c)]
+
+
+def _is_ours(entry: Any) -> bool:
+    return bool(_our_commands(entry))
 
 
 def _load(path: Path) -> dict[str, Any]:
@@ -724,6 +728,17 @@ def outdated_entry(client: str, scope: str = "user", project_dir: str | Path | N
     for k in keys:
         node = node[k]
     return not any(_is_ours(e) and e.get("matcher") == entry.get("matcher") for e in node)
+
+
+def entry_problem(client: str, scope: str = "user", project_dir: str | Path | None = None,
+                  home: str | Path | None = None) -> str | None:
+    """Why an installed guard does not start, or may stop starting: its interpreter is missing or short-lived."""
+    if not installed(client, scope, project_dir, home):
+        return None
+    node: Any = _load(config_path(client, scope, project_dir, home))
+    for k in _entry(client, "")[0]:
+        node = node[k]
+    return next((p for e in node for c in _our_commands(e) if (p := python_problem(c))), None)
 
 
 NOTES = {

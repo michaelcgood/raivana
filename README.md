@@ -130,9 +130,10 @@ raivana guard log                            # what it refused, and what the ses
 | Devin Desktop (Windsurf) | `PreToolUse` in `~/.config/devin/config.json` | blocks |
 
 It is one standard-library Python file, [integrations/guard/raivana_guard.py](integrations/guard/raivana_guard.py),
-called with `--client <name>` so it reads that client's payload and answers in its format. It needs `python3` on the
-`PATH`. Configs are backed up before they are changed, other hooks are left alone, and `raivana guard uninstall`
-removes only its own entries. Like the plugin, it covers servers with a bundled manifest out of the box, and
+called with `--client <name>` so it reads that client's payload and answers in its format. It needs Python 3.9 or
+later: `install` picks one outside virtual environments. If that Python is removed later, the guard cannot start, and
+Codex and Gemini CLI then let calls run; `raivana guard status` shows it. Configs are backed up before they are
+changed, other hooks are left alone, and `raivana guard uninstall` removes only its own entries. Like the plugin, it covers servers with a bundled manifest out of the box, and
 `raivana hook sync` adds the rest.
 
 Gemini CLI users can install it as an extension instead:

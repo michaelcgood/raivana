@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+- **Security: a hook installed with `uvx` keeps working after uv's cache is cleared.** `uvx raivana guard install` and
+  `uvx raivana hook export --install` wrote the path of a Python inside uv's cache into the client's settings. After
+  `uv cache prune` or `uv cache clean` the hook could not start. Claude Code 2.1.295 or later then refuses the call;
+  Codex and Gemini CLI let it run. The installers now pick a working Python outside virtual environments and the Nix
+  store. **Run `raivana guard install` again** (or `raivana hook export ... --install`) if you installed with `uvx`,
+  or from a virtual environment. `raivana guard status` and `raivana doctor --claude-code` show a hook whose Python is
+  gone or can be deleted. The Claude Code plugin and `--scope project` were not affected.
+
 ## 0.3.19 - 2026-12-30
 
 - **Security: the guard counts MCP resources.** Claude Code, Codex and Gemini CLI read a server's resources with a tool of their
