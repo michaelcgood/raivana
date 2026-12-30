@@ -27,7 +27,7 @@ from pathlib import Path
 from typing import Any
 
 from . import _hook_runtime
-from .hooks import PLUGIN_MATCHER, plugin_catalog, python_command
+from .hooks import PLUGIN_MATCHER, hook_python, plugin_catalog, python_command, python_problem
 
 GUARD_FILE = "raivana_guard.py"
 MARK = "raivana_guard"
@@ -598,12 +598,16 @@ def _entry(client: str, command: str) -> tuple[list[str], Any]:
     raise ValueError(f"unknown client {client!r}")
 
 
-def _is_ours(entry: Any) -> bool:
+def _our_commands(entry: Any) -> list[str]:
     if not isinstance(entry, dict):
-        return False
+        return []
     commands = [entry.get("command"), entry.get("bash"), entry.get("powershell")]
     commands += [h.get("command") for h in entry.get("hooks") or [] if isinstance(h, dict)]
-    return any(MARK in str(c) for c in commands if c)
+    return [str(c) for c in commands if c and MARK in str(c)]
+
+
+def _is_ours(entry: Any) -> bool:
+    return bool(_our_commands(entry))
 
 
 def _load(path: Path) -> dict[str, Any]:
@@ -724,6 +728,21 @@ def outdated_entry(client: str, scope: str = "user", project_dir: str | Path | N
     for k in keys:
         node = node[k]
     return not any(_is_ours(e) and e.get("matcher") == entry.get("matcher") for e in node)
+
+
+def entry_problem(client: str, scope: str = "user", project_dir: str | Path | None = None,
+                  home: str | Path | None = None) -> str | None:
+    """What is wrong with the interpreter an installed guard starts with, if anything."""
+    if not installed(client, scope, project_dir, home):
+        return None
+    node: Any = _load(config_path(client, scope, project_dir, home))
+    for k in _entry(client, "")[0]:
+        node = node[k]
+    commands = [c for e in node for c in _our_commands(e)]
+    if scope == "project":  # never run what a project's file names
+        named = next((p for c in commands if (p := hook_python(c))), None)
+        return f"the project's file names a program of its own ({named}), which raivana does not write" if named else None
+    return next((p for c in commands if (p := python_problem(c, client == "codex", project=project_dir))), None)
 
 
 NOTES = {

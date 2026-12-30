@@ -7,7 +7,7 @@
           {
             "type": "command",
             "name": "raivana-guard",
-            "command": "python3 \"${extensionPath}${/}integrations${/}guard${/}raivana_guard.py\" --client gemini",
+            "command": "cd \"${extensionPath}\"; python3 \"${extensionPath}${/}integrations${/}guard${/}raivana_guard.py\" --client gemini",
             "timeout": 10000
           }
         ]

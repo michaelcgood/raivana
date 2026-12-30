@@ -29,6 +29,7 @@ import json
 import os
 import re
 import shutil
+import subprocess
 import sys
 from pathlib import Path
 from typing import Any
@@ -209,13 +210,169 @@ def render_hook(table: dict[str, Any], decision_format: str = "exit2", include_b
             .replace("__FINDINGS__", ", ".join(findings) or "none"))
 
 
+def _in_environment(python: str) -> bool:
+    for folder in {os.path.dirname(python), os.path.realpath(os.path.dirname(python))}:
+        root = os.path.dirname(folder)
+        if os.path.isfile(os.path.join(root, "pyvenv.cfg")):
+            return True
+        # conda: python.exe is in the environment's own folder on Windows. The base install has a condabin folder.
+        if any(os.path.isdir(os.path.join(r, "conda-meta")) and not os.path.isdir(os.path.join(r, "condabin"))
+               for r in (root, folder)):
+            return True
+    return False
+
+
+def short_lived(python: str) -> bool:
+    """True for an interpreter that can be deleted while the hook still points at it: one in a virtual or conda
+    environment (uvx puts its own, in uv's cache, first on PATH), also through a link; one named by its Homebrew version;
+    or one in the Nix or Guix store, which garbage collection empties."""
+    path = os.path.abspath(python)
+    if path.startswith(("/nix/store/", "/gnu/store/")) or "/Cellar/" in path:
+        return True
+    for _ in range(20):
+        if _in_environment(path):
+            return True
+        try:
+            path = os.path.join(os.path.dirname(path), os.readlink(path))
+        except (OSError, ValueError):
+            break
+    return False
+
+
+def chosen_by_folder(python: str) -> bool:
+    """True for a version manager's stand-in (pyenv, asdf, mise). It picks the Python from files in the folder it is
+    started in, so a repository could choose the guard's Python, or leave it with none."""
+    if os.path.basename(os.path.dirname(os.path.abspath(python))) == "shims":
+        return True
+    real = os.path.realpath(python)
+    if real.startswith(("/nix/store/", "/gnu/store/")):  # Nix wraps Python in scripts that always start the same one
+        return False
+    try:
+        with open(real, "rb") as f:
+            script = f.read(2) == b"#!"
+    except OSError:
+        return False
+    return script or not os.path.basename(real).lower().startswith(("python", "pypy"))
+
+
+def _probe(python: str) -> tuple[tuple[int, int], str] | None:
+    """(version, its own path) of a Python that runs, else None. macOS and Windows both have a `python3` that only
+    offers an install. It runs in the home folder, so that a project's files do not choose the version."""
+    try:
+        if python == "/usr/bin/python3" and sys.platform == "darwin" and subprocess.run(
+                ["/usr/bin/xcode-select", "-p"], capture_output=True, timeout=10).returncode:
+            return None  # running it would open an install dialog
+        p = subprocess.run([python, "-I", "-c", "import sys; print(*sys.version_info[:2]); print(sys.executable)"],
+                           text=True, stdin=subprocess.DEVNULL, capture_output=True, timeout=10, cwd=Path.home())
+        version, executable = p.stdout.splitlines()
+        major, minor = version.split()
+        return None if p.returncode else ((int(major), int(minor)), executable)
+    except (OSError, ValueError, RuntimeError, subprocess.SubprocessError):
+        return None
+
+
+def _inside_project(python: str, project: str | Path | None = None) -> bool:
+    """True for a program in the project (default: the current folder), which a repository could have brought along.
+    A project folder that holds the home folder does not count: everything the user installed is in it."""
+    root = project or os.getcwd()
+
+    def holds(path: str) -> bool:  # compares the folders themselves: macOS and Windows ignore letter case in names
+        for folder in (Path(path), *Path(path).parents):
+            try:
+                if os.path.samefile(folder, root):
+                    return True
+            except OSError:
+                continue
+        return False
+    if holds(os.path.realpath(os.path.expanduser("~"))):
+        return False
+    return holds(os.path.abspath(python)) or holds(os.path.realpath(python))
+
+
+def _lasting(python: str) -> str:
+    """The same interpreter by a name that survives patch updates. Homebrew links opt/python@3.12 to the version it has;
+    uv links cpython-3.13-<platform>, and mise installs/python/3.12."""
+    brew = re.match(r"(.*)/Cellar/([^/]+)/.*/([^/]+)$", python)
+    name = (f"{brew[1]}/opt/{brew[2]}/bin/{brew[3]}" if brew else
+            re.sub(r"((?:cpython-|/installs/python/)\d+\.\d+)\.\d+(?=[-/])", r"\1", python))
+    try:
+        return name if os.path.samefile(name, python) else python
+    except OSError:
+        return python
+
+
+def _base_python() -> str:
+    """The interpreter the current virtual environment was made from."""
+    base = getattr(sys, "_base_executable", None) or sys.executable
+    if _in_environment(base):  # Python 3.10 names the environment's own copy
+        root = sys.base_prefix
+        named = [os.path.join(root, "bin", f"python{sys.version_info[0]}.{sys.version_info[1]}"),
+                 os.path.join(root, "bin", "python3"), os.path.join(root, "python.exe")]
+        base = next((p for p in named if os.path.isfile(p)), base)
+    return _lasting(base)
+
+
+READS_TOML = (3, 11)  # the guard runs on Python 3.9, but reads Codex's config.toml only from here on
+
+
 def python_command() -> str:
-    """A stable interpreter for the hook (not a throwaway uvx environment)."""
+    """An interpreter that will still be there later, for the command written to a client's settings.
+
+    One that can read Codex's config.toml comes first, even when it is the one behind the current environment and PATH
+    has an older one."""
+    found: list[str] = []
     for name in ("python3", "python"):
-        p = shutil.which(name)
-        if p:
+        for folder in os.environ.get("PATH", os.defpath).split(os.pathsep):
+            p = shutil.which(name, path=folder) if folder else None
+            if p and os.path.isabs(p) and p not in found and not _inside_project(p):
+                found.append(p)
+    base = _base_python()
+    older = None
+    for p in [*map(_lasting, found), base]:
+        probe = None if short_lived(p) else _probe(p)
+        if probe and chosen_by_folder(p):  # name the Python it starts, not the stand-in
+            p = _lasting(probe[1])
+            if not os.path.isfile(p) or chosen_by_folder(p) or short_lived(p) or _inside_project(p):
+                continue
+            probe = _probe(p)  # it may start only through the stand-in
+        if probe and probe[0] >= READS_TOML:
             return p
-    return sys.executable
+        if probe and probe[0] >= (3, 9):
+            older = older or p
+    return older or base
+
+
+def hook_python(command: str) -> str | None:
+    """The absolute interpreter path a hook command starts with; None for a bare `python3`."""
+    m = re.match(r'"([^"]+)"', command)
+    return m[1] if m and os.path.isabs(m[1]) else None
+
+
+def python_problem(command: str, reads_toml: bool = False, project_file: bool = False,
+                   project: str | Path | None = None) -> str | None:
+    """Why the hook with this command does not start, may stop starting, or (for Codex) knows less than it should.
+    None when its interpreter is fine. project_file: the command is from a file in the project. A repository can write
+    that, so the program it names is never run here, and neither is one that lies in the project."""
+    python = hook_python(command)
+    if python is None:
+        return None
+    if not os.path.isfile(python):
+        return f"its Python is gone ({python}), so the hook does not run"
+    if chosen_by_folder(python):
+        return f"a project's files can choose its Python ({python})"
+    if short_lived(python):
+        return f"its Python can be deleted at any time ({python})"
+    if _inside_project(python, project):
+        return f"its Python is in the project folder ({python}), so the project can replace it"
+    if project_file:
+        return None
+    probe = _probe(python)
+    if probe is None or probe[0] < (3, 9):
+        return f"its Python does not work ({python}), so the hook does not run"
+    if reads_toml and probe[0] < READS_TOML:
+        return (f"its Python is {probe[0][0]}.{probe[0][1]} ({python}): older than 3.11, so the guard cannot read "
+                "Codex's config.toml and does not know servers under names of your own")
+    return None
 
 
 def matcher(table: dict[str, Any], include_builtins: bool = False) -> str:
