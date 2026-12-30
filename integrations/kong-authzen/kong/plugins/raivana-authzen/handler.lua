@@ -222,7 +222,8 @@ local function evaluate(conf, req)
   httpc:set_timeout(conf.timeout_ms)
   local headers = { ["Content-Type"] = "application/json", ["Accept"] = "application/json" }
   local rid = kong.request.get_header("X-Request-ID")
-  if rid then
+  -- the client chooses it and the PDP repeats it: one that is long or unusual can make a proxy in between answer 502
+  if type(rid) == "string" and #rid <= 200 and find(rid, "^[!-~]+$") then
     headers["X-Request-ID"] = rid
   end
   local res, err = httpc:request_uri(url, {

@@ -13,7 +13,9 @@
   `fail_open` on, an agent could get any call past the policy with a long argument. A URL with a host that can't be parsed or is
   extremely long could do the same. Such calls are now refused. `fail_open` covers only a decision point that is down: no
   connection, a timeout, or HTTP 502 to 504. In the Kong plugin it still covers any 5xx or malformed answer, so upgrade
-  `serve-authzen` with it: it no longer answers 5xx because of what a request contains.
+  `serve-authzen` with it: it no longer answers 5xx because of what a request contains. A client could also cause a 502 with a
+  long `X-Request-ID` when a proxy such as nginx sits between Kong and `serve-authzen`. Both now ignore an
+  `X-Request-ID` that is over 200 characters or has anything but visible ASCII.
   Without `fail_open`, the default, these calls were already refused, except one with a very long host.
   **Upgrading `raivana` does not update the plugins:** copy the Kong plugin (0.1.1) again, and update the Dify plugin to 0.1.1.
 - **Security: an error in the CrewAI guard refuses the call.** CrewAI ignores an exception from a hook and runs the tool, so a

@@ -616,6 +616,11 @@ class AuthZenPDP:
 
 
 # =========================================================================== HTTP
+# An X-Request-ID that a reply repeats. The client of a gateway can choose it, and a proxy answers 502 to a reply whose
+# headers are too large or malformed, which looks like a PDP that is down.
+REQUEST_ID = re.compile(r"[!-~]{1,200}")
+
+
 class _Handler(BaseHTTPRequestHandler):
     server_version = "raivana-authzen"
     pdp: AuthZenPDP
@@ -631,7 +636,7 @@ class _Handler(BaseHTTPRequestHandler):
         self.send_header("Content-Type", content_type or ("text/plain; charset=utf-8" if isinstance(body, str) else "application/json"))
         self.send_header("Content-Length", str(len(data)))
         rid = self.headers.get("X-Request-ID")
-        if rid:
+        if rid and REQUEST_ID.fullmatch(rid):
             self.send_header("X-Request-ID", rid)
         self.send_header("Cache-Control", "no-store")
         self.end_headers()

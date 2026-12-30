@@ -22,6 +22,8 @@ For every request it builds one AuthZEN evaluation and sends it to `POST {authze
 | unreachable, timeout, 5xx or malformed answer | `503`, or the request continues if `fail_open: true` |
 | 4xx, or the connection is closed without an answer | `503`, also with `fail_open: true`: the request itself can cause it, for example by its size (over 1 MiB) |
 
+The client's `X-Request-ID` is passed to the PDP if it is at most 200 visible ASCII characters; any other is left out.
+
 The plugin lives outside the Python package: it is not in the PyPI sdist or wheel.
 
 ## Install
