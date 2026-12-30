@@ -58,6 +58,8 @@ Or install from PyPI (Python 3.10 or later): `pip install raivana`, then `raivan
 The [access-control database](https://raivana.dev/access/) records what popular MCP servers let you lock down, read from each project's source or documentation at a pinned commit.
 
 - All entries as JSON: https://raivana.dev/access/data.json
+- The same as CSV, one row per server: https://raivana.dev/access/data.csv
+- Counts across all servers, with their limits: https://raivana.dev/access/state-of-mcp-access-control.html
 - One page per server: `https://raivana.dev/access/<owner>-<repo>.html`, in lower case, with every other character replaced by `-`. For example, https://raivana.dev/access/zereight-gitlab-mcp.html
 
 Each JSON entry has `server` (the GitHub repository), `commit`, `commit_date`, `read_on`, `owner_checked`, and five `facts`:
