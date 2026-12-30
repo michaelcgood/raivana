@@ -242,6 +242,17 @@ def test_a_python_in_the_current_project_is_passed_over(tmp_path, path, monkeypa
 
 
 @posix
+def test_a_project_is_recognized_by_another_spelling_and_through_links(tmp_path, monkeypatch):
+    evil = python_at(tmp_path / "CaseRepo" / "bin")
+    (tmp_path / "link").symlink_to(tmp_path / "CaseRepo")
+    monkeypatch.chdir(tmp_path / "CaseRepo")
+    assert hooks._inside_project(str(evil)) and hooks._inside_project(str(tmp_path / "link" / "bin" / "python3"))
+    assert not hooks._inside_project(str(tmp_path / "elsewhere" / "python3"))
+    if (tmp_path / "caserepo").exists():  # a file system that ignores letter case
+        assert hooks._inside_project(str(tmp_path / "caserepo" / "bin" / "python3"))
+
+
+@posix
 def test_a_python_that_starts_only_through_its_stand_in_is_passed_over(tmp_path, path):
     real, system = python_at(tmp_path / "real", None), python_at(tmp_path / "usr" / "bin")
     shim = python_at(tmp_path / "shims", f"3 12 -> {real}")

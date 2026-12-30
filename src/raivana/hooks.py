@@ -274,10 +274,19 @@ def _probe(python: str) -> tuple[tuple[int, int], str] | None:
 def _inside_project(python: str, project: str | Path | None = None) -> bool:
     """True for a program in the project (default: the current folder), which a repository could have brought along.
     A project folder that holds the home folder does not count: everything the user installed is in it."""
-    root, home = (os.path.realpath(p) for p in (project or os.getcwd(), os.path.expanduser("~")))
-    if (home + os.sep).startswith(root.rstrip(os.sep) + os.sep):
+    root = project or os.getcwd()
+
+    def holds(path: str) -> bool:  # compares the folders themselves: macOS and Windows ignore letter case in names
+        for folder in (Path(path), *Path(path).parents):
+            try:
+                if os.path.samefile(folder, root):
+                    return True
+            except OSError:
+                continue
         return False
-    return any(p.startswith(root + os.sep) for p in (os.path.abspath(python), os.path.realpath(python)))
+    if holds(os.path.realpath(os.path.expanduser("~"))):
+        return False
+    return holds(os.path.abspath(python)) or holds(os.path.realpath(python))
 
 
 def _lasting(python: str) -> str:
