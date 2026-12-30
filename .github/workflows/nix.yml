@@ -1,0 +1,30 @@
+name: Nix
+
+# Builds the flake when something it reads changes. The flake's own check starts the command and runs a scan.
+on:
+  push:
+    branches: [main]
+    paths: &paths ["flake.nix", "flake.lock", "pyproject.toml", "src/**", ".github/workflows/nix.yml"]
+  pull_request:
+    paths: *paths
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nix-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  flake:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build and check the flake
+        run: |
+          docker run --rm -v "$PWD:/src:ro" \
+            nixos/nix@sha256:c6d705b3a31501522d4492c4c136d785618a593ea0f30a6be1cbf3e5d8e0fc90 \
+            nix --extra-experimental-features "nix-command flakes" flake check --print-build-logs path:/src
