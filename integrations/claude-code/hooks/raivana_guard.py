@@ -9637,9 +9637,65 @@ def save_state(folder, path, state):
         raise
 
 
-def decide(session, cwd, label, legs, finding, hint=""):
+def forked_from(transcript, session):
+    """(ids of the sessions this one was forked from, whether that is final). Claude Code gives a fork a new session
+    id and copies the conversation into it; the transcript names every session it came from in a `derived-from` row,
+    and some versions name the last one on each copied message (`forkedFrom`). Only a row's own fields count, so text
+    inside a message cannot pose as one. Not final while the transcript has no conversation in it yet: it is written
+    a little after the fact. A transcript that is not kept says nothing; one that cannot be read is an error."""
+    found, started = [], False
+    try:
+        fh = open(transcript, "rb")
+    except (FileNotFoundError, NotADirectoryError):
+        return found, False
+    with fh:
+        for line in fh:
+            if not (b"derived-from" in line or b"forkedFrom" in line or not started):
+                continue
+            try:
+                row = json.loads(line)
+            except ValueError:  # the last line may be half written
+                continue
+            if not isinstance(row, dict):
+                continue
+            started = started or row.get("type") in ("user", "assistant")
+            sources = row.get("sessions") if row.get("type") == "derived-from" else None
+            for source in sources if isinstance(sources, list) else []:
+                # a session started by a command of another one gets a prompt, not its conversation
+                if isinstance(source, dict) and source.get("via") != "subprocess":
+                    found.append(source.get("id"))
+            if isinstance(row.get("forkedFrom"), dict):
+                found.append(row["forkedFrom"].get("sessionId"))
+    return [s for s in dict.fromkeys(x for x in found if isinstance(x, str)) if s and s != session], started
+
+
+def record_path(folder, session, cwd):
+    return os.path.join(folder, hashlib.sha256(session_key(session, cwd).encode()).hexdigest()[:16] + ".json")
+
+
+def carry_over(folder, path, state, session, transcript, entry):
+    """Add to `state` what the sessions this one was forked from hold: the fork's conversation contains it too. Done
+    once per session, so what a parent reads after that stays with the parent. Call it with the lock held."""
+    if not session or not isinstance(transcript, str) or not transcript or "forked_from" in state:
+        return
+    client, colon, sid = session.rpartition(":")  # `raivana guard` puts the client's name before the id
+    parents, final = forked_from(transcript, sid)
+    for parent in parents:
+        held = load_state(record_path(folder, client + colon + parent, ""))
+        for k in ("P", "U"):
+            state[k] = list(dict.fromkeys([*state.get(k, []), *held.get(k, [])]))
+    if final:
+        state["forked_from"] = parents
+        save_state(folder, path, state)
+        if parents:
+            log(folder, {"ts": entry["ts"], "session": entry["session"], "decision": "forked", "rule": "forked-session",
+                         "private_from": state.get("P", []), "untrusted_from": state.get("U", [])})
+
+
+def decide(session, cwd, label, legs, finding, hint="", transcript=None):
     """None to allow, or the reason to refuse. Records the call and what it brought into the session. `hint` ends
-    the reason: a setting of this server that would avoid the refusal."""
+    the reason: a setting of this server that would avoid the refusal. `transcript` is the session's transcript, on
+    a client whose sessions can be forked."""
     sid = hashlib.sha256(session_key(session, cwd).encode()).hexdigest()[:16]
     folder = state_dir()
     path = os.path.join(folder, sid + ".json")
@@ -9647,6 +9703,7 @@ def decide(session, cwd, label, legs, finding, hint=""):
     entry = {"ts": now, "session": sid, "tool": label, "legs": sorted(legs), "finding": finding}
     with Locked(folder):
         state = load_state(path)
+        carry_over(folder, path, state, session, transcript, entry)
         # what the session held before this call, plus this call's own private read; this call's untrusted input
         # arrives in its response, after the egress decision, so it cannot have steered this call
         held = {k for k in ("P", "U") if state.get(k)} | (set(legs) & {"P"})
@@ -9898,7 +9955,7 @@ def main():
     legs, finding, hint = legs_for(tool, data.get("tool_input"), data.get("cwd"))
     session = str(data.get("session_id") or "")
     if legs is not None:
-        reason = decide(session, data.get("cwd"), tool, legs, finding, hint)
+        reason = decide(session, data.get("cwd"), tool, legs, finding, hint, data.get("transcript_path"))
     elif tool.startswith("mcp__"):
         reason = refuse_unlabeled(session, data.get("cwd"), tool, hint)
     else:

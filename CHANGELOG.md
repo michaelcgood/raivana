@@ -2,7 +2,16 @@
 
 ## Unreleased
 
-- **Distribution:** multi-arch Docker image on GHCR, published on release. The `npx` wrapper is not on npm yet.
+## 0.3.17 - 2026-12-29
+
+- **Security: a forked Claude Code session keeps what it already holds.** A fork (`/branch`, `--fork-session`) gets a new
+  session id, so the guard started a clean record although the conversation still contained the private data and the
+  untrusted input, and allowed a call that could send them out. A fork now starts with its parent's record. It needs
+  the session transcript that Claude Code keeps on this machine; a fork without one still starts clean. `raivana guard log`
+  shows what a fork brought along. Rerun `raivana guard install`, or update the plugin: the installed guard is a copy.
+- **Security: `raivana serve` on this machine answers only requests addressed to this machine.** A web page open in your
+  browser could point its own domain at it (DNS rebinding) and read saved policies or start model calls while it ran.
+- **Distribution:** multi-arch Docker image on GHCR, published on release, and an `npx` wrapper.
 
 ## 0.3.16 - 2026-12-26
 

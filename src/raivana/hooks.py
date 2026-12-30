@@ -128,7 +128,7 @@ def main():
 __RESOLVE__    legs, finding, hint = legs_for(tool, data.get("tool_input"), data.get("cwd"))
     session = str(data.get("session_id") or "")
     if legs is not None:
-        reason = decide(session, data.get("cwd"), tool, legs, finding, hint)
+        reason = decide(session, data.get("cwd"), tool, legs, finding, hint, data.get("transcript_path"))
     elif tool.startswith("mcp__"):
         reason = refuse_unlabeled(session, data.get("cwd"), tool, hint)
     else:

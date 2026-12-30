@@ -700,8 +700,11 @@ def serve(host: str, port: int) -> None:
         import uvicorn
     except ImportError as e:
         raise click.ClickException("Install server extras: pip install 'raivana[server]'") from e
+    from .server import LOOPBACK, app, only_from_this_machine
+    if host in LOOPBACK:
+        only_from_this_machine(app)
     console.print(f"Raivana web UI on [bold cyan]http://{host}:{port}[/]  (API docs at /docs)")
-    uvicorn.run("raivana.server:app", host=host, port=port, log_level="warning")
+    uvicorn.run(app, host=host, port=port, log_level="warning")
 
 
 @main.command()

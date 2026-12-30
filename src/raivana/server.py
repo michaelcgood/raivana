@@ -12,14 +12,15 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import secrets
 import uuid
 from collections import OrderedDict
 from importlib import resources
 from typing import Annotated, Any, Optional
 
-from fastapi import Depends, FastAPI, Header, HTTPException
-from fastapi.responses import HTMLResponse
+from fastapi import Depends, FastAPI, Header, HTTPException, Request
+from fastapi.responses import HTMLResponse, PlainTextResponse
 from pydantic import AfterValidator, BaseModel, Field
 
 from . import __version__
@@ -45,6 +46,21 @@ app = FastAPI(title="Raivana", version=__version__,
 def auth(authorization: Optional[str] = Header(default=None)) -> None:
     if TOKEN and not (authorization and secrets.compare_digest(authorization, f"Bearer {TOKEN}")):
         raise HTTPException(401, "Missing or invalid bearer token")
+
+
+LOOPBACK = ("127.0.0.1", "localhost", "::1")
+
+
+def only_from_this_machine(application: FastAPI) -> None:
+    """Refuse requests whose Host is not this machine. A web page can point its own domain at 127.0.0.1 (DNS
+    rebinding); its requests then reach this server, but still carry the page's domain in the Host header."""
+
+    @application.middleware("http")
+    async def check_host(request: Request, call_next: Any) -> Any:
+        host = request.headers.get("host", "").strip().lower()
+        if not re.fullmatch(r"(127\.0\.0\.1|localhost|\[::1\])(:\d+)?", host):
+            return PlainTextResponse("Unknown host", status_code=400)
+        return await call_next(request)
 
 
 # --------------------------------------------------------------------------- sessions (review loop)

@@ -159,7 +159,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
-      - uses: michaelcgood/raivana@v0.3.16
+      - uses: michaelcgood/raivana@v0.3.17
 ```
 
 | Input | Default | Description |
@@ -211,7 +211,7 @@ To check before each commit, add this to `.pre-commit-config.yaml`
 ```yaml
 repos:
   - repo: https://github.com/michaelcgood/raivana
-    rev: v0.3.16
+    rev: v0.3.17
     hooks:
       - id: raivana-scan
 ```
