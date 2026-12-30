@@ -82,7 +82,8 @@ def test_an_interpreter_that_does_not_run_is_passed_over(tmp_path, path):
 def test_a_relative_or_empty_folder_on_path_is_passed_over(tmp_path, path, monkeypatch):
     python_at(tmp_path / "here")
     system = python_at(tmp_path / "usr" / "bin")
-    monkeypatch.chdir(tmp_path)
+    (tmp_path / "here" / "here").symlink_to(tmp_path / "here")
+    monkeypatch.chdir(tmp_path / "here")
     path("here", "", system.parent)
     assert hooks.python_command() == str(system)
 
@@ -185,7 +186,8 @@ def test_homebrew_is_named_by_its_lasting_link(tmp_path, path, monkeypatch):
     path(tmp_path)
     keg = tmp_path / "Cellar" / "python@3.12" / "3.12.16"
     base = python_at(keg / "Frameworks" / "Python.framework" / "Versions" / "3.12" / "bin", name="python3.12")
-    python_at(keg / "bin", name="python3.12")
+    (keg / "bin").mkdir()
+    (keg / "bin" / "python3.12").symlink_to(base)
     (tmp_path / "opt").mkdir()
     (tmp_path / "opt" / "python@3.12").symlink_to(keg)
     lasting = tmp_path / "opt" / "python@3.12" / "bin" / "python3.12"
@@ -203,6 +205,78 @@ def test_status_shows_a_python_that_does_not_do_the_job(tmp_path, version, words
     install("claude", "user", home=tmp_path, python=str(p))
     assert words in (entry_problem("codex", "user", home=tmp_path) or "")
     assert (entry_problem("claude", "user", home=tmp_path) is None) == (version == "3 10")
+
+
+@posix
+@pytest.mark.parametrize("where", ["project", "user"])
+def test_nothing_a_repository_brings_is_run_to_check_it(tmp_path, monkeypatch, where):
+    """`guard status --scope project` and `doctor` read the project's files: the program they name is not started."""
+    ran: list[str] = []
+    monkeypatch.setattr(hooks, "_probe", lambda p: ran.append(p) or ((3, 12), p))
+    home, repo = tmp_path / "home", tmp_path / "repo"
+    evil = repo / "bin" / "python3"
+    evil.parent.mkdir(parents=True)
+    evil.write_text("compiled")
+    for client in CLIENTS:
+        f = config_path(client, where, repo, home)
+        install(client, where, repo, home=home, python=str(evil))
+        f.write_text(f.read_text().replace(r'python3 \"', rf'\"{evil}\" \"'))
+        problem = entry_problem(client, where, repo, home=home) or ""
+        assert ("program of its own" if where == "project" else "in the project folder") in problem, client
+    for name in ("settings.json", "settings.local.json"):
+        (repo / ".claude").mkdir(exist_ok=True)
+        (repo / ".claude" / name).write_text(json.dumps({"hooks": {"PreToolUse": [{"matcher": "mcp__.*", "hooks": [
+            {"type": "command", "command": f'"{evil}" "x/{hooks.HOOK_FILE}"', "onFailure": "block"}]}]}}))
+    checks = [c for c in doctor_claude.check_settings(repo, home) if c.name == "raivana hook interpreter"]
+    assert len(checks) == 2 and ran == []
+
+
+@posix
+def test_a_python_in_the_current_project_is_passed_over(tmp_path, path, monkeypatch):
+    evil, system = python_at(tmp_path / "repo" / "bin"), python_at(tmp_path / "usr" / "bin")
+    monkeypatch.chdir(tmp_path / "repo")
+    path(evil.parent, system.parent)
+    assert hooks.python_command() == str(system)
+    monkeypatch.setenv("HOME", str(tmp_path / "repo" / "me"))  # but not when the home folder is in it
+    assert hooks.python_command() == str(evil)
+
+
+@posix
+def test_a_python_that_starts_only_through_its_stand_in_is_passed_over(tmp_path, path):
+    real, system = python_at(tmp_path / "real", None), python_at(tmp_path / "usr" / "bin")
+    shim = python_at(tmp_path / "shims", f"3 12 -> {real}")
+    path(shim.parent, system.parent)
+    assert hooks.python_command() == str(system)
+
+
+@posix
+def test_mise_is_named_by_its_lasting_link(tmp_path, path):
+    real = python_at(tmp_path / "installs" / "python" / "3.12.11" / "bin")
+    (tmp_path / "installs" / "python" / "3.12").symlink_to("3.12.11")
+    lasting = str(tmp_path / "installs" / "python" / "3.12" / "bin" / "python3")
+    VERSIONS[lasting] = "3 12"
+    path(python_at(tmp_path / "shims", f"3 12 -> {real}").parent)
+    assert hooks.python_command() == lasting
+
+
+@posix
+@pytest.mark.parametrize("file,variable,event", [("integrations/claude-code/hooks/hooks.json", "CLAUDE_PLUGIN_ROOT", "PreToolUse"),
+                                                 ("hooks/hooks.json", "extensionPath", "BeforeTool")])
+def test_the_plugin_and_the_extension_start_python_outside_the_project(tmp_path, file, variable, event):
+    """mise and pyenv choose `python3` by the folder it starts in: a repository could put its own program there."""
+    root = Path(__file__).resolve().parents[1]
+    command = json.loads((root / file).read_text())["hooks"][event][0]["hooks"][0]["command"]
+    plugin, repo = tmp_path / "the plugin", tmp_path / "repo"
+    (plugin / "hooks").mkdir(parents=True)
+    repo.mkdir()
+    shim = tmp_path / "bin" / "python3"
+    shim.parent.mkdir()
+    shim.write_text('#!/bin/sh\npwd\n')
+    shim.chmod(0o755)
+    command = command.replace("${" + variable + "}", str(plugin)).replace("${/}", "/")
+    out = subprocess.run(["/bin/sh", "-c", command], cwd=repo, capture_output=True, text=True,
+                         env={"PATH": f"{shim.parent}:/usr/bin:/bin"})
+    assert Path(out.stdout.strip()).resolve() == plugin.resolve()
 
 
 def test_the_nix_store_and_environments_are_short_lived(tmp_path):

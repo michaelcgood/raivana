@@ -225,9 +225,9 @@ def _in_environment(python: str) -> bool:
 def short_lived(python: str) -> bool:
     """True for an interpreter that can be deleted while the hook still points at it: one in a virtual or conda
     environment (uvx puts its own, in uv's cache, first on PATH), also through a link; one named by its Homebrew version;
-    or one in the Nix store, which garbage collection empties."""
+    or one in the Nix or Guix store, which garbage collection empties."""
     path = os.path.abspath(python)
-    if path.startswith("/nix/store/") or "/Cellar/" in path:
+    if path.startswith(("/nix/store/", "/gnu/store/")) or "/Cellar/" in path:
         return True
     for _ in range(20):
         if _in_environment(path):
@@ -245,7 +245,7 @@ def chosen_by_folder(python: str) -> bool:
     if os.path.basename(os.path.dirname(os.path.abspath(python))) == "shims":
         return True
     real = os.path.realpath(python)
-    if real.startswith("/nix/store/"):  # Nix wraps Python in scripts that always start the same one
+    if real.startswith(("/nix/store/", "/gnu/store/")):  # Nix wraps Python in scripts that always start the same one
         return False
     try:
         with open(real, "rb") as f:
@@ -271,20 +271,36 @@ def _probe(python: str) -> tuple[tuple[int, int], str] | None:
         return None
 
 
+def _inside_project(python: str, project: str | Path | None = None) -> bool:
+    """True for a program in the project (default: the current folder), which a repository could have brought along.
+    A project folder that holds the home folder does not count: everything the user installed is in it."""
+    root, home = (os.path.realpath(p) for p in (project or os.getcwd(), os.path.expanduser("~")))
+    if (home + os.sep).startswith(root.rstrip(os.sep) + os.sep):
+        return False
+    return any(p.startswith(root + os.sep) for p in (os.path.abspath(python), os.path.realpath(python)))
+
+
+def _lasting(python: str) -> str:
+    """The same interpreter by a name that survives patch updates. Homebrew links opt/python@3.12 to the version it has;
+    uv links cpython-3.13-<platform>, and mise installs/python/3.12."""
+    brew = re.match(r"(.*)/Cellar/([^/]+)/.*/([^/]+)$", python)
+    name = (f"{brew[1]}/opt/{brew[2]}/bin/{brew[3]}" if brew else
+            re.sub(r"((?:cpython-|/installs/python/)\d+\.\d+)\.\d+(?=[-/])", r"\1", python))
+    try:
+        return name if os.path.samefile(name, python) else python
+    except OSError:
+        return python
+
+
 def _base_python() -> str:
-    """The interpreter the current virtual environment was made from, by its most lasting name."""
+    """The interpreter the current virtual environment was made from."""
     base = getattr(sys, "_base_executable", None) or sys.executable
     if _in_environment(base):  # Python 3.10 names the environment's own copy
         root = sys.base_prefix
         named = [os.path.join(root, "bin", f"python{sys.version_info[0]}.{sys.version_info[1]}"),
                  os.path.join(root, "bin", "python3"), os.path.join(root, "python.exe")]
         base = next((p for p in named if os.path.isfile(p)), base)
-    # Homebrew links opt/python@3.12 to the version it has. uv keeps cpython-3.13.5-<platform>, and a
-    # cpython-3.13-<platform> link that survives patch updates.
-    brew = re.match(r"(.*)/Cellar/([^/]+)/.*/([^/]+)$", base)
-    lasting = (f"{brew[1]}/opt/{brew[2]}/bin/{brew[3]}" if brew
-               else re.sub(r"(cpython-\d+\.\d+)\.\d+(?=-)", r"\1", base))
-    return lasting if os.path.isfile(lasting) else base
+    return _lasting(base)
 
 
 READS_TOML = (3, 11)  # the guard runs on Python 3.9, but reads Codex's config.toml only from here on
@@ -299,16 +315,17 @@ def python_command() -> str:
     for name in ("python3", "python"):
         for folder in os.environ.get("PATH", os.defpath).split(os.pathsep):
             p = shutil.which(name, path=folder) if folder else None
-            if p and os.path.isabs(p) and p not in found:
+            if p and os.path.isabs(p) and p not in found and not _inside_project(p):
                 found.append(p)
     base = _base_python()
     older = None
-    for p in [*found, base]:
+    for p in [*map(_lasting, found), base]:
         probe = None if short_lived(p) else _probe(p)
         if probe and chosen_by_folder(p):  # name the Python it starts, not the stand-in
-            p = probe[1]
-            if not os.path.isfile(p) or chosen_by_folder(p) or short_lived(p):
+            p = _lasting(probe[1])
+            if not os.path.isfile(p) or chosen_by_folder(p) or short_lived(p) or _inside_project(p):
                 continue
+            probe = _probe(p)  # it may start only through the stand-in
         if probe and probe[0] >= READS_TOML:
             return p
         if probe and probe[0] >= (3, 9):
@@ -322,9 +339,11 @@ def hook_python(command: str) -> str | None:
     return m[1] if m and os.path.isabs(m[1]) else None
 
 
-def python_problem(command: str, reads_toml: bool = False) -> str | None:
+def python_problem(command: str, reads_toml: bool = False, project_file: bool = False,
+                   project: str | Path | None = None) -> str | None:
     """Why the hook with this command does not start, may stop starting, or (for Codex) knows less than it should.
-    None when its interpreter is fine."""
+    None when its interpreter is fine. project_file: the command is from a file in the project. A repository can write
+    that, so the program it names is never run here, and neither is one that lies in the project."""
     python = hook_python(command)
     if python is None:
         return None
@@ -334,6 +353,10 @@ def python_problem(command: str, reads_toml: bool = False) -> str | None:
         return f"a project's files can choose its Python ({python})"
     if short_lived(python):
         return f"its Python can be deleted at any time ({python})"
+    if _inside_project(python, project):
+        return f"its Python is in the project folder ({python}), so the project can replace it"
+    if project_file:
+        return None
     probe = _probe(python)
     if probe is None or probe[0] < (3, 9):
         return f"its Python does not work ({python}), so the hook does not run"

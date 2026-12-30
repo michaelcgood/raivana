@@ -109,7 +109,8 @@ def check_settings(project_dir: Path, home: Path) -> list[Check]:
                 else:
                     out.append(Check("PASS", "raivana hook onFailure", f"{where}: fail-closed, matcher "
                                      f"`{m.get('matcher', '')[:80]}`"))
-                problem = python_problem(str(h.get("command", "")))
+                problem = python_problem(str(h.get("command", "")), project_file=scope in ("project", "local"),
+                                         project=project_dir)
                 if problem:
                     out.append(Check("FAIL" if "does not run" in problem else "WARN", "raivana hook interpreter",
                                      f"{where}: {problem}", "Re-run: raivana hook export ... --install"))

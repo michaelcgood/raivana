@@ -1562,7 +1562,7 @@ def hook_export(finding_ids: tuple[str, ...], all_findings: bool, outdir: str, i
     raivana hook export --finding RVN-1A2B3C4D --install --scope user
     raivana hook export --all -o raivana-hooks          # review first, then merge settings.snippet.json yourself
     """
-    from .hooks import CAVEATS, export
+    from .hooks import CAVEATS, export, python_problem, settings_entry
     from .hooks import install as do_install
 
     _, _, analysis = _local_mcp(project_dirs, no_home)
@@ -1595,6 +1595,10 @@ def hook_export(finding_ids: tuple[str, ...], all_findings: bool, outdir: str, i
                       "[/]   Undo: [bold]raivana hook uninstall" + (" --scope user" if scope == "user" else "")
                       + "[/]")
         console.print(f"[dim]Trust-domain caveats and limits: {r['readme']}[/]")
+        problem = python_problem(settings_entry(r["script"], {})["hooks"][0]["command"])
+        if problem:
+            console.print(f"[yellow]Warning: {escape(problem)}. Install Python 3.9 or later outside a virtual "
+                          "environment, then run this again.[/]", highlight=False)
     else:
         files = export(chosen, analysis["servers"], outdir, decision_format, include_builtins)
         console.print(f"[green]wrote[/] {files['script']}, {files['snippet']}, {files['readme']}")

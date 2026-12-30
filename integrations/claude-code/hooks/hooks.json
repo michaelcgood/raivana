@@ -6,7 +6,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/raivana_guard.py\"",
+            "command": "cd \"${CLAUDE_PLUGIN_ROOT}\"; python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/raivana_guard.py\"",
             "timeout": 10,
             "onFailure": "block"
           }

@@ -27,7 +27,7 @@ from pathlib import Path
 from typing import Any
 
 from . import _hook_runtime
-from .hooks import PLUGIN_MATCHER, plugin_catalog, python_command, python_problem
+from .hooks import PLUGIN_MATCHER, hook_python, plugin_catalog, python_command, python_problem
 
 GUARD_FILE = "raivana_guard.py"
 MARK = "raivana_guard"
@@ -738,7 +738,11 @@ def entry_problem(client: str, scope: str = "user", project_dir: str | Path | No
     node: Any = _load(config_path(client, scope, project_dir, home))
     for k in _entry(client, "")[0]:
         node = node[k]
-    return next((p for e in node for c in _our_commands(e) if (p := python_problem(c, client == "codex"))), None)
+    commands = [c for e in node for c in _our_commands(e)]
+    if scope == "project":  # never run what a project's file names
+        named = next((p for c in commands if (p := hook_python(c))), None)
+        return f"the project's file names a program of its own ({named}), which raivana does not write" if named else None
+    return next((p for c in commands if (p := python_problem(c, client == "codex", project=project_dir))), None)
 
 
 NOTES = {
