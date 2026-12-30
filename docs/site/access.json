@@ -3227,7 +3227,7 @@
    },
    "network": {
     "answer": "yes",
-    "note": "localhost",
+    "note": "localhost; `windows-mcp auth` saves 0.0.0.0 unless you give a host",
     "evidence": "https://github.com/CursorTouch/Windows-MCP/blob/ac46422f5803fe13d9f20a05f17b20b6f80f4c86/src/windows_mcp/infrastructure/config.py#L20"
    },
    "login": {
