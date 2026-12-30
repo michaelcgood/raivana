@@ -84,8 +84,8 @@ def _principal() -> str | None:
 
     Providers put the subject in the token's ``subject`` field, its ``sub`` claim, or both. A token with neither doesn't
     say whose it is, so all such tokens of one client share a key. FastMCP's own ``current_principal`` keys those on the
-    token instead, but then a refreshed token would start with a clean record. The issuer is
-    left out for the same reason: it can change or be missing between two calls of one user."""
+    token instead, but then a refreshed token would start with a clean record. The issuer is left out for the
+    same reason: it can change or be missing between two calls of one user."""
     try:
         from fastmcp.server.dependencies import get_access_token
         token = get_access_token()

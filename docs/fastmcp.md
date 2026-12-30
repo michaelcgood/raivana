@@ -45,8 +45,9 @@ would ever be blocked.
 
 The default `key` uses, in order:
 
-1. the authenticated principal (the access token's client id and subject), when FastMCP auth is configured. All of that principal's sessions then share one record, which errs toward refusing. If your tokens carry no subject,
-   all users of one OAuth client share a record too: have your token verifier set `subject`, or pass `key=`;
+1. the authenticated principal (the access token's client id and subject), when FastMCP auth is configured. All of
+   that principal's sessions then share one record, which errs toward refusing. If your tokens carry no subject, all
+   users of one OAuth client share a record too: have your token verifier set `subject`, or pass `key=`;
 2. the negotiated session id of a handshake-era streamable-HTTP connection;
 3. nothing, in which case the call is refused with a message saying to configure auth or pass `key=`.
 
