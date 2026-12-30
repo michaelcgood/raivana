@@ -405,6 +405,9 @@ governed centrally. The findings are yours either way.
 If raivana found a chain in your setup, a star helps other developers find
 it before their agent does.
 
+Raivana collects no usage data, so we only know you use it if you say so:
+[tell us](https://github.com/michaelcgood/raivana/issues/new?template=using-raivana.yml).
+
 ## Contributing
 
 Bug reports and false positives are welcome as issues. For code, see [CONTRIBUTING.md](CONTRIBUTING.md).

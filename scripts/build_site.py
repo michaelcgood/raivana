@@ -571,8 +571,11 @@ def _access_badge(date: str) -> str:
             f'<text x="{a / 2}" y="14" textLength="{a - 12}">{left}</text><text x="{a + b / 2}" y="14" textLength="{b - 12}">{right}</text></g></svg>\n')
 
 
-def _access_pages(out: Path, site_url: str) -> list[str]:
-    """The access-control database: one table, one page per server and the data itself, all from docs/site/access.json."""
+def _access_pages(out: Path, site_url: str, changed: dict[str, list[str]] | None = None) -> list[str]:
+    """The access-control database: one table, one page per server and the data itself, all from docs/site/access.json.
+
+    changed: the questions whose cited line has changed since we read it, by entry title (scripts/check_access.py --json)."""
+    changed = changed or {}
     e, folder = html.escape, out / "access"
     folder.mkdir()
     data = json.loads(ACCESS_DATA.read_text(encoding="utf-8"))
@@ -588,10 +591,11 @@ def _access_pages(out: Path, site_url: str) -> list[str]:
 
     def tag(entry: dict) -> str:
         """An owner's check needs a date and a public link, so nobody can be said to have checked without proof."""
-        check = entry["owner_checked"]
+        check, since = entry["owner_checked"], entry["title"] in changed
         if check is None:
-            return '<span class="tag">Not yet checked by owner</span>'
-        return f'<a class="tag done" href="{e(check["link"])}">Checked by owner {e(check["date"])}</a>'
+            return f'<span class="tag">Not yet checked by owner{"; code changed since we read it" if since else ""}</span>'
+        return (f'<a class="tag{"" if since else " done"}" href="{e(check["link"])}">Checked by owner {e(check["date"])}'
+                f'{"; code changed since" if since else ""}</a>')
 
     def write(name: str, **parts: str) -> None:
         page = template
@@ -612,6 +616,10 @@ def _access_pages(out: Path, site_url: str) -> list[str]:
                  + "".join(f'<td data-l="{label}">{answer(facts[k])}</td>' for k, label, *_ in ACCESS_FACTS)
                  + f"<td>{tag(x)}</td></tr>")
         body = ""
+        if x["title"] in changed:
+            which = ", ".join(label for k, label, *_ in ACCESS_FACTS if k in changed[x["title"]])
+            body = (f"<p><strong>The code has changed since we read it.</strong> The line we cite is different now for: {which}. "
+                    "The answers may still be right, but check the current code before you rely on them.</p>")
         for k, _, question, _ in ACCESS_FACTS:
             f = facts[k]
             proof = f'<small><a href="{e(f["evidence"])}">See the source</a></small>' if "evidence" in f else ""
@@ -819,7 +827,7 @@ def _check_page(out: Path) -> None:
         encoding="utf-8")
 
 
-def build(out: Path, pdf: bool = False, site_url: str = SITE_URL) -> dict:
+def build(out: Path, pdf: bool = False, site_url: str = SITE_URL, changed: dict[str, list[str]] | None = None) -> dict:
     if out.exists():
         shutil.rmtree(out)
     out.mkdir(parents=True)
@@ -858,7 +866,7 @@ def build(out: Path, pdf: bool = False, site_url: str = SITE_URL) -> dict:
     sys.path.insert(0, str(ROOT / "src"))
     _opa_guide(out, site_url)
     _authzen_guide(out)
-    _server_pages(out, site_url, _access_pages(out, site_url))
+    _server_pages(out, site_url, _access_pages(out, site_url, changed))
     _check_page(out)
     snippet, snippet_ir = _snippet(out)
     trace = _hero_trace(out, snippet_ir, snippet)
@@ -1146,9 +1154,11 @@ def main() -> None:
     ap.add_argument("--out", type=Path, default=ROOT / "_site")
     ap.add_argument("--pdf", action="store_true", help="also print sample_audit_report.pdf (needs Chrome/Edge)")
     ap.add_argument("--site-url", default=SITE_URL, help="absolute URL the site is served from (for link previews)")
+    ap.add_argument("--access-changed", type=Path, help="the file written by scripts/check_access.py --json")
     a = ap.parse_args()
     url = a.site_url if a.site_url.endswith("/") else a.site_url + "/"
-    s = build(a.out, a.pdf, url)
+    changed = json.loads(a.access_changed.read_text(encoding="utf-8")) if a.access_changed else None
+    s = build(a.out, a.pdf, url, changed)
     print(f"built {a.out}: {s['identities']} identities, {s['findings']} findings, {s['verified']}/"
           f"{s['high_critical']} high/critical verified, trifecta exfiltrated "
           f"{s['trifecta']['exfiltrated_without']} records without Raivana and {s['trifecta']['exfiltrated_with']} with")
