@@ -514,6 +514,7 @@ def _verdict(m) -> tuple[str, str]:
 
 ACCESS_PAGE = ROOT / "docs" / "site" / "access.html"
 ACCESS_DATA = ROOT / "docs" / "site" / "access.json"
+REVIEW_PAGE = ROOT / "docs" / "site" / "review.html"
 # key, column, question on the server's page, what the number at the top counts
 ACCESS_FACTS = (
     ("readonly", "Read-only switch", "Can you turn off every tool that changes data?", "can run read-only"),
@@ -725,6 +726,22 @@ def _access_pages(out: Path, site_url: str) -> list[str]:
     return ["index.html", *(f"{n}.html" for n in extra + names)]
 
 
+def _review_page(out: Path, site_url: str) -> None:
+    """The paid private review, and the rule that paying never changes the public database."""
+    page = ACCESS_PAGE.read_text(encoding="utf-8")
+    for key, value in {
+            "title": "Agent Access Review: what your AI agents can reach",
+            "desc": "A private, fixed-price review of the MCP servers and AI agents your company uses: what they can reach, and how to limit it.",
+            "canonical": html.escape(f"{site_url}review/"), "site": html.escape(SITE_URL), "access": "../access/", "repo": REPO_URL,
+            "correct": f"{REPO_URL}/issues/new?template=correct-an-access-entry.yml", "script": "",
+            "head": ("<h1>Agent Access Review</h1><p>Know what your AI agents can reach, and limit it to what they need. "
+                     "A private review at a fixed price.</p>"),
+            "body": REVIEW_PAGE.read_text(encoding="utf-8")}.items():
+        page = page.replace("{{" + key + "}}", value)
+    (out / "review").mkdir()
+    (out / "review" / "index.html").write_text(page, encoding="utf-8")
+
+
 def _server_pages(out: Path, site_url: str, access: list[str]) -> list[str]:
     """A page per bundled capability manifest, and the catalog that lists them. Everything comes from the manifests."""
     from raivana.manifests import builtin_manifests
@@ -770,7 +787,7 @@ def _server_pages(out: Path, site_url: str, access: list[str]) -> list[str]:
         _page(f"MCP server security catalog: {len(rows)} servers, tool by tool",
               "Which MCP servers read private data, take in untrusted input, or can send data out, tool by tool.",
               header, body), encoding="utf-8")
-    urls = ["", "policies.html", "check/index.html", "servers/index.html", "opa/index.html", "authzen/index.html", *(f"servers/{n}.html" for n in names),
+    urls = ["", "policies.html", "check/index.html", "review/", "servers/index.html", "opa/index.html", "authzen/index.html", *(f"servers/{n}.html" for n in names),
             *(f"access/{n}" for n in access)]
     (out / "sitemap.xml").write_text(
         '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
@@ -870,7 +887,8 @@ def build(out: Path, pdf: bool = False, site_url: str = SITE_URL) -> dict:
     shutil.copyfile(LOGO, out / "raivana-logo.png")
     shutil.copyfile(ROOT / "llms.txt", out / "llms.txt")
     (out / "index.html").write_text(_home(site_url), encoding="utf-8")
-    for page in [out / "index.html", out / "policies.html", out / "check" / "index.html", out / "opa" / "index.html", out / "authzen" / "index.html",
+    _review_page(out, site_url)
+    for page in [out / "index.html", out / "policies.html", out / "check" / "index.html", out / "review" / "index.html", out / "opa" / "index.html", out / "authzen" / "index.html",
                  *(out / "servers").glob("*.html"), *(out / "access").glob("*.html"), *out.rglob("*.rego.html")]:
         missing = [h for h in re.findall(r'(?:href|src)="([^"#:]+)(?:#[^"]*)?"', page.read_text(encoding="utf-8"))
                    if not (page.parent / html.unescape(h)).is_file()]
