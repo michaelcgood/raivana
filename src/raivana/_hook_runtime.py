@@ -537,7 +537,7 @@ def names_program(cfg):
 def that_matter(cfgs):
     """The definitions without those that only set a timeout or switch a server on or off, unless there are no others.
     One that sets anything else, such as the environment, can change what the server may do."""
-    idle = {"configured_name", "startup_timeout_sec", "startup_timeout_ms", "tool_timeout_sec", "timeout", "enabled",
+    idle = {"configured_name", "from_project", "startup_timeout_sec", "startup_timeout_ms", "tool_timeout_sec", "timeout", "enabled",
             "disabled"}
     return [c for c in cfgs if set(c) - idle] or list(cfgs)
 

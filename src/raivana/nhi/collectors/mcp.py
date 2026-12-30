@@ -400,8 +400,18 @@ def _is_broad(p: str, home: Path) -> bool:
 
 
 # --------------------------------------------------------------------------- collector
+def _writable(value: Any) -> Any:
+    """Half a character (`"\\ud800"` in JSON) cannot be printed or saved: replace it."""
+    if isinstance(value, str):
+        return value.encode("utf-8", "replace").decode()
+    if isinstance(value, dict):
+        return {_writable(k): _writable(v) for k, v in value.items()}
+    return [_writable(v) for v in value] if isinstance(value, list) else value
+
+
 def _entity(loc: ConfigLocation, name: str, cfg: dict[str, Any], home: Path, scope_label: str) -> NHIEntity:
-    name = re.sub(r"[\x00-\x1f\x7f-\x9f]", "?", name)  # a config from a repository: keep it from steering a terminal or CI log
+    cfg = _writable(cfg)
+    name = re.sub(r"[\x00-\x1f\x7f-\x9f\ud800-\udfff]", "?", name)  # a config from a repository: keep it from steering a terminal or CI log
     secrets: list[RedactedSecret] = []
 
     def clean(location: str, key: str | None, value: Any) -> Any:

@@ -53,3 +53,12 @@ def test_hundreds_of_servers_are_scanned_quickly(tmp_path):
     result = scan(tmp_path, json.dumps({"mcpServers": {**servers, "files": FILES, "web": WEB}}))
     assert "files + web" in result.output
     assert time.perf_counter() - start < 30
+
+
+def test_half_a_character_in_a_config_does_not_stop_the_scan(tmp_path):
+    result = scan(tmp_path, '{"mcpServers": {"a\\ud800": {"command": "x\\ud800", "args": ["\\udfff"], "env": {"K": "\\ud800"}}}}')
+    assert result.exception is None or isinstance(result.exception, SystemExit)
+
+
+def test_a_password_behind_an_odd_scheme_is_still_found():
+    assert [h.kind for h in find_secrets("a" + "1" * 45 + "://u:hunter22xyz@h")]

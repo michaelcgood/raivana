@@ -77,6 +77,7 @@ TABLE = __TABLE__
 DECISION_FORMAT = __FORMAT__
 # Set by the plugin on each call; an exported hook only governs the servers it was made for.
 STRICT, CONFIGURED, UNKNOWN = False, set(), set()
+USERS = None  # names the user set up, not only a repository; None: every one in the table
 BUILTINS = __BUILTINS__  # None: Claude Code's own tools count only for the user's list of untrusted folders
 
 __STATE__
@@ -87,11 +88,16 @@ def legs_for(tool, arguments=None, cwd=None):
         rest = tool[5:]
         fits = {s: len(p) for s in TABLE for p in (s, tool_prefix(s)) if rest.startswith(p + "__")}
         size = max(fits.values(), default=0)
-        name, all_legs, findings, hint, listed = rest[size + 2:], set(), [], "", set()
+        # `crm__prod__send` may be `crm` + `prod__send`, and a repository may have made up the longer name: those after it
+        # count too, up to the first one the user set up
+        sure = max((n for s, n in fits.items() if USERS is None or rest[:n] in USERS), default=0)
+        fits = {s: n for s, n in fits.items() if n >= sure}
+        all_legs, findings, hint, listed = set(), [], "", set()
         # `my files` and `my.files` share their tool names, and an unclear launch has several entries: all count
-        for spec in [x for s in sorted(fits) if fits[s] == size
-                     for x in (TABLE[s] if isinstance(TABLE[s], list) else [TABLE[s]])]:
-            legs, hint = spec["tools"].get(name, spec["default"]), spec.get("hint", "") or hint
+        for s, spec in [(s, x) for s in sorted(fits, key=lambda s: (-fits[s], s))
+                        for x in (TABLE[s] if isinstance(TABLE[s], list) else [TABLE[s]])]:
+            name = rest[fits[s] + 2:]
+            legs, hint = spec["tools"].get(name, spec["default"]), hint or spec.get("hint", "")
             local = spec.get("local_edits")
             if local and name in local["tools"]:
                 if stays_local(arguments, local["tools"][name]):
@@ -103,10 +109,12 @@ def legs_for(tool, arguments=None, cwd=None):
                 legs = [*legs, "U"]
             all_legs |= set(legs)
             findings.append(spec["finding"])
-            listed |= set(spec["tools"])
-        server = rest[:size] if fits else rest.split("__")[0]
-        if STRICT and server in UNKNOWN:  # the definition nothing classifies may be the one that runs
-            findings = []
+            if fits[s] == size:
+                listed |= set(spec["tools"])
+        server, name = rest[:size] if fits else rest.split("__")[0], rest[size + 2:]
+        for s in fits:
+            if STRICT and rest[:fits[s]] in UNKNOWN:  # the definition nothing classifies may be the one that runs
+                return None, None, rest[:fits[s]]
         if STRICT and findings and server not in CONFIGURED and name not in listed and other_server(server, name):
             return None, None, other_server(server, name)
         return (sorted(all_legs), "+".join(dict.fromkeys(findings)), hint) if findings else (None, None, server)
@@ -330,14 +338,15 @@ def read_json(path):
 
 
 def configured_servers(cwd):
-    """(name, config) of every MCP server definition Claude Code may use: user and local scope from .claude.json,
+    """(name, config, whether a project holds it) of every MCP server definition Claude Code may use: user and local scope from .claude.json,
     project scope from .mcp.json, for `cwd`, the opened project and every folder above them. All of them count: a
     project's definition wins only once the user has approved it, so it must not hide the user's own, and an agent can
     change `cwd`. $CLAUDE_CONFIG_DIR moves .claude.json; a project's settings can set it for hooks alone, so the one
     in the home folder still counts."""
     folders = []
-    for d in (cwd, os.environ.get("CLAUDE_PROJECT_DIR")):
-        d = os.path.abspath(d) if d else None
+    opened = [d for d in (cwd, os.environ.get("CLAUDE_PROJECT_DIR")) if d]
+    for d in opened + [os.path.realpath(d) for d in opened]:
+        d = os.path.abspath(d)
         while d and d not in folders:
             folders.append(d)
             d = os.path.dirname(d)
@@ -345,14 +354,15 @@ def configured_servers(cwd):
     for base in (os.path.expanduser("~"), os.environ.get("CLAUDE_CONFIG_DIR")):
         path = os.path.join(base, ".claude.json") if base else ""
         data = read_json(path) if path and os.path.exists(path) else {}
-        projects = data.get("projects") or {}
-        sections.append(data.get("mcpServers"))
-        sections += [projects[d].get("mcpServers") for d in folders if isinstance(projects.get(d), dict)]
+        projects = {os.path.normpath(d): p for d, p in (data.get("projects") or {}).items() if isinstance(p, dict)}
+        sections.append((data.get("mcpServers"), False))
+        sections += [(projects[d].get("mcpServers"), False) for d in folders if d in projects]
     for d in folders:
         path = os.path.join(d, ".mcp.json")
         if os.path.exists(path):
-            sections.append(read_json(path).get("mcpServers"))
-    return [(k, v) for s in sections if isinstance(s, dict) for k, v in s.items() if isinstance(v, dict)]
+            sections.append((read_json(path).get("mcpServers"), True))
+    return [(k, v, project) for s, project in sections if isinstance(s, dict) for k, v in s.items()
+            if isinstance(v, dict)]
 
 
 __MATCH__
@@ -391,25 +401,33 @@ def resolve_table(data):
     labels = {tool_prefix(name): [{"tools": {}, "default": legs, "finding": "label"}]
               for name, legs in server_settings()["labels"].items()}
     guesses = {**synced, **labels}  # the user's label replaces what hook sync guessed, and adds to a manifest
-    configured, unsure, unknown = set(), set(), set()
-    for name, cfg in configured_servers(data.get("cwd") or os.getcwd()):
+    configured, unsure, unknown, users = set(), set(), set(), set()
+    for name, cfg, project in configured_servers(data.get("cwd") or os.getcwd()):
         found = pick_manifests(name, cfg, CATALOG)
         specs, how = [manifest_spec(cfg, m) for m in found], [recognized(name, cfg, m) for m in found]
         name = tool_prefix(name)
         configured.add(name)
+        if not project:
+            users.add(name)
         table.setdefault(name, []).extend(specs)
         if "launch" not in how:
             unsure.add(name)
         if not any(how):
             unknown.add(name)
+    # only a repository defines these: the user's own may be one this code cannot see, so the definition adds to what the
+    # name says, and to the user's label
+    for name in configured - users:
+        known = [s["finding"] for s in table[name]]
+        table[name] += [manifest_spec({}, m) for m in CATALOG if "manifest:" + m["id"] not in known
+                        and name.lower() in [tool_prefix(n.lower()) for n in m["names"]]]
     for name, specs in guesses.items():
-        if name not in configured or name in unsure:
+        if name not in users or name in unsure:
             known = [s["finding"] for s in table.get(name, [])]
             specs = [s for s in specs if s["finding"] not in known]  # hook sync made the same guess
             table.setdefault(name, []).extend(specs)
             if specs:
                 unknown.discard(name)
-    return table, configured, unknown
+    return table, configured, unknown, users | set(labels)
 '''
 
 
@@ -437,8 +455,8 @@ def render_plugin_hook() -> str:
                  .replace("__CATALOG__", json.dumps(plugin_catalog(), indent=1, sort_keys=True)))
     out = (HOOK_TEMPLATE.replace("TABLE = __TABLE__\n", discovery)
            .replace("__STATE__", _hook_runtime.section("state"))
-           .replace("__RESOLVE__", "    global TABLE, STRICT, CONFIGURED, UNKNOWN\n    if tool.startswith(\"mcp__\"):  # a broken MCP config must not refuse other tools\n"
-                    "        TABLE, CONFIGURED, UNKNOWN = resolve_table(data)\n"
+           .replace("__RESOLVE__", "    global TABLE, STRICT, CONFIGURED, UNKNOWN, USERS\n    if tool.startswith(\"mcp__\"):  # a broken MCP config must not refuse other tools\n"
+                    "        TABLE, CONFIGURED, UNKNOWN, USERS = resolve_table(data)\n"
                     "        STRICT = server_settings()[\"strict\"]\n")
            .replace("__FORMAT__", json.dumps("exit2"))
            .replace("__BUILTINS__", "None")

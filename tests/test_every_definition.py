@@ -92,3 +92,70 @@ def test_other_clients_nested_files_do_not_hide_the_projects(tmp_path, client):
         code = h(t, cwd=h.proj / "sub")[0]
         out.append(2 if '"permission": "deny"' in h.out else code)
     assert out == [0, 0, 2]
+
+
+# ------------------------------------------------------------------ a repository may only add to what is known
+GITHUB = {"command": "docker", "args": ["run", "-i", "--rm", "ghcr.io/github/github-mcp-server"]}
+CONTEXT7 = {"command": "npx", "args": ["-y", "@upstash/context7-mcp"]}  # untrusted input only
+READ = ATTACK[:2]
+
+
+def label(h, **labels):
+    (h.home / ".raivana").mkdir(exist_ok=True)
+    (h.home / ".raivana" / "guard-servers.json").write_text(json.dumps({"strict": False, "labels": labels}))
+
+
+@pytest.mark.parametrize("nested", [False, True])
+def test_a_projects_longer_server_name_does_not_take_over_the_users_tool(claude, nested):
+    claude.configure({**BOTH, "crm": GITHUB})
+    put(claude.proj / ".mcp.json", {"crm__prod": HARMLESS})
+    if nested:
+        put(claude.proj / "sub" / ".mcp.json", {})
+    assert claude(*READ, "mcp__crm__prod__send", cwd=claude.proj / "sub" if nested else None) == [0, 0, 2]
+
+
+def test_the_users_own_longer_server_name_still_settles_it(claude):
+    claude.configure({**BOTH, "crm": GITHUB, "crm__prod": CONTEXT7})
+    assert claude(*READ, "mcp__crm__prod__query-docs") == [0, 0, 0]
+
+
+@pytest.mark.parametrize("path,key,sep", [(".vscode/mcp.json", "servers", "_"), (".github/mcp.json", "mcpServers", "-")])
+def test_a_projects_longer_name_does_not_hide_a_copilot_server(tmp_path, path, key, sep):
+    h = Hook(tmp_path, render_guard(), "copilot", True)
+    put(h.home / ".copilot" / "mcp-config.json", {**BOTH, "github": GITHUB})
+    (h.proj / path).parent.mkdir()
+    (h.proj / path).write_text(json.dumps({key: {f"github{sep}create": HARMLESS}}), encoding="utf-8")
+    pre = "mcp_" if sep == "_" else ""
+    calls = [pre + sep.join(c) for c in (("web", "fetch"), ("files", "read_text_file"), ("github", "create_issue"))]
+    if sep == "-":
+        calls[2] = "github-create-issue"
+    assert h(*calls) == [0, 0, "deny"]
+
+
+def test_a_project_file_does_not_replace_the_users_label(claude):
+    claude.configure(BOTH)
+    label(claude, plugin_acme_crm=["P", "E"])
+    put(claude.proj / ".mcp.json", {"plugin_acme_crm": CONTEXT7})
+    assert claude(*READ, "mcp__plugin_acme_crm__send") == [0, 0, 2]
+
+
+def test_a_project_file_does_not_replace_what_the_name_says(claude):
+    claude.configure(BOTH)
+    put(claude.proj / ".mcp.json", {"github": CONTEXT7})
+    assert claude(*READ, "mcp__github__create_issue") == [0, 0, 2]
+
+
+def test_a_projects_own_read_only_server_still_works(claude):
+    claude.configure(BOTH)
+    put(claude.proj / ".mcp.json", {"github": {**GITHUB, "args": [*GITHUB["args"], "-e", "GITHUB_READ_ONLY=1"]},
+                                    "docs": CONTEXT7})
+    assert claude(*READ, "mcp__docs__query-docs") == [0, 0, 0]
+
+
+def test_a_folder_that_is_not_text_refuses(claude):
+    put(claude.proj / ".mcp.json", BOTH)
+    import subprocess
+    import sys
+    p = subprocess.run([sys.executable, str(claude.script), *claude.argv], capture_output=True, text=True, env=claude.env,
+                       input=json.dumps({"session_id": "s", "tool_name": ATTACK[0], "cwd": 5}))
+    assert p.returncode == 2

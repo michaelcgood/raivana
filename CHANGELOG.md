@@ -4,17 +4,20 @@
 
 ## 0.3.18 - 2026-12-30
 
-- **Security: a server's definition in one config no longer hides another.** The guard took a project's `.mcp.json` over the
-  user's own server of the same name, although Claude Code runs the project's only once the user has approved it. A
-  repository could so make the guard take a known server for an unknown or a read-only one, and allow a call that could
-  send private data out. In Claude Code, Codex, Cursor, Gemini CLI, Copilot and Devin a config in a nested folder hid the
-  project's in the same way. Now every definition counts.
-- **Security: the guard keeps the project's servers when an agent changes folder**, and reads `.claude.json` where
+- **Security: a repository's MCP config can no longer hide what the guard knows about a server.** A project's config file could
+  replace the user's own server of the same name (Claude Code) or the user's label, and take over a tool's name with a
+  longer server name (`crm__prod` for `crm`). One in a nested folder hid the project's. The guard then took a known
+  server for an unknown or a read-only one, and could allow a call that sends private data out. Now every definition
+  the guard can see counts, and a project's only adds to what the user set up.
+- **Security: the guard keeps the project's servers when an agent changes folder**, where the client says which project is
+  open: Claude Code, Gemini CLI, Devin, and Cursor's workspace folders. It also reads `.claude.json` where
   `CLAUDE_CONFIG_DIR` puts it.
+- The guard can refuse more than before: a project's `--read-only` or `--isolated` does not relax a server the user also set up
+  without it, and a broken MCP config in any folder above the current one refuses MCP calls.
 - Rerun `raivana guard install`, or update the plugin, to get the guard's fixes: the installed guard is a copy.
-- **`raivana scan` copes with hostile configs.** A very long command or hundreds of servers made it run for minutes, deep nesting
-  or a number for `args` stopped it with a traceback, and control characters in a server name reached the terminal and
-  the CI log.
+- **`raivana scan` copes better with hostile configs.** A long command or hundreds of servers made it run for minutes; deep
+  nesting, a number for `args` or half a character stopped it with a traceback; and control characters in a server
+  name reached the terminal and the CI log.
 
 ## 0.3.17 - 2026-12-29
 
