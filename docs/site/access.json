@@ -2009,14 +2009,14 @@
  {
   "title": "NetBox",
   "server": "netboxlabs/netbox-mcp-server",
-  "commit": "515a8e5f7be81db5a439d43cafdccdff2970495a",
-  "commit_date": "2026-12-29",
+  "commit": "8b614acf6ff10b35413b6be566fb419f04396fc9",
+  "commit_date": "2026-12-30",
   "read_on": "2026-12-30",
   "facts": {
    "readonly": {
     "answer": "yes",
-    "note": "It has only read tools",
-    "evidence": "https://github.com/netboxlabs/netbox-mcp-server/blob/515a8e5f7be81db5a439d43cafdccdff2970495a/README.md#L10"
+    "note": "On by default; `ENABLE_WRITE_TOOLS=true` adds a tool that changes data",
+    "evidence": "https://github.com/netboxlabs/netbox-mcp-server/blob/8b614acf6ff10b35413b6be566fb419f04396fc9/src/netbox_mcp_server/config.py#L78"
    },
    "tools": {
     "answer": "no",
@@ -2025,16 +2025,17 @@
    "network": {
     "answer": "yes",
     "note": "127.0.0.1",
-    "evidence": "https://github.com/netboxlabs/netbox-mcp-server/blob/515a8e5f7be81db5a439d43cafdccdff2970495a/src/netbox_mcp_server/config.py#L52"
+    "evidence": "https://github.com/netboxlabs/netbox-mcp-server/blob/8b614acf6ff10b35413b6be566fb419f04396fc9/src/netbox_mcp_server/config.py#L52"
    },
    "login": {
     "answer": "no",
-    "note": "Needs `MCP_AUTH_TOKEN` or `TOKEN_PASSTHROUGH=true`",
-    "evidence": "https://github.com/netboxlabs/netbox-mcp-server/blob/515a8e5f7be81db5a439d43cafdccdff2970495a/README.md#L190"
+    "note": "Needs `MCP_AUTH_TOKEN` or `TOKEN_PASSTHROUGH=true`; with write tools on, it won't start without one",
+    "evidence": "https://github.com/netboxlabs/netbox-mcp-server/blob/8b614acf6ff10b35413b6be566fb419f04396fc9/README.md#L232"
    },
    "confirm": {
-    "answer": "no",
-    "note": "None found"
+    "answer": "yes",
+    "note": "Before every change; it refuses if your AI app can't ask you",
+    "evidence": "https://github.com/netboxlabs/netbox-mcp-server/blob/8b614acf6ff10b35413b6be566fb419f04396fc9/src/netbox_mcp_server/server.py#L982"
    }
   },
   "owner_checked": null

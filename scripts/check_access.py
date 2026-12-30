@@ -1,6 +1,8 @@
 """Which access-control entries need another reading? Report only: it changes nothing.
 
-    python scripts/check_access.py
+    python scripts/check_access.py [--json FILE]
+
+--json also writes {title: [questions]} for scripts/build_site.py, which shows a notice on those entries.
 
 For each cited line in docs/site/access.json, fetches the file from the server's default branch today and looks for the
 same line. A line that is gone does not mean the answer is wrong, only that a person should read it again. A line that
@@ -9,9 +11,11 @@ is still there does not prove the answer: a new setting elsewhere can change it.
 
 from __future__ import annotations
 
+import argparse
 import json
 import re
 import sys
+import time
 import urllib.error
 import urllib.request
 from collections.abc import Callable
@@ -24,13 +28,17 @@ CITED = re.compile(r"https://github\.com/([^/]+/[^/]+)/blob/([0-9a-f]{40})/([^#]
 
 def fetch(url: str) -> str | None:
     """The file, or None if it no longer exists. Any other failure is raised, so an outage can't look like a change."""
-    try:
-        with urllib.request.urlopen(url, timeout=30) as reply:  # noqa: S310 - always https://raw.githubusercontent.com
-            return reply.read().decode("utf-8", "replace")
-    except urllib.error.HTTPError as err:
-        if err.code == 404:
-            return None
-        raise
+    for wait in (2, 8, None):  # GitHub limits shared addresses for short periods
+        try:
+            with urllib.request.urlopen(url, timeout=30) as reply:  # noqa: S310 - always https://raw.githubusercontent.com
+                return reply.read().decode("utf-8", "replace")
+        except OSError as err:
+            if isinstance(err, urllib.error.HTTPError) and err.code == 404:
+                return None
+            if wait is None:
+                raise
+            time.sleep(wait)
+    raise AssertionError("unreachable")
 
 
 def changed(entry: dict, get: Callable[[str], str | None] = fetch) -> list[str]:
@@ -51,6 +59,9 @@ def changed(entry: dict, get: Callable[[str], str | None] = fetch) -> list[str]:
 
 
 def main() -> int:
+    ap = argparse.ArgumentParser(description="Which access-control entries need another reading?")
+    ap.add_argument("--json", type=Path)
+    args = ap.parse_args()
     data = json.loads(DATA.read_text(encoding="utf-8"))
 
     def check(entry: dict) -> tuple[dict, list[str], str]:
@@ -68,6 +79,8 @@ def main() -> int:
         print(f"- {x['server']}: {', '.join(keys)}")
     for x, err in failed:
         print(f"- could not check {x['server']}: {err}")
+    if args.json and not failed:
+        args.json.write_text(json.dumps({x["title"]: [k.split(" ")[0] for k in keys] for x, keys in stale}), encoding="utf-8")
     return 1 if failed else 0
 
 

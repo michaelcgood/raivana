@@ -1,0 +1,27 @@
+name: We use Raivana
+description: Tell us how you use it. This helps us decide what to work on, because Raivana collects no usage data.
+title: "Using Raivana: "
+body:
+  - type: markdown
+    attributes:
+      value: "This issue is public. Leave out anything about your setup that you would not want others to read."
+  - type: input
+    id: who
+    attributes:
+      label: Who is using it?
+      placeholder: A company, project or just you
+    validations:
+      required: true
+  - type: textarea
+    id: how
+    attributes:
+      label: What do you use it for?
+      description: For example the scan in CI, or the guard on developers' machines. What would make it more useful?
+    validations:
+      required: true
+  - type: checkboxes
+    id: list
+    attributes:
+      label: May we name you?
+      options:
+        - label: Yes, you can list us publicly as a user, and I am allowed to agree to that
