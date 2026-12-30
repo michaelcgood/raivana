@@ -36,7 +36,7 @@ uvx raivana scan
 ```
 
 
-Or `npx raivana scan` (needs uv or pipx), or `brew install michaelcgood/tap/raivana`, or `pip install raivana` and then `raivana scan` (Python 3.10 or later),
+Or `npx raivana scan` (needs uv or pipx), or `brew install michaelcgood/tap/raivana`, or `mise use pipx:raivana`, or `pip install raivana` and then `raivana scan` (Python 3.10 or later),
 or Docker: `docker run --rm -v "$PWD:/work" ghcr.io/michaelcgood/raivana scan /work`.
 
 To try it without installing anything, paste a config into the
@@ -405,6 +405,9 @@ governed centrally. The findings are yours either way.
 
 If raivana found a chain in your setup, a star helps other developers find
 it before their agent does.
+
+Raivana collects no usage data, so we only know you use it if you say so:
+[tell us](https://github.com/michaelcgood/raivana/issues/new?template=using-raivana.yml).
 
 ## Contributing
 

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import html
 import importlib.util
+import json
 import re
 import shutil
 from pathlib import Path
@@ -254,3 +255,31 @@ def test_access_check_reports_a_changed_line_and_not_an_outage():
 
     with pytest.raises(OSError):
         module.changed(entry, down)
+
+
+def test_the_paid_review_is_public_and_never_touches_the_database(site):
+    out, _ = site
+    page = (out / "review" / "index.html").read_text(encoding="utf-8")
+    assert "{{" not in page and "Nobody can pay to be listed" in page
+    assert re.findall(r'href="([^"]+)">Use the contact form', page) == ["https://vectoraccessgroup.com/#contact"]
+    assert "mailto:" not in page
+    assert 'href="review/index.html"' in (out / "index.html").read_text(encoding="utf-8")
+    assert "https://example.test/raivana/review/" in (out / "sitemap.xml").read_text(encoding="utf-8")
+    pages = list((out / "access").glob("*.html"))
+    assert len(pages) > 100 and all("Nobody can pay to be listed or to change an answer" in p.read_text(encoding="utf-8") for p in pages)
+
+
+def test_an_entry_whose_code_changed_says_so_and_loses_the_plain_owner_tag(tmp_path):
+    site = _build_site_module()
+    data = {x["title"]: x for x in json.loads((ROOT / "docs" / "site" / "access.json").read_text(encoding="utf-8"))}
+    owned = next(x for x in data.values() if x["owner_checked"])
+    other = next(x for x in data.values() if not x["owner_checked"])
+    site._access_pages(tmp_path, "https://example.test/", {owned["title"]: ["readonly"], other["title"]: ["login"]})
+    page = (tmp_path / "access" / f"{site._access_slug(owned)}.html").read_text(encoding="utf-8")
+    assert "The code has changed since we read it." in page and "different now for: Read-only" in page
+    assert "; code changed since</a>" in page and 'class="tag done"' not in page
+    badge = (tmp_path / "access" / "badge" / f"{site._access_slug(owned)}.svg").read_text(encoding="utf-8")
+    assert "; code changed since" in badge and "#14693b" not in badge
+    assert "Not yet checked by owner; code changed since we read it" in \
+        (tmp_path / "access" / f"{site._access_slug(other)}.html").read_text(encoding="utf-8")
+    assert sum("The code has changed" in p.read_text(encoding="utf-8") for p in (tmp_path / "access").glob("*.html")) == 2

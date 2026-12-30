@@ -39,6 +39,16 @@ Every release is built by GitHub Actions from a version tag, with no human handl
   gh attestation verify raivana-*.whl --repo michaelcgood/raivana
   ```
 
+- **The container image** `ghcr.io/michaelcgood/raivana` is signed with [cosign](https://docs.sigstore.dev/) (keyless) and
+  has the same kind of build provenance, in releases after 0.3.19:
+
+  ```bash
+  cosign verify ghcr.io/michaelcgood/raivana:latest \
+    --certificate-identity-regexp '^https://github\.com/michaelcgood/raivana/\.github/workflows/publish-distribution\.yml@refs/(tags/v[0-9.]+(rc[0-9]+)?|heads/main)$' \
+    --certificate-oidc-issuer https://token.actions.githubusercontent.com
+  gh attestation verify oci://ghcr.io/michaelcgood/raivana:latest --repo michaelcgood/raivana
+  ```
+
 - The wheel, sdist and SBOM are also attached to each [GitHub release](https://github.com/michaelcgood/raivana/releases).
 
 ## In scope

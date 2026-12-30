@@ -57,13 +57,16 @@ published. It waits for the version to appear on PyPI, then:
   offline (`doctor` plus the bank example `verify`), pushes per-arch tags,
   and publishes the multi-arch `ghcr.io/michaelcgood/raivana:<version>`
   and `:latest` manifest;
+- signs that manifest and each architecture's image with cosign (keyless), attests
+  its build provenance, and verifies the signature (`SECURITY.md` has the commands);
 - publishes the `npm/` wrapper (`npx raivana`), which runs the exact same
   PyPI version through `uvx` or `pipx`. Bump `npm/package.json` with every
   release, alongside the version files above; the workflow fails if it does
   not match the release version.
 
 A manual run (*Actions > Publish distribution > Run workflow*) backfills an
-existing PyPI version, e.g. 0.3.16, without a new tag.
+existing PyPI version, e.g. 0.3.16, without a new tag. It builds the image from
+that version's tag, and also moves `:latest` to it.
 
 ### One-time setup (maintainer)
 

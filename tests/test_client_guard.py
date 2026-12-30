@@ -329,7 +329,8 @@ def test_gemini_extension_at_the_repository_root():
     assert group["matcher"] == "mcp_.*" and hook["type"] == "command"
     command = hook["command"].replace("${extensionPath}", str(ROOT)).replace("${/}", "/")
     assert "--client gemini" in command
-    assert (ROOT / command.split('"')[1]).is_file()
+    (script,) = [part for part in command.split('"') if part.endswith("raivana_guard.py")]
+    assert (ROOT / script).is_file()
     import tomllib
 
     scan = tomllib.loads((ROOT / "commands" / "raivana" / "scan.toml").read_text(encoding="utf-8"))
