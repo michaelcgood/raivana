@@ -89,6 +89,16 @@ def test_a_python_that_can_read_codex_settings_comes_first(tmp_path, path, monke
     assert hooks.python_command() == str(old)
 
 
+@posix
+def test_python_3_10_names_the_environments_own_copy_as_its_base(tmp_path, path, monkeypatch):
+    env, root = environment(tmp_path / "env"), tmp_path / "uv" / "cpython-3.10.22-linux-x86_64-gnu"
+    path(env.parent)
+    base = python_at(root / "bin", "3 10")
+    monkeypatch.setattr(sys, "_base_executable", str(env), raising=False)
+    monkeypatch.setattr(sys, "base_prefix", str(root))
+    assert hooks.python_command() == str(base)
+
+
 def test_the_nix_store_and_environments_are_short_lived(tmp_path):
     assert hooks.short_lived("/nix/store/abc-python3-3.12/bin/python3") == (os.name != "nt")
     assert not hooks.short_lived("/run/current-system/sw/bin/python3")

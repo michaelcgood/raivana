@@ -235,6 +235,11 @@ def _version(python: str) -> tuple[int, int] | None:
 def _base_python() -> str:
     """The interpreter the current virtual environment was made from."""
     base = getattr(sys, "_base_executable", None) or sys.executable
+    if short_lived(base):  # Python 3.10 names the environment's own copy
+        root = sys.base_prefix
+        named = [os.path.join(root, "bin", f"python{sys.version_info[0]}.{sys.version_info[1]}"),
+                 os.path.join(root, "bin", "python3"), os.path.join(root, "python.exe")]
+        base = next((p for p in named if os.path.isfile(p)), base)
     # uv keeps cpython-3.13.5-<platform> and a cpython-3.13-<platform> link that survives patch updates
     lasting = re.sub(r"(cpython-\d+\.\d+)\.\d+(?=-)", r"\1", base)
     return lasting if os.path.isfile(lasting) else base
