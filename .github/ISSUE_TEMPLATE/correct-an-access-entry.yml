@@ -1,0 +1,28 @@
+name: Correct an access-control entry
+description: Something in the MCP server access-control database is wrong or out of date. Owners can confirm an entry here too.
+title: "Access entry: "
+labels: ["access-database"]
+body:
+  - type: input
+    id: server
+    attributes:
+      label: Server
+      placeholder: owner/repository
+    validations:
+      required: true
+  - type: textarea
+    id: change
+    attributes:
+      label: What should change?
+      description: Name the fact, the right answer, and a link to the code or documentation. If you maintain the server and everything is right, say so.
+    validations:
+      required: true
+  - type: checkboxes
+    id: role
+    attributes:
+      label: Your role
+      options:
+        - label: I maintain this server
+  - type: markdown
+    attributes:
+      value: "Please don't report a vulnerability here. Use the server project's private security channel."

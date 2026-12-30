@@ -56,7 +56,7 @@ footer{background:var(--blue);color:#dbe5ff;padding-block:36px;font-size:16px}fo
 <body>
 <header><div class="in">
 <nav aria-label="Main"><a class="name" href="{{repo}}"><svg viewBox="92 78 216 244" aria-hidden="true" fill="none" stroke="#fff" stroke-width="17" stroke-linejoin="round" stroke-linecap="round"><path d="M200 92C168 108 136 114 112 116c-8 1-12 6-11 14 1 98 33 146 99 178 66-32 98-80 99-178 1-8-3-13-11-14-24-2-56-8-88-24Z"/><path d="M161 146v78M161 146l42 40-42 38M203 186l40-14" stroke-width="10"/><path d="M262 135v74" stroke-width="12"/><g fill="#fff" stroke="none"><circle cx="161" cy="146" r="18"/><circle cx="161" cy="224" r="18"/><circle cx="204" cy="186" r="17"/><path d="M233 158l20 11-14 19z"/></g></svg>raivana</a>
-<a href="#how">How it works</a><a href="#attacks">Attacks</a><a href="servers/index.html">Servers</a><a href="{{repo}}/blob/main/docs/guide.md">Docs</a><a href="{{repo}}">GitHub</a></nav>
+<a href="#how">How it works</a><a href="#attacks">Attacks</a><a href="servers/index.html">Servers</a><a href="access/index.html">Access controls</a><a href="{{repo}}/blob/main/docs/guide.md">Docs</a><a href="{{repo}}">GitHub</a></nav>
 <div class="hero"><div>
 <h1>Stop a hijacked AI agent from leaking your data</h1>
 <p>Once an agent has read private data and text from an outsider, Raivana refuses the next tool call that could send data out.</p>
@@ -93,7 +93,7 @@ footer{background:var(--blue);color:#dbe5ff;padding-block:36px;font-size:16px}fo
 <p>Raivana is made by Michael Good and Benjamin Coffinberger, the inventors of <a href="https://patents.google.com/patent/US10606957B1/en">US patent 10,606,957</a> on turning written policy into access rules.</p>
 <p>It is open source under Apache 2.0, which <a href="{{repo}}/blob/main/PATENTS.md">includes a patent license</a>. Commercial support is available from <a href="https://vectoraccessgroup.com">Vector Access Group</a>.</p></div></div></section>
 </main>
-<footer><div class="in"><p class="links"><a href="{{repo}}#getting-started">Get started</a><a href="check/index.html">Browser check</a><a href="servers/index.html">Server catalog</a><a href="opa/index.html">OPA guide</a><a href="authzen/index.html">AuthZEN guide</a><a href="policies.html">Policy output and sample audit</a><a href="{{repo}}/blob/main/CHANGELOG.md">Changelog</a></p><p>Raivana is a trademark of its authors.</p></div></footer>
+<footer><div class="in"><p class="links"><a href="{{repo}}#getting-started">Get started</a><a href="check/index.html">Browser check</a><a href="servers/index.html">Server catalog</a><a href="access/index.html">Server access controls</a><a href="opa/index.html">OPA guide</a><a href="authzen/index.html">AuthZEN guide</a><a href="policies.html">Policy output and sample audit</a><a href="{{repo}}/blob/main/CHANGELOG.md">Changelog</a></p><p>Raivana is a trademark of its authors.</p></div></footer>
 <script>{const b=document.getElementById('copy');b.onclick=async()=>{try{await navigator.clipboard.writeText('uvx raivana scan');b.textContent='Copied'}catch{getSelection().selectAllChildren(document.getElementById('cmd'));b.textContent='Selected'}setTimeout(()=>b.textContent='Copy',1800)}}</script>
 </body>
 </html>

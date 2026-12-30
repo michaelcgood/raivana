@@ -22,6 +22,8 @@ or if the trifecta demo stops blocking the exfiltration.
                                          commands it shows, run with `--target rego`
       check/                             paste an MCP config, scanned in the browser by Pyodide with a wheel built
                                          from this commit (docs/site/check.html); nothing is uploaded
+      access/                            the access-control database (docs/site/access.json): a table, a page per server
+                                         and data.json
       authzen/                           the AuthZEN guide (docs/site/authzen.html), filled with the responses of
                                          `raivana serve-authzen --engine rego` to examples/authzen/vectors; in
                                          authzen/files/, the vectors, their request bodies and the Rego
@@ -507,7 +509,114 @@ def _verdict(m) -> tuple[str, str]:
     return "needs another server", f"Risky once the same agent also has {need}."
 
 
-def _server_pages(out: Path, site_url: str) -> list[str]:
+ACCESS_PAGE = ROOT / "docs" / "site" / "access.html"
+ACCESS_DATA = ROOT / "docs" / "site" / "access.json"
+# key, column, question on the server's page, what the number at the top counts
+ACCESS_FACTS = (
+    ("readonly", "Read-only switch", "Can you turn off every tool that changes data?", "have a read-only switch"),
+    ("tools", "Choose tools", "Can you choose which tools the agent gets?", "let you choose the tools"),
+    ("network", "Local-only by default", "Over HTTP, does it accept only this machine unless you change it?",
+     "accept only the local machine by default"),
+    ("login", "Login by default", "Over HTTP, does it refuse callers who haven't signed in?", "require a login by default"),
+    ("confirm", "Asks first", "Does it ask a person before it changes something?", "ask a person before key actions"),
+)
+ACCESS_WORDS = {"yes": "Yes", "partly": "Partly", "no": "No", "hosted": "Hosted", "n/a": "No network"}
+
+
+def _access_slug(entry: dict) -> str:
+    return re.sub(r"[^a-z0-9]+", "-", entry["server"].lower()).strip("-")
+
+
+def _access_pages(out: Path, site_url: str) -> list[str]:
+    """The access-control database: one table, one page per server and the data itself, all from docs/site/access.json."""
+    e, folder = html.escape, out / "access"
+    folder.mkdir()
+    data = json.loads(ACCESS_DATA.read_text(encoding="utf-8"))
+    template = ACCESS_PAGE.read_text(encoding="utf-8")
+    form = f"{REPO_URL}/issues/new?template=correct-an-access-entry.yml"
+
+    def rich(text: str) -> str:
+        return re.sub(r"`([^`]+)`", r"<code>\1</code>", e(text))
+
+    def answer(fact: dict) -> str:
+        cls = fact["answer"] if fact["answer"] in ("yes", "partly", "no") else "na"
+        return f'<span class="{cls}">{ACCESS_WORDS[fact["answer"]]}</span>'
+
+    def tag(entry: dict) -> str:
+        """An owner's check needs a date and a public link, so nobody can be said to have checked without proof."""
+        check = entry["owner_checked"]
+        if check is None:
+            return '<span class="tag">Not yet checked by owner</span>'
+        return f'<a class="tag done" href="{e(check["link"])}">Checked by owner {e(check["date"])}</a>'
+
+    def write(name: str, **parts: str) -> None:
+        page = template
+        parts = {"canonical": e(f"{site_url}access/{name}"), "site": e(SITE_URL), "access": "", "repo": REPO_URL,
+                 "correct": e(form), "script": "", **parts}
+        for key, value in parts.items():
+            page = page.replace("{{" + key + "}}", value)
+        (folder / name).write_text(page, encoding="utf-8")
+
+    rows, names = "", []
+    for x in data:
+        slug = _access_slug(x)
+        names.append(slug)
+        facts = x["facts"]
+        attrs = "".join(f' data-{k}="{e(facts[k]["answer"])}"' for k, *_ in ACCESS_FACTS)
+        rows += (f'<tr data-name="{e((x["title"] + " " + x["server"]).lower())}" data-owner="{"yes" if x["owner_checked"] else "no"}"{attrs}>'
+                 f'<th scope="row"><a href="{slug}.html">{e(x["title"])}</a><small>{e(x["server"])}</small></th>'
+                 + "".join(f'<td data-l="{label}">{answer(facts[k])}</td>' for k, label, *_ in ACCESS_FACTS)
+                 + f"<td>{tag(x)}</td></tr>")
+        body = ""
+        for k, _, question, _ in ACCESS_FACTS:
+            f = facts[k]
+            proof = f'<small><a href="{e(f["evidence"])}">See the source</a></small>' if "evidence" in f else ""
+            body += f'<div class="fact"><h3>{question}</h3><p>{answer(f)}</p><div><p>{rich(f["note"])}</p>{proof}</div></div>'
+        docs = any("evidence" in f and not f["evidence"].startswith("https://github.com/") for f in facts.values())
+        source = "source and the vendor&rsquo;s documentation" if docs else "source"
+        commit = f"https://github.com/{x['server']}/tree/{x['commit']}"
+        report = f"{form}&title={x['server'].replace('/', '%2F')}&server={x['server'].replace('/', '%2F')}"
+        body += (f'<h2>How we know</h2><p>Read on {e(x["read_on"])} from <a href="{e(commit)}">the code of {e(x["commit_date"])}</a>. '
+                 f"We read the {source}; we did not run the server. &ldquo;None found&rdquo; means we looked and did not find it.</p>"
+                 '<p>A &ldquo;No&rdquo; is not a vulnerability. Many projects document the choice, and a restricted account at the '
+                 f'service itself can matter more.</p><h2>Do you maintain this server?</h2><p><a href="{e(report)}">Confirm or correct '
+                 "this entry</a>. We add the owner tag with a link to your answer.</p>")
+        write(f"{slug}.html", title=e(f"{x['title']} MCP server: access controls"),
+              desc=e(f"Read-only mode, tool selection, network defaults, login and confirmation in {x['server']}, with sources."),
+              head=f'<h1>{e(x["title"])}: what you can lock down</h1><p><a href="https://github.com/{e(x["server"])}">{e(x["server"])}</a></p>{tag(x)}',
+              body=body, correct=e(report))
+    if len(set(names)) != len(names):
+        raise SystemExit("two access entries have the same page name")
+    counts = "".join(f'<div><b>{sum(x["facts"][k]["answer"] == "yes" for x in data)}</b><span>{words}</span></div>'
+                     for k, *_, words in ACCESS_FACTS)
+    options = "".join(f'<label>{label}<select id="f-{k}" data-k="{k}"><option value="">Any</option><option value="yes">Yes</option>'
+                      '<option value="partly">Partly</option><option value="no">No</option></select></label>'
+                      for k, label, *_ in ACCESS_FACTS)
+    checked = sum(x["owner_checked"] is not None for x in data)
+    write("index.html", title=f"MCP server access controls: {len(data)} servers compared",
+          desc="Which MCP servers have a read-only mode, tool selection, safe network defaults, login and confirmation. Every answer links to its source.",
+          head=(f"<h1>What {len(data)} MCP servers let you lock down</h1><p>Read from each project&rsquo;s source or documentation. Open a server to "
+                f'see the setting to use and the line of code or documentation behind each answer.</p><div class="sum">{counts}</div>'),
+          body=(f'<form id="filters"><label class="wide">Find a server<input id="q" type="search" placeholder="GitHub, Postgres, Slack"></label>{options}'
+                '<label>Owner check<select id="f-owner" data-k="owner"><option value="">Any</option><option value="yes">Checked</option>'
+                '<option value="no">Not yet</option></select></label><button type="reset">Clear</button></form>'
+                f'<p id="count" role="status">{len(data)} servers, {checked} checked by their owner</p>'
+                '<table class="list"><thead><tr><th>Server</th>' + "".join(f"<th>{label}</th>" for _, label, *_ in ACCESS_FACTS)
+                + f'<th>Owner check</th></tr></thead><tbody>{rows}</tbody></table>'
+                "<h2>How to read this</h2><p>A &ldquo;No&rdquo; is not a vulnerability. Many projects document the choice, and a restricted "
+                "account at the service itself can matter more. &ldquo;Hosted&rdquo; means the vendor runs it; &ldquo;No network&rdquo; means it runs "
+                "only as a local program.</p><p>We publish an entry once we have read it against the source twice. The owner&rsquo;s check comes after, "
+                'and the tag shows whether it has. <a href="data.json">Download the data</a> (JSON).</p>'),
+          script=("<script>{const f=document.getElementById('filters'),q=document.getElementById('q'),s=[...f.querySelectorAll('select')],"
+                  "r=[...document.querySelectorAll('.list tbody tr')],c=document.getElementById('count'),all=c.textContent;"
+                  "const run=()=>{let n=0;for(const x of r){const ok=x.dataset.name.includes(q.value.trim().toLowerCase())&&s.every(e=>!e.value||x.dataset[e.dataset.k]===e.value);"
+                  "x.hidden=!ok;n+=ok}c.textContent=n===r.length?all:n?`${n} of ${r.length} servers`:'No server matches. Clear a filter to see more.'};"
+                  "f.addEventListener('input',run);f.addEventListener('submit',e=>e.preventDefault());f.addEventListener('reset',()=>setTimeout(run));run()}</script>"))
+    shutil.copyfile(ACCESS_DATA, folder / "data.json")
+    return ["index.html", *(f"{n}.html" for n in names)]
+
+
+def _server_pages(out: Path, site_url: str, access: list[str]) -> list[str]:
     """A page per bundled capability manifest, and the catalog that lists them. Everything comes from the manifests."""
     from raivana.manifests import builtin_manifests
 
@@ -552,7 +661,8 @@ def _server_pages(out: Path, site_url: str) -> list[str]:
         _page(f"MCP server security catalog: {len(rows)} servers, tool by tool",
               "Which MCP servers read private data, take in untrusted input, or can send data out, tool by tool.",
               header, body), encoding="utf-8")
-    urls = ["", "policies.html", "check/index.html", "servers/index.html", "opa/index.html", "authzen/index.html", *(f"servers/{n}.html" for n in names)]
+    urls = ["", "policies.html", "check/index.html", "servers/index.html", "opa/index.html", "authzen/index.html", *(f"servers/{n}.html" for n in names),
+            *(f"access/{n}" for n in access)]
     (out / "sitemap.xml").write_text(
         '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
         + "".join(f"<url><loc>{e(site_url + u)}</loc></url>\n" for u in urls) + "</urlset>\n", encoding="utf-8")
@@ -622,7 +732,7 @@ def build(out: Path, pdf: bool = False, site_url: str = SITE_URL) -> dict:
     sys.path.insert(0, str(ROOT / "src"))
     _opa_guide(out, site_url)
     _authzen_guide(out)
-    _server_pages(out, site_url)
+    _server_pages(out, site_url, _access_pages(out, site_url))
     _check_page(out)
     snippet, snippet_ir = _snippet(out)
     trace = _hero_trace(out, snippet_ir, snippet)
@@ -651,7 +761,7 @@ def build(out: Path, pdf: bool = False, site_url: str = SITE_URL) -> dict:
     shutil.copyfile(LOGO, out / "raivana-logo.png")
     (out / "index.html").write_text(_home(site_url), encoding="utf-8")
     for page in [out / "index.html", out / "policies.html", out / "check" / "index.html", out / "opa" / "index.html", out / "authzen" / "index.html",
-                 *(out / "servers").glob("*.html"), *out.rglob("*.rego.html")]:
+                 *(out / "servers").glob("*.html"), *(out / "access").glob("*.html"), *out.rglob("*.rego.html")]:
         missing = [h for h in re.findall(r'(?:href|src)="([^"#:]+)(?:#[^"]*)?"', page.read_text(encoding="utf-8"))
                    if not (page.parent / html.unescape(h)).is_file()]
         if missing:
