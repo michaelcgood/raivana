@@ -118,6 +118,17 @@ def legs_for(tool, arguments=None, cwd=None):
         if STRICT and findings and server not in CONFIGURED and name not in listed and other_server(server, name):
             return None, None, other_server(server, name)
         return (sorted(all_legs), "+".join(dict.fromkeys(findings)), hint) if findings else (None, None, server)
+    if tool in RESOURCE_READS["claude"]:
+        server = resource_server(arguments)
+        specs = [x for s in TABLE if tool_prefix(s) == server
+                 for x in (TABLE[s] if isinstance(TABLE[s], list) else [TABLE[s]])]
+        if not specs or (STRICT and server in UNKNOWN):
+            return None, None, server
+        legs = {x for spec in specs for x in tool_legs(spec["tools"], spec["default"], None)}
+        if untrusted_folders() and any(spec.get("file_reads") for spec in specs):  # it may be a file in one of them
+            legs.add("U")
+        return (sorted(legs), "+".join(dict.fromkeys(spec["finding"] for spec in specs)),
+                next((spec["hint"] for spec in specs if spec.get("hint")), ""))
     if BUILTINS is None:
         return builtin_legs(tool, arguments, cwd or os.getcwd()), "untrusted-folders", ""
     if tool in BUILTINS:
@@ -137,7 +148,7 @@ __RESOLVE__    legs, finding, hint = legs_for(tool, data.get("tool_input"), data
     session = str(data.get("session_id") or "")
     if legs is not None:
         reason = decide(session, data.get("cwd"), tool, legs, finding, hint, data.get("transcript_path"))
-    elif tool.startswith("mcp__"):
+    elif tool.startswith("mcp__") or (tool in RESOURCE_READS["claude"] and USERS is not None):
         reason = refuse_unlabeled(session, data.get("cwd"), tool, hint)
     else:
         return 0  # not a tool this hook governs
@@ -316,6 +327,7 @@ def uninstall(scope: str = "project", project_dir: str | Path | None = None,
 # on each call instead, from the MCP servers Claude Code loads for the call's working directory, matched against
 # the bundled capability manifests, plus the servers `raivana hook sync` classified (heuristics included).
 SYNCED_TABLE = Path("~/.raivana/claude-code-hook-table.json")
+# Claude Code searches for this pattern anywhere in the tool's name, so `Read` covers ReadMcpResourceTool too.
 PLUGIN_MATCHER = "mcp__.*|Read|NotebookRead|Grep|Glob|WebFetch"
 
 PLUGIN_DISCOVERY = r'''CATALOG = __CATALOG__
@@ -455,7 +467,7 @@ def render_plugin_hook() -> str:
                  .replace("__CATALOG__", json.dumps(plugin_catalog(), indent=1, sort_keys=True)))
     out = (HOOK_TEMPLATE.replace("TABLE = __TABLE__\n", discovery)
            .replace("__STATE__", _hook_runtime.section("state"))
-           .replace("__RESOLVE__", "    global TABLE, STRICT, CONFIGURED, UNKNOWN, USERS\n    if tool.startswith(\"mcp__\"):  # a broken MCP config must not refuse other tools\n"
+           .replace("__RESOLVE__", "    global TABLE, STRICT, CONFIGURED, UNKNOWN, USERS\n    if tool.startswith(\"mcp__\") or tool in RESOURCE_READS[\"claude\"]:  # a broken MCP config must not refuse other tools\n"
                     "        TABLE, CONFIGURED, UNKNOWN, USERS = resolve_table(data)\n"
                     "        STRICT = server_settings()[\"strict\"]\n")
            .replace("__FORMAT__", json.dumps("exit2"))

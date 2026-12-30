@@ -1,6 +1,15 @@
 # Changelog
 
-## Unreleased
+## 0.3.19 - 2026-12-30
+
+- **Security: the guard counts MCP resources.** Claude Code, Codex and Gemini CLI read a server's resources with a tool of their
+  own, whose name does not contain the server's. The guard let those reads through without recording them, so private data
+  or outside content read that way did not count when a later call could send data out. A resource now counts as what
+  the server's reading tools bring in. Rerun `raivana guard install`, or update the plugin: Codex also needs the new hook
+  entry, and asks you to trust it. `raivana guard status` shows an entry that is out of date.
+- **Security: the guard knows Codex servers with a hyphen in their name.** Codex writes `corp-store` as `corp_store` in tool names,
+  so the guard took it for an unknown server. (On Python older than 3.11 the guard still cannot read Codex's config:
+  servers under names of your own need a label there.)
 
 ## 0.3.18 - 2026-12-30
 
