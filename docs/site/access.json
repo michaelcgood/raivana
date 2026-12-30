@@ -134,7 +134,7 @@
   "owner_checked": null
  },
  {
-  "title": "Auth0",
+  "title": "Auth0 (self-hosted)",
   "server": "auth0/auth0-mcp-server",
   "commit": "91dfd093ae33c902a52d1a5d3ce20e9ad6861131",
   "commit_date": "2026-12-22",
@@ -422,7 +422,7 @@
    "network": {
     "answer": "hosted",
     "note": "Hosted by the vendor, or a local program",
-    "evidence": "https://github.com/browserstack/mcp-server/blob/f682a63e1947344e7b682a30006d844c8cf48afa/src/index.ts#L34"
+    "evidence": "https://github.com/browserstack/mcp-server/blob/f682a63e1947344e7b682a30006d844c8cf48afa/llms-install.md#L18"
    },
    "login": {
     "answer": "yes",
@@ -431,8 +431,8 @@
    },
    "confirm": {
     "answer": "partly",
-    "note": "Its Ask BrowserStack tool asks before each change; the other tools don't ask",
-    "evidence": "https://github.com/browserstack/mcp-server/blob/f682a63e1947344e7b682a30006d844c8cf48afa/src/tools/ask-browserstack/relay.ts#L20"
+    "note": "Its Ask BrowserStack tool asks you if you set `ASK_BROWSERSTACK_RELAY_TRANSPORT=elicit`; by default the AI model passes on the approval. Other tools don't ask",
+    "evidence": "https://github.com/browserstack/mcp-server/blob/f682a63e1947344e7b682a30006d844c8cf48afa/src/tools/ask-browserstack/register.ts#L641"
    }
   },
   "owner_checked": null
@@ -484,8 +484,8 @@
     "evidence": "https://github.com/buildkite/buildkite-mcp-server/blob/0a59c8900c9703666b9e259d44753fcd8d36885a/pkg/server/handler.go#L49"
    },
    "tools": {
-    "answer": "yes",
-    "note": "`--enabled-toolsets`",
+    "answer": "partly",
+    "note": "By group, with `--enabled-toolsets`; over HTTP, a caller can change it with a request header",
     "evidence": "https://github.com/buildkite/buildkite-mcp-server/blob/0a59c8900c9703666b9e259d44753fcd8d36885a/internal/commands/http.go#L20"
    },
    "network": {
@@ -672,7 +672,7 @@
   "owner_checked": null
  },
  {
-  "title": "CrowdStrike Falcon",
+  "title": "CrowdStrike Falcon (falcon-mcp)",
   "server": "CrowdStrike/falcon-mcp",
   "commit": "fe115726933d90db10f3fd94823bdfc5afabf872",
   "commit_date": "2026-12-22",
@@ -854,8 +854,8 @@
     "note": "None found"
    },
    "tools": {
-    "answer": "yes",
-    "note": "`--services`",
+    "answer": "partly",
+    "note": "By DigitalOcean service, with `--services`",
     "evidence": "https://github.com/digitalocean-labs/mcp-digitalocean/blob/6910b9aad93f15e9cc5aeec20cd312b6c1c90807/cmd/mcp-digitalocean/main.go#L143"
    },
    "network": {
@@ -1157,7 +1157,7 @@
    "network": {
     "answer": "hosted",
     "note": "Hosted by the vendor, or a local program",
-    "evidence": "https://github.com/freee/freee-mcp/blob/9a918a0749206d6c124d4815c4aaa879cf4a0830/src/mcp/handlers.ts#L42"
+    "evidence": "https://github.com/freee/freee-mcp/blob/9a918a0749206d6c124d4815c4aaa879cf4a0830/README.md#L63"
    },
    "login": {
     "answer": "yes",
@@ -1555,13 +1555,13 @@
     "evidence": "https://github.com/harness/mcp-server/blob/7e629682f1f13bcbace13071c6aca4a9e5b0cd8d/README.md#L645"
    },
    "tools": {
-    "answer": "yes",
-    "note": "`HARNESS_TOOLSETS`",
+    "answer": "partly",
+    "note": "By group, with `HARNESS_TOOLSETS`",
     "evidence": "https://github.com/harness/mcp-server/blob/7e629682f1f13bcbace13071c6aca4a9e5b0cd8d/README.md#L644"
    },
    "network": {
     "answer": "partly",
-    "note": "127.0.0.1 in the program; the Docker image listens on 0.0.0.0",
+    "note": "127.0.0.1 in the program; the Docker image listens on 0.0.0.0. Harness can also host it, if it turns that on for your account",
     "evidence": "https://github.com/harness/mcp-server/blob/7e629682f1f13bcbace13071c6aca4a9e5b0cd8d/Dockerfile#L79"
    },
    "login": {
@@ -1594,7 +1594,7 @@
    },
    "network": {
     "answer": "yes",
-    "note": "127.0.0.1; any other address needs TLS",
+    "note": "127.0.0.1",
     "evidence": "https://github.com/hashicorp/vault-mcp-server/blob/b959216ea5f0fb13962478ac45d40ccf28625a11/cmd/vault-mcp-server/main.go#L30"
    },
    "login": {
@@ -2327,7 +2327,7 @@
    "network": {
     "answer": "hosted",
     "note": "Hosted by the vendor, or a local program",
-    "evidence": "https://github.com/mondaycom/mcp/blob/5b692dfa9a77cb331186e9b65d2c889cd45dfc7d/packages/monday-api-mcp/src/index.ts#L24"
+    "evidence": "https://github.com/mondaycom/mcp/blob/5b692dfa9a77cb331186e9b65d2c889cd45dfc7d/README.md#L74"
    },
    "login": {
     "answer": "yes",
@@ -2562,7 +2562,7 @@
    "network": {
     "answer": "hosted",
     "note": "Hosted by the vendor, or a local program",
-    "evidence": "https://github.com/netlify/netlify-mcp/blob/2cc532c0fa3b91b8848a58f11c8614f9e1f3f7f4/netlify-mcp.ts#L82"
+    "evidence": "https://github.com/netlify/netlify-mcp/blob/2cc532c0fa3b91b8848a58f11c8614f9e1f3f7f4/README.md#L131"
    },
    "login": {
     "answer": "yes",
@@ -2739,8 +2739,8 @@
     "evidence": "https://github.com/okta/okta-mcp-server/blob/73a158f13927d4513b35dee128120121600ba43b/src/okta_mcp_server/server.py#L165"
    },
    "confirm": {
-    "answer": "yes",
-    "note": "Before deletions, deactivations and policy changes; it refuses if your AI app can't ask you",
+    "answer": "partly",
+    "note": "Before deletions and deactivations, and it refuses if your AI app can't ask you; other changes, including policy edits, don't ask",
     "evidence": "https://github.com/okta/okta-mcp-server/blob/73a158f13927d4513b35dee128120121600ba43b/README.md#L785"
    }
   },
