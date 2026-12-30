@@ -278,6 +278,8 @@ def test_an_entry_whose_code_changed_says_so_and_loses_the_plain_owner_tag(tmp_p
     page = (tmp_path / "access" / f"{site._access_slug(owned)}.html").read_text(encoding="utf-8")
     assert "The code has changed since we read it." in page and "different now for: Read-only" in page
     assert "; code changed since</a>" in page and 'class="tag done"' not in page
+    badge = (tmp_path / "access" / "badge" / f"{site._access_slug(owned)}.svg").read_text(encoding="utf-8")
+    assert "; code changed since" in badge and "#14693b" not in badge
     assert "Not yet checked by owner; code changed since we read it" in \
         (tmp_path / "access" / f"{site._access_slug(other)}.html").read_text(encoding="utf-8")
     assert sum("The code has changed" in p.read_text(encoding="utf-8") for p in (tmp_path / "access").glob("*.html")) == 2

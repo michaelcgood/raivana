@@ -560,13 +560,14 @@ def _access_csv(data: list[dict]) -> str:
     return text.getvalue()
 
 
-def _access_badge(date: str) -> str:
+def _access_badge(date: str, changed: bool = False) -> str:
     """Says who checked the entry and when. It must never read as a security rating."""
-    left, right = "MCP access controls", f"checked by owner {date}"
+    left, right = "MCP access controls", f"checked by owner {date}" + ("; code changed since" if changed else "")
+    color = "#5b6475" if changed else "#14693b"
     a, b = 7 * len(left) + 4, 7 * len(right) + 4
     label = html.escape(f"{left}: {right}")
     return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{a + b}" height="20" role="img" aria-label="{label}"><title>{label}</title>'
-            f'<rect width="{a + b}" height="20" rx="3" fill="#002d85"/><path d="M{a} 0h{b - 3}a3 3 0 0 1 3 3v14a3 3 0 0 1-3 3H{a}z" fill="#14693b"/>'
+            f'<rect width="{a + b}" height="20" rx="3" fill="#002d85"/><path d="M{a} 0h{b - 3}a3 3 0 0 1 3 3v14a3 3 0 0 1-3 3H{a}z" fill="{color}"/>'
             '<g fill="#fff" font-family="Verdana,Geneva,DejaVu Sans,sans-serif" font-size="11" text-anchor="middle">'
             f'<text x="{a / 2}" y="14" textLength="{a - 12}">{left}</text><text x="{a + b / 2}" y="14" textLength="{b - 12}">{right}</text></g></svg>\n')
 
@@ -631,7 +632,7 @@ def _access_pages(out: Path, site_url: str, changed: dict[str, list[str]] | None
         badge = ""
         if x["owner_checked"]:
             (folder / "badge").mkdir(exist_ok=True)
-            (folder / "badge" / f"{slug}.svg").write_text(_access_badge(x["owner_checked"]["date"]), encoding="utf-8")
+            (folder / "badge" / f"{slug}.svg").write_text(_access_badge(x["owner_checked"]["date"], x["title"] in changed), encoding="utf-8")
             image, page = f"{site_url}access/badge/{slug}.svg", f"{site_url}access/{slug}.html"
             badge = (f'<p>A badge for your README, free. It says you checked this entry, not that the server is secure.</p><p><img src="badge/{slug}.svg" '
                      f'alt="MCP access controls: checked by owner" height="20"></p><pre>{e(f"[![MCP access controls: checked by owner]({image})]({page})")}</pre>')
@@ -706,6 +707,8 @@ def _access_pages(out: Path, site_url: str, changed: dict[str, list[str]] | None
                 "<li>We read the source or the vendor&rsquo;s documentation, twice. We did not run the servers.</li>"
                 f"<li>Owners have confirmed {checked} of the {len(data)} entries so far.</li>"
                 "<li>Some AI apps ask a person themselves before a tool runs. We count only what the server does, and some servers can ask only if the app supports it.</li>"
+                "<li>Every week we compare the lines we cite with the current code, and an entry says so if one has changed. That can miss a new setting or tool "
+                "added elsewhere, and we do not check vendor documentation this way.</li>"
                 "<li>A &ldquo;No&rdquo; is not a vulnerability. Many projects document the choice.</li></ul>" + cite))
     write("index.html", title=f"MCP server access controls: {len(data)} servers compared",
           desc="Which MCP servers have a read-only mode, tool selection, safe network defaults, login and confirmation. Every answer links to its source.",
