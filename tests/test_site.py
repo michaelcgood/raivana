@@ -152,3 +152,25 @@ def test_homepage_shows_the_guards_own_decisions(site):
     assert "policies.html" in links and all((out / link).is_file() for link in links)
     # nothing is loaded from another site
     assert not re.findall(r'<(?:script|img|iframe)[^>]+src="https?:|<link rel="(?:stylesheet|preconnect)', page)
+
+
+def test_access_database_shows_every_entry_with_its_source_and_owner_tag(site):
+    import json
+
+    out, _ = site
+    data = json.loads((ROOT / "docs" / "site" / "access.json").read_text(encoding="utf-8"))
+    index = (out / "access" / "index.html").read_text(encoding="utf-8")
+    assert index.count("<tr data-name=") == len(data) and "{{" not in index
+    for entry in data:
+        slug = re.sub(r"[^a-z0-9]+", "-", entry["server"].lower()).strip("-")
+        page = (out / "access" / f"{slug}.html").read_text(encoding="utf-8")
+        assert f'href="{slug}.html"' in index and "{{" not in page
+        assert ("Not yet checked by owner" in page) == (entry["owner_checked"] is None)
+        if entry["owner_checked"]:
+            assert entry["owner_checked"]["date"] and entry["owner_checked"]["link"].startswith("https://")
+        for fact in entry["facts"].values():
+            if "evidence" in fact:
+                assert html.escape(fact["evidence"]) in page
+            else:  # an answer without a source must say that nothing was found, or that the question doesn't apply
+                assert fact["answer"] == "hosted" or fact["note"].startswith("None found"), entry["server"]
+    assert "access/index.html" in (out / "sitemap.xml").read_text(encoding="utf-8")
