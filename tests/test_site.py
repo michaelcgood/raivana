@@ -230,7 +230,7 @@ def test_only_a_checked_entry_gets_a_badge(site):
         assert ("Add this badge to your README" in page) == bool(check)
         assert ("Copy the Markdown snippet below" in page) == bool(check)
         assert ("not a security certification" in page) == bool(check)
-        assert ("[![MCP access controls: checked by owner](" in page) == bool(check)         assert ("Add this badge to your README" in page) == bool(check)         assert ("Copy the Markdown snippet below" in page) == bool(check)         assert ("not a security certification" in page) == bool(check)         assert ("[![MCP access controls: checked by owner](" in page) == bool(check)  # never offered as a reward for confirming
+        assert ("[![MCP access controls: checked by owner](" in page) == bool(check)
         if check:
             assert f"checked by owner {check['date']}" in (out / "access" / "badge" / f"{slug}.svg").read_text(encoding="utf-8")
 
