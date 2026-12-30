@@ -1,7 +1,7 @@
 name: Manifest upstream check
 
 # Weekly report, on the run's summary page: which built-in capability manifests are behind the MCP server they
-# describe. It opens no issue or pull request and changes nothing. No upstream code is run.
+# describe, and which access-control entries cite a line that has changed. It opens no issue or pull request and changes nothing. No upstream code is run.
 on:
   schedule:
     - cron: "17 6 * * 1"
@@ -26,3 +26,6 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: python scripts/check_manifest_upstream.py | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Compare each cited line in the access-control database with the server's code today
+        if: always()
+        run: python scripts/check_access.py | tee -a "$GITHUB_STEP_SUMMARY"

@@ -36,8 +36,10 @@ on PATH, the build lints all of them and fails on any violation.
 from __future__ import annotations
 
 import argparse
+import csv
 import html
 import importlib.util
+import io
 import json
 import os
 import re
@@ -521,11 +523,51 @@ ACCESS_FACTS = (
     ("login", "Login by default", "Over HTTP, does it refuse callers who haven't signed in?", "require a login by default"),
     ("confirm", "Asks first", "Does it ask a person before it changes something?", "ask a person before key actions"),
 )
+# one page per question, for people who start from the control and not from a server: file name, title, introduction
+ACCESS_LISTS = {
+    "readonly": ("read-only-mode", "MCP servers with a read-only mode",
+                 "One setting turns off every tool that changes data. &ldquo;Partly&rdquo; means it leaves something out, or takes more than one setting."),
+    "tools": ("choose-tools", "MCP servers that let you choose the tools",
+              "You decide which tools the agent gets. &ldquo;Partly&rdquo; means only by group, or only some of them."),
+    "network": ("local-only-by-default", "MCP servers that accept only your own machine by default",
+                "Over HTTP, they refuse other computers until you change a setting. &ldquo;Partly&rdquo; often means the program does and its container setup does not."),
+    "login": ("login-by-default", "MCP servers that require a login by default",
+              "Over HTTP, they refuse callers who have not signed in. &ldquo;Partly&rdquo; means it depends on how you run it."),
+    "confirm": ("ask-first", "MCP servers that ask a person before acting",
+                "The server itself asks a person before it changes something. Your AI app may also ask, whatever the server does."),
+}
+ACCESS_REPORT = "state-of-mcp-access-control"
 ACCESS_WORDS = {"yes": "Yes", "partly": "Partly", "no": "No", "hosted": "Hosted", "n/a": "No network"}
 
 
 def _access_slug(entry: dict) -> str:
     return re.sub(r"[^a-z0-9]+", "-", entry["server"].lower()).strip("-")
+
+
+def _access_csv(data: list[dict]) -> str:
+    """The same data as data.json, one row per server, for a spreadsheet."""
+    text = io.StringIO()
+    rows = csv.writer(text, lineterminator="\n")
+    keys = [k for k, *_ in ACCESS_FACTS]
+    rows.writerow(["server", "title", "commit", "commit_date", "read_on", *(f"{k}{part}" for k in keys for part in ("", "_note", "_source")),
+                   "owner_checked_on", "owner_checked_link"])
+    for x in data:
+        check = x["owner_checked"] or {}
+        rows.writerow([x["server"], x["title"], x["commit"], x["commit_date"], x["read_on"],
+                       *(x["facts"][k].get(part, "") for k in keys for part in ("answer", "note", "evidence")),
+                       check.get("date", ""), check.get("link", "")])
+    return text.getvalue()
+
+
+def _access_badge(date: str) -> str:
+    """Says who checked the entry and when. It must never read as a security rating."""
+    left, right = "MCP access controls", f"checked by owner {date}"
+    a, b = 7 * len(left) + 4, 7 * len(right) + 4
+    label = html.escape(f"{left}: {right}")
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{a + b}" height="20" role="img" aria-label="{label}"><title>{label}</title>'
+            f'<rect width="{a + b}" height="20" rx="3" fill="#002d85"/><path d="M{a} 0h{b - 3}a3 3 0 0 1 3 3v14a3 3 0 0 1-3 3H{a}z" fill="#14693b"/>'
+            '<g fill="#fff" font-family="Verdana,Geneva,DejaVu Sans,sans-serif" font-size="11" text-anchor="middle">'
+            f'<text x="{a / 2}" y="14" textLength="{a - 12}">{left}</text><text x="{a + b / 2}" y="14" textLength="{b - 12}">{right}</text></g></svg>\n')
 
 
 def _access_pages(out: Path, site_url: str) -> list[str]:
@@ -577,11 +619,18 @@ def _access_pages(out: Path, site_url: str) -> list[str]:
         source = "source and the vendor&rsquo;s documentation" if docs else "source"
         commit = f"https://github.com/{x['server']}/tree/{x['commit']}"
         report = f"{form}&title={x['server'].replace('/', '%2F')}&server={x['server'].replace('/', '%2F')}"
+        badge = "<p>Once you confirm it, you also get a badge for your README.</p>"
+        if x["owner_checked"]:
+            (folder / "badge").mkdir(exist_ok=True)
+            (folder / "badge" / f"{slug}.svg").write_text(_access_badge(x["owner_checked"]["date"]), encoding="utf-8")
+            image, page = f"{site_url}access/badge/{slug}.svg", f"{site_url}access/{slug}.html"
+            badge = (f'<p>A badge for your README, free. It says you checked this entry, not that the server is secure.</p><p><img src="badge/{slug}.svg" '
+                     f'alt="MCP access controls: checked by owner" height="20"></p><pre>{e(f"[![MCP access controls: checked by owner]({image})]({page})")}</pre>')
         body += (f'<h2>How we know</h2><p>Read on {e(x["read_on"])} from <a href="{e(commit)}">the code of {e(x["commit_date"])}</a>. '
                  f"We read the {source}; we did not run the server. &ldquo;None found&rdquo; means we looked and did not find it.</p>"
                  '<p>A &ldquo;No&rdquo; is not a vulnerability. Many projects document the choice, and a restricted account at the '
                  f'service itself can matter more.</p><h2>Do you maintain this server?</h2><p><a href="{e(report)}">Confirm or correct '
-                 "this entry</a>. We add the owner tag with a link to your answer.</p>")
+                 f"this entry</a>. We add the owner tag with a link to your answer.</p>{badge}")
         write(f"{slug}.html", title=e(f"{x['title']} MCP server: access controls"),
               desc=e(f"Read-only mode, tool selection, network defaults, login and confirmation in {x['server']}, with sources."),
               head=f'<h1>{e(x["title"])}: what you can lock down</h1><p><a href="https://github.com/{e(x["server"])}">{e(x["server"])}</a></p>{tag(x)}',
@@ -594,10 +643,65 @@ def _access_pages(out: Path, site_url: str) -> list[str]:
                       '<option value="partly">Partly</option><option value="no">No</option></select></label>'
                       for k, label, *_ in ACCESS_FACTS)
     checked = sum(x["owner_checked"] is not None for x in data)
+    as_of = max([x["read_on"] for x in data] + [x["owner_checked"]["date"] for x in data if x["owner_checked"]])
+    lists = "".join(f'<li><a href="{ACCESS_LISTS[k][0]}.html">{ACCESS_LISTS[k][1]}</a></li>' for k, *_ in ACCESS_FACTS)
+    cite = (f'<h2 id="data">Use the data</h2><p>Download it as <a href="data.csv">CSV</a> or <a href="data.json">JSON</a>. It is free to reuse under the '
+            f'<a href="{REPO_URL}/blob/main/LICENSE">Apache License 2.0</a>. Please credit it and link back:</p>'
+            f'<pre>Good, M. Raivana MCP access-control database, {len(data)} servers, {as_of}. {site_url}access/</pre>')
+    about = json.dumps({
+        "@context": "https://schema.org", "@type": "Dataset", "name": "Raivana MCP access-control database",
+        "description": (f"Whether {len(data)} MCP servers have a read-only switch, tool selection, a local-only network default, a login by default and "
+                        "a confirmation step. Each entry names the commit it was read from, and answers link to their source."),
+        "url": f"{site_url}access/", "license": "https://www.apache.org/licenses/LICENSE-2.0", "isAccessibleForFree": True, "dateModified": as_of,
+        "creator": {"@type": "Person", "name": "Michael Good"},
+        "distribution": [{"@type": "DataDownload", "encodingFormat": kind, "contentUrl": f"{site_url}access/data.{ext}"}
+                         for kind, ext in (("text/csv", "csv"), ("application/json", "json"))]}).replace("<", "\\u003c")
+    about = f'<script type="application/ld+json">{about}</script>'
+
+    def having(key: str, *answers: str) -> list[dict]:
+        return [x for x in data if x["facts"][key]["answer"] in answers]
+
+    for k, label, *_ in ACCESS_FACTS:
+        name, title, intro = ACCESS_LISTS[k]
+        found = having(k, "yes") + having(k, "partly")
+        items = "".join(
+            f'<tr><th scope="row"><a href="{_access_slug(x)}.html">{e(x["title"])}</a><small>{e(x["server"])}</small></th><td data-l="{label}">{answer(x["facts"][k])}</td>'
+            f'<td>{rich(x["facts"][k]["note"])}'
+            + (f'<small><a href="{e(x["facts"][k]["evidence"])}">See the source</a></small>' if "evidence" in x["facts"][k] else "") + "</td></tr>"
+            for x in found)
+        rest = [f'{len(having(k, a))} {words}' for a, words in (("no", "say no"), ("hosted", "are run by the vendor"), ("n/a", "do not use the network"))
+                if having(k, a)]
+        write(f"{name}.html", title=title, desc=f"{len(having(k, 'yes'))} of {len(data)} MCP servers we read do, and {len(having(k, 'partly'))} partly do. The setting and the source for each.",
+              head=f"<h1>{title}</h1><p>{intro}</p>",
+              body=(f"<p>Of the {len(data)} servers we read, {len(having(k, 'yes'))} do this and {len(having(k, 'partly'))} partly do. Of the others, {', '.join(rest)}. "
+                    f'<a href="index.html">Compare all {len(data)}</a>.</p><table class="list"><thead><tr><th>Server</th><th>{label}</th><th>Details</th></tr></thead>'
+                    f"<tbody>{items}</tbody></table>"))
+    online = [x for x in data if x["facts"]["network"]["answer"] not in ("n/a", "hosted")]
+    bare = [x for x in data if all(x["facts"][k]["answer"] == "no" for k in ("readonly", "tools", "confirm"))]
+    table = "".join(f'<tr><th scope="row"><a href="{ACCESS_LISTS[k][0]}.html">{label}</a><small>{question}</small></th>'
+                    + "".join(f'<td data-l="{head}">{len(having(k, *a))}</td>' for head, a in
+                              (("Yes", ("yes",)), ("Partly", ("partly",)), ("No", ("no",)), ("Does not apply", ("n/a", "hosted")))) + "</tr>"
+                    for k, label, question, _ in ACCESS_FACTS)
+    ask, ro = len(having("confirm", "yes")), len(having("readonly", "yes"))
+    write(f"{ACCESS_REPORT}.html", title=f"The state of MCP access control: {len(data)} servers read",
+          desc=f"{ask} of {len(data)} MCP servers ask a person before key actions; {ro} have a full read-only switch. Counts, limits and data.",
+          head=(f"<h1>The state of MCP access control</h1><p>{ask} of the {len(data)} servers we read ask a person before key actions. {ro} have one switch "
+                f"that makes them read-only. Counted on {as_of}.</p>"),
+          body=(f'<table class="list"><thead><tr><th>Question</th><th>Yes</th><th>Partly</th><th>No</th><th>Does not apply</th></tr></thead><tbody>{table}</tbody></table>'
+                f"<h2>What stands out</h2><p><strong>{len(bare)} of {len(data)} give you none of the three limits on what the agent does:</strong> no read-only switch, no choice of tools, "
+                "and no question to a person. For those, limit the account you connect.</p>"
+                f"<p><strong>{sum(x['facts']['network']['answer'] == 'yes' for x in online)} of the {len(online)} you can run over a network accept only your own machine by default.</strong> "
+                f"Another {sum(x['facts']['network']['answer'] == 'partly' for x in online)} keep to it in the program, but their container setup opens it to other machines.</p>"
+                "<h2>What this does not show</h2><ul>"
+                f"<li>We picked these {len(data)} servers. They are not a random sample, so the counts do not describe every MCP server.</li>"
+                "<li>We read the source or the vendor&rsquo;s documentation, twice. We did not run the servers.</li>"
+                f"<li>Owners have confirmed {checked} of the {len(data)} entries so far.</li>"
+                "<li>Some AI apps ask a person themselves before a tool runs. We count only what the server does.</li>"
+                "<li>A &ldquo;No&rdquo; is not a vulnerability. Many projects document the choice.</li></ul>" + cite))
     write("index.html", title=f"MCP server access controls: {len(data)} servers compared",
           desc="Which MCP servers have a read-only mode, tool selection, safe network defaults, login and confirmation. Every answer links to its source.",
           head=(f"<h1>What {len(data)} MCP servers let you lock down</h1><p>Read from each project&rsquo;s source or documentation. Open a server to "
-                f'see the setting to use and the line of code or documentation behind each answer.</p><div class="sum">{counts}</div>'),
+                f'see the setting to use and the line of code or documentation behind each answer. <a href="{ACCESS_REPORT}.html">Read the report</a>.</p><div class="sum">{counts}</div>'),
           body=(f'<form id="filters"><label class="wide">Find a server<input id="q" type="search" placeholder="GitHub, Postgres, Slack"></label>{options}'
                 '<label>Owner check<select id="f-owner" data-k="owner"><option value="">Any</option><option value="yes">Checked</option>'
                 '<option value="no">Not yet</option></select></label><button type="reset">Clear</button></form>'
@@ -607,14 +711,18 @@ def _access_pages(out: Path, site_url: str) -> list[str]:
                 "<h2>How to read this</h2><p>A &ldquo;No&rdquo; is not a vulnerability. Many projects document the choice, and a restricted "
                 "account at the service itself can matter more. &ldquo;Hosted&rdquo; means the vendor runs it; &ldquo;No network&rdquo; means it runs "
                 "only as a local program.</p><p>We publish an entry once we have read it against the source twice. The owner&rsquo;s check comes after, "
-                'and the tag shows whether it has. <a href="data.json">Download the data</a> (JSON).</p>'),
-          script=("<script>{const f=document.getElementById('filters'),q=document.getElementById('q'),s=[...f.querySelectorAll('select')],"
+                f"and the tag shows whether it has.</p><h2>Look up one control</h2><ul>{lists}</ul>{cite}"),
+          script=(about + "<script>{const f=document.getElementById('filters'),q=document.getElementById('q'),s=[...f.querySelectorAll('select')],"
                   "r=[...document.querySelectorAll('.list tbody tr')],c=document.getElementById('count'),all=c.textContent;"
                   "const run=()=>{let n=0;for(const x of r){const ok=x.dataset.name.includes(q.value.trim().toLowerCase())&&s.every(e=>!e.value||x.dataset[e.dataset.k]===e.value);"
                   "x.hidden=!ok;n+=ok}c.textContent=n===r.length?all:n?`${n} of ${r.length} servers`:'No server matches. Clear a filter to see more.'};"
                   "f.addEventListener('input',run);f.addEventListener('submit',e=>e.preventDefault());f.addEventListener('reset',()=>setTimeout(run));run()}</script>"))
     shutil.copyfile(ACCESS_DATA, folder / "data.json")
-    return ["index.html", *(f"{n}.html" for n in names)]
+    (folder / "data.csv").write_text(_access_csv(data), encoding="utf-8")
+    extra = [ACCESS_REPORT, *(name for name, *_ in ACCESS_LISTS.values())]
+    if set(extra) & set(names):
+        raise SystemExit("an access entry has the page name of a list")
+    return ["index.html", *(f"{n}.html" for n in extra + names)]
 
 
 def _server_pages(out: Path, site_url: str, access: list[str]) -> list[str]:

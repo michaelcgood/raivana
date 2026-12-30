@@ -190,3 +190,66 @@ def test_llms_txt_is_published_and_describes_the_access_data(site):
     for entry in json.loads((out / "access" / "data.json").read_text(encoding="utf-8")):
         assert all(f"`{key}`" in text for key in entry["facts"])
         assert all(f"`{fact['answer']}`" in text for fact in entry["facts"].values())
+
+
+def test_access_report_lists_and_downloads_match_the_data(site):
+    import csv
+    import json
+
+    out, _ = site
+    folder = out / "access"
+    data = json.loads((ROOT / "docs" / "site" / "access.json").read_text(encoding="utf-8"))
+    rows = list(csv.DictReader((folder / "data.csv").open(encoding="utf-8", newline="")))
+    assert [r["server"] for r in rows] == [x["server"] for x in data]
+    sitemap = (out / "sitemap.xml").read_text(encoding="utf-8")
+    report = (folder / "state-of-mcp-access-control.html").read_text(encoding="utf-8")
+    assert "not a random sample" in report and "{{" not in report
+    lists = {"readonly": "read-only-mode", "tools": "choose-tools", "network": "local-only-by-default", "login": "login-by-default", "confirm": "ask-first"}
+    for key, name in lists.items():
+        page = (folder / f"{name}.html").read_text(encoding="utf-8")
+        answers = [x["facts"][key]["answer"] for x in data]
+        assert page.count('<th scope="row">') == answers.count("yes") + answers.count("partly")
+        assert [r[key] for r in rows] == answers and f"access/{name}.html" in sitemap
+        assert f'<td data-l="Yes">{answers.count("yes")}</td><td data-l="Partly">{answers.count("partly")}</td>' in report
+    about = re.search(r'<script type="application/ld\+json">(.*?)</script>', (folder / "index.html").read_text(encoding="utf-8"))
+    assert json.loads(about[1])["@type"] == "Dataset"
+
+
+def test_only_a_checked_entry_gets_a_badge(site):
+    import json
+
+    out, _ = site
+    data = json.loads((ROOT / "docs" / "site" / "access.json").read_text(encoding="utf-8"))
+    slugs = {re.sub(r"[^a-z0-9]+", "-", x["server"].lower()).strip("-"): x["owner_checked"] for x in data}
+    assert {p.stem for p in (out / "access" / "badge").glob("*.svg")} == {s for s, check in slugs.items() if check}
+    for slug, check in slugs.items():
+        page = (out / "access" / f"{slug}.html").read_text(encoding="utf-8")
+        assert (f"access/badge/{slug}.svg" in page) == bool(check)
+        if check:
+            assert f"checked by owner {check['date']}" in (out / "access" / "badge" / f"{slug}.svg").read_text(encoding="utf-8")
+
+
+def test_access_check_reports_a_changed_line_and_not_an_outage():
+    import importlib.util
+
+    spec = importlib.util.spec_from_file_location("check_access", ROOT / "scripts" / "check_access.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    commit = "a" * 40
+    entry = {"facts": {"login": {"evidence": f"https://github.com/o/r/blob/{commit}/x.py#L2"}, "confirm": {"note": "None found"}}}
+    files = {f"https://raw.githubusercontent.com/o/r/{commit}/x.py": "a\n  b = 1\n"}
+
+    def get(url):
+        return files.get(url)
+
+    assert module.changed(entry, get) == ["login"]  # the file is gone
+    files["https://raw.githubusercontent.com/o/r/HEAD/x.py"] = "new\nb = 1\n"
+    assert module.changed(entry, get) == []  # moved, not changed
+    files["https://raw.githubusercontent.com/o/r/HEAD/x.py"] = "b = 2\n"
+    assert module.changed(entry, get) == ["login"]
+
+    def down(url):
+        raise OSError("no network")
+
+    with pytest.raises(OSError):
+        module.changed(entry, down)
