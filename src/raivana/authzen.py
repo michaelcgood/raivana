@@ -572,7 +572,7 @@ class _Handler(BaseHTTPRequestHandler):
         """A server on this machine only answers requests addressed to it or to its public URL (DNS rebinding)."""
         url, sent = self.server.pdp.base_url, self.headers.get("Host")  # type: ignore[attr-defined]
         public = urlparse(url if "//" in url else "//" + url).hostname or ""
-        host = str(self.server.server_address[0])  # type: ignore[attr-defined]
+        host = str(self.server.server_address[0])  # type: ignore[index]
         # a browser always sends a Host; an HTTP/1.0 health check may not
         if not self.server.local or sent is None or addressed_here(sent, host, public):  # type: ignore[attr-defined]
             return False

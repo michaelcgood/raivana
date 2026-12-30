@@ -29,4 +29,4 @@ def plain_name(name: str) -> str:
 def addressed_here(header: str | None, *names: str) -> bool:
     """True when a Host header names this machine, or one of `names`; the port does not matter."""
     m = re.fullmatch(r"(\[[0-9a-f:.]+\]|[a-z0-9._-]+)(:\d+)?", (header or "").strip().lower())
-    return bool(m) and plain_name(m.group(1)) in {plain_name(n) for n in (*LOCAL_NAMES, *names) if n}
+    return m is not None and plain_name(m.group(1)) in {plain_name(n) for n in (*LOCAL_NAMES, *names) if n}

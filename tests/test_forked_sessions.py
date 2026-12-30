@@ -172,8 +172,10 @@ def test_the_log_says_where_it_came_from(call):
 
 def test_the_guard_runs_on_the_oldest_python(tmp_path):
     """The plugin runs `python3`, which is 3.9 on macOS; parsing there is not enough."""
+    import os
     import shutil
-    old = next((p for p in (shutil.which("python3.9"), "/usr/bin/python3") if p and Path(p).exists() and subprocess.run(
+    given = os.environ.get("RAIVANA_PYTHON39")  # set in CI, where this test must not skip
+    old = given or next((p for p in (shutil.which("python3.9"), "/usr/bin/python3") if p and Path(p).exists() and subprocess.run(
         [p, "-c", "import sys; sys.exit(sys.version_info[:2] != (3, 9))"], capture_output=True).returncode == 0), None)
     if not old:
         pytest.skip("no Python 3.9 on this machine")
