@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.3.21 - 2026-12-30
 
 - **Security: the FastMCP middleware checks resources and prompts.** It checked only tool calls, so private data or untrusted
   input that came in as an MCP resource or prompt was not recorded, and a later call could send it out. List yours in the
