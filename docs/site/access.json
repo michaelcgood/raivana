@@ -67,6 +67,40 @@
   "owner_checked": null
  },
  {
+  "title": "Anki (AnkiMCP)",
+  "server": "ankimcp/anki-mcp-server",
+  "commit": "b3192165fb901164be3ae0841bc33a44966a5f63",
+  "commit_date": "2026-12-18",
+  "read_on": "2026-12-30",
+  "facts": {
+   "readonly": {
+    "answer": "partly",
+    "note": "`--read-only` blocks content changes; rating, suspending and syncing still work",
+    "evidence": "https://github.com/ankimcp/anki-mcp-server/blob/b3192165fb901164be3ae0841bc33a44966a5f63/README.md#L397"
+   },
+   "tools": {
+    "answer": "yes",
+    "note": "`DISABLED_TOOLS`",
+    "evidence": "https://github.com/ankimcp/anki-mcp-server/blob/b3192165fb901164be3ae0841bc33a44966a5f63/README.md#L462"
+   },
+   "network": {
+    "answer": "yes",
+    "note": "127.0.0.1",
+    "evidence": "https://github.com/ankimcp/anki-mcp-server/blob/b3192165fb901164be3ae0841bc33a44966a5f63/README.md#L394"
+   },
+   "login": {
+    "answer": "no",
+    "note": "None found for HTTP; the hosted tunnel needs a login",
+    "evidence": "https://github.com/ankimcp/anki-mcp-server/blob/b3192165fb901164be3ae0841bc33a44966a5f63/README.md#L327"
+   },
+   "confirm": {
+    "answer": "no",
+    "note": "None found"
+   }
+  },
+  "owner_checked": null
+ },
+ {
   "title": "Apify",
   "server": "apify/apify-mcp-server",
   "commit": "6570f41c555c7699a7c7cbd0d985ffe53def5768",
@@ -95,6 +129,41 @@
    "confirm": {
     "answer": "no",
     "note": "None found"
+   }
+  },
+  "owner_checked": null
+ },
+ {
+  "title": "Azure",
+  "server": "microsoft/mcp",
+  "commit": "b08d6af45a468b3393ce0ac6fee3e4dc06befd0c",
+  "commit_date": "2026-12-29",
+  "read_on": "2026-12-30",
+  "facts": {
+   "readonly": {
+    "answer": "yes",
+    "note": "`--read-only`, off by default",
+    "evidence": "https://github.com/microsoft/mcp/blob/b08d6af45a468b3393ce0ac6fee3e4dc06befd0c/core/Microsoft.Mcp.Core/src/Areas/Server/Options/ServerStartOptions.cs#L43"
+   },
+   "tools": {
+    "answer": "partly",
+    "note": "By Azure service, with `--namespace`",
+    "evidence": "https://github.com/microsoft/mcp/blob/b08d6af45a468b3393ce0ac6fee3e4dc06befd0c/CONTRIBUTING.md#L481"
+   },
+   "network": {
+    "answer": "yes",
+    "note": "127.0.0.1",
+    "evidence": "https://github.com/microsoft/mcp/blob/b08d6af45a468b3393ce0ac6fee3e4dc06befd0c/core/Microsoft.Mcp.Core/src/Areas/Server/Commands/ServerStartCommand.cs#L811"
+   },
+   "login": {
+    "answer": "yes",
+    "note": "Microsoft sign-in over HTTP, unless you turn it off",
+    "evidence": "https://github.com/microsoft/mcp/blob/b08d6af45a468b3393ce0ac6fee3e4dc06befd0c/core/Microsoft.Mcp.Core/src/Areas/Server/Commands/ServerStartCommand.cs#L583"
+   },
+   "confirm": {
+    "answer": "partly",
+    "note": "Asks before high-risk actions such as reading secrets; can be turned off",
+    "evidence": "https://github.com/microsoft/mcp/blob/b08d6af45a468b3393ce0ac6fee3e4dc06befd0c/core/Microsoft.Mcp.Core/src/Areas/Server/ServerRuntimeConfiguration.cs#L49"
    }
   },
   "owner_checked": null
@@ -135,6 +204,40 @@
   "owner_checked": null
  },
  {
+  "title": "Azure DevOps (Tiberriver256)",
+  "server": "Tiberriver256/mcp-server-azure-devops",
+  "commit": "1096dbe8ce0d432ff01102501f869ce5834f75b3",
+  "commit_date": "2026-12-29",
+  "read_on": "2026-12-30",
+  "facts": {
+   "readonly": {
+    "answer": "yes",
+    "note": "`AZURE_DEVOPS_READ_ONLY` or `--read-only`, off by default",
+    "evidence": "https://github.com/Tiberriver256/mcp-server-azure-devops/blob/1096dbe8ce0d432ff01102501f869ce5834f75b3/docs/configuration.md#L52"
+   },
+   "tools": {
+    "answer": "yes",
+    "note": "`AZURE_DEVOPS_ENABLED_TOOLS`, `AZURE_DEVOPS_TOOLSETS`",
+    "evidence": "https://github.com/Tiberriver256/mcp-server-azure-devops/blob/1096dbe8ce0d432ff01102501f869ce5834f75b3/docs/configuration.md#L50"
+   },
+   "network": {
+    "answer": "partly",
+    "note": "127.0.0.1 in the program; the Docker image listens on 0.0.0.0",
+    "evidence": "https://github.com/Tiberriver256/mcp-server-azure-devops/blob/1096dbe8ce0d432ff01102501f869ce5834f75b3/Dockerfile#L26"
+   },
+   "login": {
+    "answer": "partly",
+    "note": "Not needed on this machine; any other address needs a token or Microsoft sign-in",
+    "evidence": "https://github.com/Tiberriver256/mcp-server-azure-devops/blob/1096dbe8ce0d432ff01102501f869ce5834f75b3/docs/configuration.md#L80"
+   },
+   "confirm": {
+    "answer": "no",
+    "note": "None found"
+   }
+  },
+  "owner_checked": null
+ },
+ {
   "title": "Bitwarden",
   "server": "bitwarden/mcp-server",
   "commit": "f8b493627fa90cc8e05de33bb1ba73d61f5d9f0d",
@@ -162,6 +265,174 @@
    "confirm": {
     "answer": "no",
     "note": "None found"
+   }
+  },
+  "owner_checked": null
+ },
+ {
+  "title": "Brave Search",
+  "server": "brave/brave-search-mcp-server",
+  "commit": "11c2711b32429dc0e867edc9ba8de34ebd857f78",
+  "commit_date": "2026-12-09",
+  "read_on": "2026-12-30",
+  "facts": {
+   "readonly": {
+    "answer": "yes",
+    "note": "It has only search tools",
+    "evidence": "https://github.com/brave/brave-search-mcp-server/blob/11c2711b32429dc0e867edc9ba8de34ebd857f78/src/tools/answers/index.ts#L30"
+   },
+   "tools": {
+    "answer": "yes",
+    "note": "`BRAVE_MCP_ENABLED_TOOLS`, `BRAVE_MCP_DISABLED_TOOLS`",
+    "evidence": "https://github.com/brave/brave-search-mcp-server/blob/11c2711b32429dc0e867edc9ba8de34ebd857f78/README.md#L242"
+   },
+   "network": {
+    "answer": "partly",
+    "note": "127.0.0.1 in the program; the Docker image listens on 0.0.0.0",
+    "evidence": "https://github.com/brave/brave-search-mcp-server/blob/11c2711b32429dc0e867edc9ba8de34ebd857f78/Dockerfile#L33"
+   },
+   "login": {
+    "answer": "no",
+    "note": "None built in; warns on other addresses",
+    "evidence": "https://github.com/brave/brave-search-mcp-server/blob/11c2711b32429dc0e867edc9ba8de34ebd857f78/src/protocols/http.ts#L180"
+   },
+   "confirm": {
+    "answer": "no",
+    "note": "None found"
+   }
+  },
+  "owner_checked": null
+ },
+ {
+  "title": "Bright Data",
+  "server": "brightdata/brightdata-mcp",
+  "commit": "0fc5fa6a2feace4ce291a579c3ca64f07e109afd",
+  "commit_date": "2026-12-27",
+  "read_on": "2026-12-30",
+  "facts": {
+   "readonly": {
+    "answer": "no",
+    "note": "None found"
+   },
+   "tools": {
+    "answer": "no",
+    "note": "Choosing tools or groups was removed; every tool is on",
+    "evidence": "https://github.com/brightdata/brightdata-mcp/blob/0fc5fa6a2feace4ce291a579c3ca64f07e109afd/CHANGELOG.md#L41"
+   },
+   "network": {
+    "answer": "hosted",
+    "note": "Hosted by the vendor, or a local program",
+    "evidence": "https://github.com/brightdata/brightdata-mcp/blob/0fc5fa6a2feace4ce291a579c3ca64f07e109afd/README.md#L54"
+   },
+   "login": {
+    "answer": "yes",
+    "note": "An API token when hosted",
+    "evidence": "https://github.com/brightdata/brightdata-mcp/blob/0fc5fa6a2feace4ce291a579c3ca64f07e109afd/README.md#L54"
+   },
+   "confirm": {
+    "answer": "no",
+    "note": "Asks you only before returning suspicious page content, not before acting",
+    "evidence": "https://github.com/brightdata/brightdata-mcp/blob/0fc5fa6a2feace4ce291a579c3ca64f07e109afd/README.md#L531"
+   }
+  },
+  "owner_checked": null
+ },
+ {
+  "title": "Browser MCP",
+  "server": "BrowserMCP/mcp",
+  "commit": "e0b98f3dac85e32fdf10557d812cc4853ef96794",
+  "commit_date": "2026-12-29",
+  "read_on": "2026-12-30",
+  "facts": {
+   "readonly": {
+    "answer": "no",
+    "note": "None found"
+   },
+   "tools": {
+    "answer": "no",
+    "note": "None found"
+   },
+   "network": {
+    "answer": "yes",
+    "note": "The AI app runs it as a local program; its browser link listens only on this computer",
+    "evidence": "https://github.com/BrowserMCP/mcp/blob/e0b98f3dac85e32fdf10557d812cc4853ef96794/packages/mcp/src/relay/constants.ts#L2"
+   },
+   "login": {
+    "answer": "yes",
+    "note": "You allow it in the browser after checking a code",
+    "evidence": "https://github.com/BrowserMCP/mcp/blob/e0b98f3dac85e32fdf10557d812cc4853ef96794/README.md#L51"
+   },
+   "confirm": {
+    "answer": "partly",
+    "note": "Asks you to allow the connection, not each action",
+    "evidence": "https://github.com/BrowserMCP/mcp/blob/e0b98f3dac85e32fdf10557d812cc4853ef96794/README.md#L51"
+   }
+  },
+  "owner_checked": null
+ },
+ {
+  "title": "BrowserTools",
+  "server": "AgentDeskAI/browser-tools-mcp",
+  "commit": "2b30d11677e73e09bfab72c479be83f2836da425",
+  "commit_date": "2026-10-27",
+  "read_on": "2026-12-30",
+  "facts": {
+   "readonly": {
+    "answer": "partly",
+    "note": "No single switch; typing, clicking and running scripts are off unless allowed",
+    "evidence": "https://github.com/AgentDeskAI/browser-tools-mcp/blob/2b30d11677e73e09bfab72c479be83f2836da425/browser-tools-mcp/src/cli.ts#L150"
+   },
+   "tools": {
+    "answer": "yes",
+    "note": "Lists of enabled or disabled tools",
+    "evidence": "https://github.com/AgentDeskAI/browser-tools-mcp/blob/2b30d11677e73e09bfab72c479be83f2836da425/browser-tools-mcp/src/mcp/server.ts#L38"
+   },
+   "network": {
+    "answer": "yes",
+    "note": "127.0.0.1; refuses other addresses",
+    "evidence": "https://github.com/AgentDeskAI/browser-tools-mcp/blob/2b30d11677e73e09bfab72c479be83f2836da425/README.md#L183"
+   },
+   "login": {
+    "answer": "yes",
+    "note": "A new token is made for each run",
+    "evidence": "https://github.com/AgentDeskAI/browser-tools-mcp/blob/2b30d11677e73e09bfab72c479be83f2836da425/SECURITY.md#L106"
+   },
+   "confirm": {
+    "answer": "no",
+    "note": "None found"
+   }
+  },
+  "owner_checked": null
+ },
+ {
+  "title": "Burp Suite (danielgallen)",
+  "server": "danielgallen/mcp-server",
+  "commit": "e2248687182d09f73dd33c52ba67a6a45442c94b",
+  "commit_date": "2026-12-16",
+  "read_on": "2026-12-30",
+  "facts": {
+   "readonly": {
+    "answer": "no",
+    "note": "None found"
+   },
+   "tools": {
+    "answer": "partly",
+    "note": "Only the tools that edit Burp's settings have a switch; off by default",
+    "evidence": "https://github.com/danielgallen/mcp-server/blob/e2248687182d09f73dd33c52ba67a6a45442c94b/README.md#L68"
+   },
+   "network": {
+    "answer": "yes",
+    "note": "127.0.0.1",
+    "evidence": "https://github.com/danielgallen/mcp-server/blob/e2248687182d09f73dd33c52ba67a6a45442c94b/src/main/kotlin/net/portswigger/mcp/config/McpConfig.kt#L16"
+   },
+   "login": {
+    "answer": "no",
+    "note": "None found"
+   },
+   "confirm": {
+    "answer": "yes",
+    "note": "Asks before sending requests or reading history; on by default",
+    "evidence": "https://github.com/danielgallen/mcp-server/blob/e2248687182d09f73dd33c52ba67a6a45442c94b/src/main/kotlin/net/portswigger/mcp/config/McpConfig.kt#L18"
    }
   },
   "owner_checked": null
@@ -224,6 +495,106 @@
     "answer": "yes",
     "note": "OAuth or a Cloudflare API token",
     "evidence": "https://github.com/cloudflare/mcp-server-cloudflare/blob/a21972e219289337731a066befb5c66886b9ce7b/packages/mcp-common/src/oauth-router.ts#L92"
+   },
+   "confirm": {
+    "answer": "no",
+    "note": "None found"
+   }
+  },
+  "owner_checked": null
+ },
+ {
+  "title": "Codebase Memory",
+  "server": "DeusData/codebase-memory-mcp",
+  "commit": "59ae66b1d01db72c79cf8c28ccc3f8056aa6a1c5",
+  "commit_date": "2026-12-27",
+  "read_on": "2026-12-30",
+  "facts": {
+   "readonly": {
+    "answer": "no",
+    "note": "None found"
+   },
+   "tools": {
+    "answer": "partly",
+    "note": "By profile: `--tool-profile=analysis` or `scout`",
+    "evidence": "https://github.com/DeusData/codebase-memory-mcp/blob/59ae66b1d01db72c79cf8c28ccc3f8056aa6a1c5/src/main.c#L13"
+   },
+   "network": {
+    "answer": "n/a",
+    "note": "Runs only as a local program",
+    "evidence": "https://github.com/DeusData/codebase-memory-mcp/blob/59ae66b1d01db72c79cf8c28ccc3f8056aa6a1c5/src/main.c#L1149"
+   },
+   "login": {
+    "answer": "n/a",
+    "note": "Runs only as a local program",
+    "evidence": "https://github.com/DeusData/codebase-memory-mcp/blob/59ae66b1d01db72c79cf8c28ccc3f8056aa6a1c5/src/main.c#L1149"
+   },
+   "confirm": {
+    "answer": "no",
+    "note": "None found"
+   }
+  },
+  "owner_checked": null
+ },
+ {
+  "title": "DaVinci Resolve (samuelgursky)",
+  "server": "samuelgursky/davinci-resolve-mcp",
+  "commit": "76bd83d847a3b751f4b0b9e698a05e197aa07924",
+  "commit_date": "2026-12-30",
+  "read_on": "2026-12-30",
+  "facts": {
+   "readonly": {
+    "answer": "no",
+    "note": "Tools are marked read-only or not; no switch found",
+    "evidence": "https://github.com/samuelgursky/davinci-resolve-mcp/blob/76bd83d847a3b751f4b0b9e698a05e197aa07924/src/granular/common.py#L114"
+   },
+   "tools": {
+    "answer": "no",
+    "note": "None found"
+   },
+   "network": {
+    "answer": "yes",
+    "note": "127.0.0.1",
+    "evidence": "https://github.com/samuelgursky/davinci-resolve-mcp/blob/76bd83d847a3b751f4b0b9e698a05e197aa07924/docs/install.md#L369"
+   },
+   "login": {
+    "answer": "yes",
+    "note": "A token is needed over HTTP; one is made if you set none",
+    "evidence": "https://github.com/samuelgursky/davinci-resolve-mcp/blob/76bd83d847a3b751f4b0b9e698a05e197aa07924/docs/install.md#L370"
+   },
+   "confirm": {
+    "answer": "no",
+    "note": "Destructive actions need a second call with a token, which the AI model can send itself",
+    "evidence": "https://github.com/samuelgursky/davinci-resolve-mcp/blob/76bd83d847a3b751f4b0b9e698a05e197aa07924/docs/SKILL.md#L586"
+   }
+  },
+  "owner_checked": null
+ },
+ {
+  "title": "DB MCP Server (FreePeak)",
+  "server": "FreePeak/db-mcp-server",
+  "commit": "bc2c8e272b453656fb5b124bb95dd4a2967d0b47",
+  "commit_date": "2026-12-17",
+  "read_on": "2026-12-30",
+  "facts": {
+   "readonly": {
+    "answer": "yes",
+    "note": "`read_only` for each database, off by default; the README calls it best-effort",
+    "evidence": "https://github.com/FreePeak/db-mcp-server/blob/bc2c8e272b453656fb5b124bb95dd4a2967d0b47/README.md#L118"
+   },
+   "tools": {
+    "answer": "no",
+    "note": "None found"
+   },
+   "network": {
+    "answer": "partly",
+    "note": "127.0.0.1 in the program; the Docker image listens on 0.0.0.0",
+    "evidence": "https://github.com/FreePeak/db-mcp-server/blob/bc2c8e272b453656fb5b124bb95dd4a2967d0b47/Dockerfile#L69"
+   },
+   "login": {
+    "answer": "yes",
+    "note": "HTTP won't start without a key or OIDC",
+    "evidence": "https://github.com/FreePeak/db-mcp-server/blob/bc2c8e272b453656fb5b124bb95dd4a2967d0b47/README.md#L124"
    },
    "confirm": {
     "answer": "no",
@@ -399,6 +770,237 @@
   "owner_checked": null
  },
  {
+  "title": "Exa",
+  "server": "exa-labs/exa-mcp-server",
+  "commit": "54f2e2d196b21b4cfc6d6464aed220cdb7b16752",
+  "commit_date": "2026-12-19",
+  "read_on": "2026-12-30",
+  "facts": {
+   "readonly": {
+    "answer": "partly",
+    "note": "No single switch; leave out the agent and research tools with `tools=`",
+    "evidence": "https://github.com/exa-labs/exa-mcp-server/blob/54f2e2d196b21b4cfc6d6464aed220cdb7b16752/README.md#L106"
+   },
+   "tools": {
+    "answer": "yes",
+    "note": "`tools=` in the address, or `ENABLED_TOOLS`",
+    "evidence": "https://github.com/exa-labs/exa-mcp-server/blob/54f2e2d196b21b4cfc6d6464aed220cdb7b16752/README.md#L106"
+   },
+   "network": {
+    "answer": "hosted",
+    "note": "Hosted by the vendor; your own HTTP copy listens on 0.0.0.0",
+    "evidence": "https://github.com/exa-labs/exa-mcp-server/blob/54f2e2d196b21b4cfc6d6464aed220cdb7b16752/src/runtime-server.ts#L5"
+   },
+   "login": {
+    "answer": "partly",
+    "note": "Works without a login, with limits; the agent tool needs OAuth or a key",
+    "evidence": "https://github.com/exa-labs/exa-mcp-server/blob/54f2e2d196b21b4cfc6d6464aed220cdb7b16752/README.md#L136"
+   },
+   "confirm": {
+    "answer": "no",
+    "note": "None found"
+   }
+  },
+  "owner_checked": null
+ },
+ {
+  "title": "Excalidraw (yctimlin)",
+  "server": "yctimlin/mcp_excalidraw",
+  "commit": "83b7989cbe623c7148531da6fe027b33978029f5",
+  "commit_date": "2026-12-29",
+  "read_on": "2026-12-30",
+  "facts": {
+   "readonly": {
+    "answer": "no",
+    "note": "None found"
+   },
+   "tools": {
+    "answer": "no",
+    "note": "None found"
+   },
+   "network": {
+    "answer": "partly",
+    "note": "The drawing server uses 127.0.0.1; its Docker image listens on 0.0.0.0",
+    "evidence": "https://github.com/yctimlin/mcp_excalidraw/blob/83b7989cbe623c7148531da6fe027b33978029f5/Dockerfile.canvas#L173"
+   },
+   "login": {
+    "answer": "no",
+    "note": "None built in; the README says to protect it yourself",
+    "evidence": "https://github.com/yctimlin/mcp_excalidraw/blob/83b7989cbe623c7148531da6fe027b33978029f5/README.md#L212"
+   },
+   "confirm": {
+    "answer": "no",
+    "note": "None found"
+   }
+  },
+  "owner_checked": null
+ },
+ {
+  "title": "Excel (sbroenne)",
+  "server": "sbroenne/mcp-server-excel",
+  "commit": "24ad9889cdd0a8956e7f898f5feefe9d0452200a",
+  "commit_date": "2026-12-29",
+  "read_on": "2026-12-30",
+  "facts": {
+   "readonly": {
+    "answer": "no",
+    "note": "None found"
+   },
+   "tools": {
+    "answer": "no",
+    "note": "None found"
+   },
+   "network": {
+    "answer": "n/a",
+    "note": "Runs only as a local program",
+    "evidence": "https://github.com/sbroenne/mcp-server-excel/blob/24ad9889cdd0a8956e7f898f5feefe9d0452200a/src/ExcelMcp.McpServer/Program.cs#L147"
+   },
+   "login": {
+    "answer": "n/a",
+    "note": "Runs only as a local program",
+    "evidence": "https://github.com/sbroenne/mcp-server-excel/blob/24ad9889cdd0a8956e7f898f5feefe9d0452200a/src/ExcelMcp.McpServer/Program.cs#L147"
+   },
+   "confirm": {
+    "answer": "no",
+    "note": "Leaves it to your AI app; the server's own instructions say so",
+    "evidence": "https://github.com/sbroenne/mcp-server-excel/blob/24ad9889cdd0a8956e7f898f5feefe9d0452200a/src/ExcelMcp.McpServer/Program.cs#L110"
+   }
+  },
+  "owner_checked": null
+ },
+ {
+  "title": "FreeCAD (neka-nat)",
+  "server": "neka-nat/freecad-mcp",
+  "commit": "771b7f10184c67bca6d1b1fad293408f0260dec7",
+  "commit_date": "2026-12-24",
+  "read_on": "2026-12-30",
+  "facts": {
+   "readonly": {
+    "answer": "no",
+    "note": "None found; restricted mode turns off Python but still allows edits",
+    "evidence": "https://github.com/neka-nat/freecad-mcp/blob/771b7f10184c67bca6d1b1fad293408f0260dec7/docs/restricted-mode.md#L6"
+   },
+   "tools": {
+    "answer": "partly",
+    "note": "Two modes: trusted (the default) and restricted",
+    "evidence": "https://github.com/neka-nat/freecad-mcp/blob/771b7f10184c67bca6d1b1fad293408f0260dec7/docs/restricted-mode.md#L5"
+   },
+   "network": {
+    "answer": "yes",
+    "note": "This computer only",
+    "evidence": "https://github.com/neka-nat/freecad-mcp/blob/771b7f10184c67bca6d1b1fad293408f0260dec7/src/freecad_mcp/server.py#L1116"
+   },
+   "login": {
+    "answer": "partly",
+    "note": "Not needed on this machine; any other address needs a token",
+    "evidence": "https://github.com/neka-nat/freecad-mcp/blob/771b7f10184c67bca6d1b1fad293408f0260dec7/src/freecad_mcp/http_transport.py#L82"
+   },
+   "confirm": {
+    "answer": "no",
+    "note": "None found"
+   }
+  },
+  "owner_checked": null
+ },
+ {
+  "title": "Garmin (Taxuspt)",
+  "server": "Taxuspt/garmin_mcp",
+  "commit": "f1df0500dd5d233b5077a260cc21f6073f666798",
+  "commit_date": "2026-12-30",
+  "read_on": "2026-12-30",
+  "facts": {
+   "readonly": {
+    "answer": "no",
+    "note": "None found"
+   },
+   "tools": {
+    "answer": "yes",
+    "note": "`GARMIN_ENABLED_TOOLS`, `GARMIN_DISABLED_TOOLS`, `GARMIN_TOOL_PROFILE`",
+    "evidence": "https://github.com/Taxuspt/garmin_mcp/blob/f1df0500dd5d233b5077a260cc21f6073f666798/README.md#L200"
+   },
+   "network": {
+    "answer": "yes",
+    "note": "127.0.0.1",
+    "evidence": "https://github.com/Taxuspt/garmin_mcp/blob/f1df0500dd5d233b5077a260cc21f6073f666798/README.md#L723"
+   },
+   "login": {
+    "answer": "no",
+    "note": "Needs `GARMIN_MCP_HTTP_TOKEN`; off by default",
+    "evidence": "https://github.com/Taxuspt/garmin_mcp/blob/f1df0500dd5d233b5077a260cc21f6073f666798/README.md#L763"
+   },
+   "confirm": {
+    "answer": "no",
+    "note": "Deletes need a second call with `confirm=true`, which the AI model can send itself",
+    "evidence": "https://github.com/Taxuspt/garmin_mcp/blob/f1df0500dd5d233b5077a260cc21f6073f666798/README.md#L182"
+   }
+  },
+  "owner_checked": null
+ },
+ {
+  "title": "Ghidra (bethington)",
+  "server": "bethington/ghidra-mcp",
+  "commit": "549f1e24d81aa6ace6ebc575f246c8706a537ff5",
+  "commit_date": "2026-12-29",
+  "read_on": "2026-12-30",
+  "facts": {
+   "readonly": {
+    "answer": "no",
+    "note": "None found"
+   },
+   "tools": {
+    "answer": "no",
+    "note": "You choose which groups load at start, but the AI model can load the rest",
+    "evidence": "https://github.com/bethington/ghidra-mcp/blob/549f1e24d81aa6ace6ebc575f246c8706a537ff5/README.md#L556"
+   },
+   "network": {
+    "answer": "partly",
+    "note": "127.0.0.1 in the program; the Docker image listens on 0.0.0.0",
+    "evidence": "https://github.com/bethington/ghidra-mcp/blob/549f1e24d81aa6ace6ebc575f246c8706a537ff5/docker/Dockerfile.bridge#L35"
+   },
+   "login": {
+    "answer": "no",
+    "note": "Needs `GHIDRA_MCP_INBOUND_TOKEN`; warns without one on other addresses",
+    "evidence": "https://github.com/bethington/ghidra-mcp/blob/549f1e24d81aa6ace6ebc575f246c8706a537ff5/README.md#L565"
+   },
+   "confirm": {
+    "answer": "no",
+    "note": "None found"
+   }
+  },
+  "owner_checked": null
+ },
+ {
+  "title": "Ghidra (LaurieWired)",
+  "server": "LaurieWired/GhidraMCP",
+  "commit": "1e980252087b2479a21b9ca6d82d5829538651a7",
+  "commit_date": "2026-10-10",
+  "read_on": "2026-12-30",
+  "facts": {
+   "readonly": {
+    "answer": "no",
+    "note": "None found"
+   },
+   "tools": {
+    "answer": "no",
+    "note": "None found"
+   },
+   "network": {
+    "answer": "yes",
+    "note": "127.0.0.1",
+    "evidence": "https://github.com/LaurieWired/GhidraMCP/blob/1e980252087b2479a21b9ca6d82d5829538651a7/src/ghidra_mcp/cli.py#L42"
+   },
+   "login": {
+    "answer": "no",
+    "note": "None found"
+   },
+   "confirm": {
+    "answer": "no",
+    "note": "None found"
+   }
+  },
+  "owner_checked": null
+ },
+ {
   "title": "GitHub",
   "server": "github/github-mcp-server",
   "commit": "abadc771cdadacb4de16dc59dd8faf748ee82ab6",
@@ -466,7 +1068,10 @@
     "evidence": "https://github.com/zereight/gitlab-mcp/blob/08e8bd9316facbe5b62e782eb65d646c97156e74/tools/approval-gate.ts#L5"
    }
   },
-  "owner_checked": {"date": "2026-12-30", "link": "https://github.com/zereight/gitlab-mcp/discussions/1326#discussioncomment-20911824"}
+  "owner_checked": {
+   "date": "2026-12-30",
+   "link": "https://github.com/zereight/gitlab-mcp/discussions/1326#discussioncomment-20911824"
+  }
  },
  {
   "title": "Google Analytics",
@@ -493,6 +1098,39 @@
     "answer": "yes",
     "note": "Each caller brings their own Google token",
     "evidence": "https://github.com/googleanalytics/google-analytics-mcp/blob/f4db7102c6c7d8e5203da2b3bb9d1f128b201279/analytics_mcp/tools/client.py#L169"
+   },
+   "confirm": {
+    "answer": "no",
+    "note": "None found"
+   }
+  },
+  "owner_checked": null
+ },
+ {
+  "title": "Google Search Console (AminForou)",
+  "server": "AminForou/mcp-gsc",
+  "commit": "c14acf58e8e6cf7b825995ede92f95533864e50c",
+  "commit_date": "2026-12-09",
+  "read_on": "2026-12-30",
+  "facts": {
+   "readonly": {
+    "answer": "yes",
+    "note": "Read-only by default; `GSC_ALLOW_WRITE` and `GSC_ALLOW_DESTRUCTIVE` turn changes on",
+    "evidence": "https://github.com/AminForou/mcp-gsc/blob/c14acf58e8e6cf7b825995ede92f95533864e50c/README.md#L344"
+   },
+   "tools": {
+    "answer": "no",
+    "note": "None found"
+   },
+   "network": {
+    "answer": "yes",
+    "note": "127.0.0.1",
+    "evidence": "https://github.com/AminForou/mcp-gsc/blob/c14acf58e8e6cf7b825995ede92f95533864e50c/gsc_server.py#L2931"
+   },
+   "login": {
+    "answer": "no",
+    "note": "None built in; the README says so",
+    "evidence": "https://github.com/AminForou/mcp-gsc/blob/c14acf58e8e6cf7b825995ede92f95533864e50c/README.md#L478"
    },
    "confirm": {
     "answer": "no",
@@ -571,6 +1209,39 @@
   "owner_checked": null
  },
  {
+  "title": "Grounded Docs",
+  "server": "arabold/docs-mcp-server",
+  "commit": "413607d8787e029528731e9399150aa3a9231ecf",
+  "commit_date": "2026-12-30",
+  "read_on": "2026-12-30",
+  "facts": {
+   "readonly": {
+    "answer": "yes",
+    "note": "`--read-only`, off by default",
+    "evidence": "https://github.com/arabold/docs-mcp-server/blob/413607d8787e029528731e9399150aa3a9231ecf/docs/guides/mcp-clients.md#L230"
+   },
+   "tools": {
+    "answer": "no",
+    "note": "None found"
+   },
+   "network": {
+    "answer": "partly",
+    "note": "127.0.0.1 in the program; the Docker image listens on 0.0.0.0",
+    "evidence": "https://github.com/arabold/docs-mcp-server/blob/413607d8787e029528731e9399150aa3a9231ecf/Dockerfile#L97"
+   },
+   "login": {
+    "answer": "no",
+    "note": "Needs `--auth-enabled`; off by default",
+    "evidence": "https://github.com/arabold/docs-mcp-server/blob/413607d8787e029528731e9399150aa3a9231ecf/docs/infrastructure/authentication.md#L53"
+   },
+   "confirm": {
+    "answer": "no",
+    "note": "None found"
+   }
+  },
+  "owner_checked": null
+ },
+ {
   "title": "Hugging Face",
   "server": "huggingface/hf-mcp-server",
   "commit": "1c151482ef21050a01076ca69af51f2269b21003",
@@ -596,6 +1267,139 @@
     "answer": "partly",
     "note": "Without a token, callers get only public read tools; `MCP_STRICT_TOKEN=true` refuses them",
     "evidence": "https://github.com/huggingface/hf-mcp-server/blob/1c151482ef21050a01076ca69af51f2269b21003/README.md#L251"
+   },
+   "confirm": {
+    "answer": "no",
+    "note": "None found"
+   }
+  },
+  "owner_checked": null
+ },
+ {
+  "title": "IDA (Hex-Rays)",
+  "server": "HexRaysSA/ida-mcp",
+  "commit": "646f9198c91d7f169944cf19b017470834e2e922",
+  "commit_date": "2026-12-22",
+  "read_on": "2026-12-30",
+  "facts": {
+   "readonly": {
+    "answer": "no",
+    "note": "None found"
+   },
+   "tools": {
+    "answer": "no",
+    "note": "None found"
+   },
+   "network": {
+    "answer": "yes",
+    "note": "127.0.0.1",
+    "evidence": "https://github.com/HexRaysSA/ida-mcp/blob/646f9198c91d7f169944cf19b017470834e2e922/ida_mcp/cli.py#L106"
+   },
+   "login": {
+    "answer": "no",
+    "note": "None built in; warns on other addresses",
+    "evidence": "https://github.com/HexRaysSA/ida-mcp/blob/646f9198c91d7f169944cf19b017470834e2e922/ida_mcp/mcp.py#L541"
+   },
+   "confirm": {
+    "answer": "no",
+    "note": "None found"
+   }
+  },
+  "owner_checked": null
+ },
+ {
+  "title": "IDA Pro (mrexodia)",
+  "server": "mrexodia/ida-pro-mcp",
+  "commit": "127f4da7aaad8a5eceee98b28a82f7387d22cb4f",
+  "commit_date": "2026-12-02",
+  "read_on": "2026-12-30",
+  "facts": {
+   "readonly": {
+    "answer": "partly",
+    "note": "No single switch; unsafe tools need `--unsafe`, and a profile file can limit the rest",
+    "evidence": "https://github.com/mrexodia/ida-pro-mcp/blob/127f4da7aaad8a5eceee98b28a82f7387d22cb4f/src/ida_pro_mcp/idalib_supervisor.py#L1481"
+   },
+   "tools": {
+    "answer": "yes",
+    "note": "`--profile`, a file of allowed tool names",
+    "evidence": "https://github.com/mrexodia/ida-pro-mcp/blob/127f4da7aaad8a5eceee98b28a82f7387d22cb4f/src/ida_pro_mcp/idalib_supervisor.py#L1487"
+   },
+   "network": {
+    "answer": "yes",
+    "note": "127.0.0.1",
+    "evidence": "https://github.com/mrexodia/ida-pro-mcp/blob/127f4da7aaad8a5eceee98b28a82f7387d22cb4f/src/ida_pro_mcp/idalib_supervisor.py#L1479"
+   },
+   "login": {
+    "answer": "no",
+    "note": "None found"
+   },
+   "confirm": {
+    "answer": "no",
+    "note": "None found"
+   }
+  },
+  "owner_checked": null
+ },
+ {
+  "title": "iMCP",
+  "server": "mattt/iMCP",
+  "commit": "2e17a31a3495d504ff0a2ba5511cb2f2e9dbadea",
+  "commit_date": "2026-12-29",
+  "read_on": "2026-12-30",
+  "facts": {
+   "readonly": {
+    "answer": "yes",
+    "note": "\"Allow tools that make changes\", one switch per service; on by default",
+    "evidence": "https://github.com/mattt/iMCP/blob/2e17a31a3495d504ff0a2ba5511cb2f2e9dbadea/README.md#L228"
+   },
+   "tools": {
+    "answer": "yes",
+    "note": "By service or by tool, in Settings",
+    "evidence": "https://github.com/mattt/iMCP/blob/2e17a31a3495d504ff0a2ba5511cb2f2e9dbadea/README.md#L219"
+   },
+   "network": {
+    "answer": "yes",
+    "note": "This computer only",
+    "evidence": "https://github.com/mattt/iMCP/blob/2e17a31a3495d504ff0a2ba5511cb2f2e9dbadea/Helper/Server/HelperServer.swift#L85"
+   },
+   "login": {
+    "answer": "yes",
+    "note": "You approve each app the first time it connects",
+    "evidence": "https://github.com/mattt/iMCP/blob/2e17a31a3495d504ff0a2ba5511cb2f2e9dbadea/README.md#L282"
+   },
+   "confirm": {
+    "answer": "partly",
+    "note": "Asks before captures, calls, Home changes and shortcuts; other changes don't ask",
+    "evidence": "https://github.com/mattt/iMCP/blob/2e17a31a3495d504ff0a2ba5511cb2f2e9dbadea/README.md#L243"
+   }
+  },
+  "owner_checked": null
+ },
+ {
+  "title": "iOS Simulator (joshuayoes)",
+  "server": "joshuayoes/ios-simulator-mcp",
+  "commit": "3a7d1546c1efa0228e1f4417dbfb610779b42002",
+  "commit_date": "2026-12-05",
+  "read_on": "2026-12-30",
+  "facts": {
+   "readonly": {
+    "answer": "no",
+    "note": "None found"
+   },
+   "tools": {
+    "answer": "yes",
+    "note": "`IOS_SIMULATOR_MCP_FILTERED_TOOLS` hides tools",
+    "evidence": "https://github.com/joshuayoes/ios-simulator-mcp/blob/3a7d1546c1efa0228e1f4417dbfb610779b42002/README.md#L583"
+   },
+   "network": {
+    "answer": "n/a",
+    "note": "Runs only as a local program",
+    "evidence": "https://github.com/joshuayoes/ios-simulator-mcp/blob/3a7d1546c1efa0228e1f4417dbfb610779b42002/src/index.ts#L2086"
+   },
+   "login": {
+    "answer": "n/a",
+    "note": "Runs only as a local program",
+    "evidence": "https://github.com/joshuayoes/ios-simulator-mcp/blob/3a7d1546c1efa0228e1f4417dbfb610779b42002/src/index.ts#L2086"
    },
    "confirm": {
     "answer": "no",
@@ -639,6 +1443,40 @@
   "owner_checked": null
  },
  {
+  "title": "KiCad (mixelpixx)",
+  "server": "mixelpixx/KiCAD-MCP-Server",
+  "commit": "5fd371f446c88e487ba356000cd47b2a9d00569c",
+  "commit_date": "2026-12-27",
+  "read_on": "2026-12-30",
+  "facts": {
+   "readonly": {
+    "answer": "yes",
+    "note": "`KICAD_MCP_OPERATING_MODE=readonly`; the default allows everything",
+    "evidence": "https://github.com/mixelpixx/KiCAD-MCP-Server/blob/5fd371f446c88e487ba356000cd47b2a9d00569c/README.md#L170"
+   },
+   "tools": {
+    "answer": "partly",
+    "note": "By mode: write, read-only or manufacturing",
+    "evidence": "https://github.com/mixelpixx/KiCAD-MCP-Server/blob/5fd371f446c88e487ba356000cd47b2a9d00569c/src/tools/operating-mode.ts#L4"
+   },
+   "network": {
+    "answer": "n/a",
+    "note": "Runs only as a local program",
+    "evidence": "https://github.com/mixelpixx/KiCAD-MCP-Server/blob/5fd371f446c88e487ba356000cd47b2a9d00569c/src/kicad-server.ts#L341"
+   },
+   "login": {
+    "answer": "n/a",
+    "note": "Runs only as a local program",
+    "evidence": "https://github.com/mixelpixx/KiCAD-MCP-Server/blob/5fd371f446c88e487ba356000cd47b2a9d00569c/src/kicad-server.ts#L341"
+   },
+   "confirm": {
+    "answer": "no",
+    "note": "None found"
+   }
+  },
+  "owner_checked": null
+ },
+ {
   "title": "Kubernetes (containers)",
   "server": "containers/kubernetes-mcp-server",
   "commit": "04c50dcf5ee10026f8153841f9dcde1776fff20a",
@@ -669,6 +1507,38 @@
     "answer": "partly",
     "note": "Rules available; if the client can't ask, the default is to allow",
     "evidence": "https://github.com/containers/kubernetes-mcp-server/blob/04c50dcf5ee10026f8153841f9dcde1776fff20a/pkg/config/config.go#L483"
+   }
+  },
+  "owner_checked": null
+ },
+ {
+  "title": "LINE",
+  "server": "line/line-bot-mcp-server",
+  "commit": "65427e036d2b575aefe61acae575dce19fa2a416",
+  "commit_date": "2026-12-29",
+  "read_on": "2026-12-30",
+  "facts": {
+   "readonly": {
+    "answer": "no",
+    "note": "None found"
+   },
+   "tools": {
+    "answer": "no",
+    "note": "None found"
+   },
+   "network": {
+    "answer": "n/a",
+    "note": "Runs only as a local program",
+    "evidence": "https://github.com/line/line-bot-mcp-server/blob/65427e036d2b575aefe61acae575dce19fa2a416/src/index.ts#L54"
+   },
+   "login": {
+    "answer": "n/a",
+    "note": "Runs only as a local program",
+    "evidence": "https://github.com/line/line-bot-mcp-server/blob/65427e036d2b575aefe61acae575dce19fa2a416/src/index.ts#L54"
+   },
+   "confirm": {
+    "answer": "no",
+    "note": "None found"
    }
   },
   "owner_checked": null
@@ -740,6 +1610,137 @@
   "owner_checked": null
  },
  {
+  "title": "Markdownify",
+  "server": "zcaceres/markdownify-mcp",
+  "commit": "41bb47e842ac9cfc84bd7110d0cece693e69e308",
+  "commit_date": "2026-12-29",
+  "read_on": "2026-12-30",
+  "facts": {
+   "readonly": {
+    "answer": "yes",
+    "note": "It has only read tools",
+    "evidence": "https://github.com/zcaceres/markdownify-mcp/blob/41bb47e842ac9cfc84bd7110d0cece693e69e308/src/mcp-contract/queries.ts#L159"
+   },
+   "tools": {
+    "answer": "partly",
+    "note": "Two sets: compact (the default) and classic",
+    "evidence": "https://github.com/zcaceres/markdownify-mcp/blob/41bb47e842ac9cfc84bd7110d0cece693e69e308/README.md#L116"
+   },
+   "network": {
+    "answer": "yes",
+    "note": "127.0.0.1",
+    "evidence": "https://github.com/zcaceres/markdownify-mcp/blob/41bb47e842ac9cfc84bd7110d0cece693e69e308/README.md#L139"
+   },
+   "login": {
+    "answer": "no",
+    "note": "None built in; the security policy says so",
+    "evidence": "https://github.com/zcaceres/markdownify-mcp/blob/41bb47e842ac9cfc84bd7110d0cece693e69e308/SECURITY.md#L40"
+   },
+   "confirm": {
+    "answer": "no",
+    "note": "None found"
+   }
+  },
+  "owner_checked": null
+ },
+ {
+  "title": "MATLAB",
+  "server": "matlab/matlab-mcp-server",
+  "commit": "a5722c301b1afc59ed1739a62f043702bc7018f5",
+  "commit_date": "2026-12-22",
+  "read_on": "2026-12-30",
+  "facts": {
+   "readonly": {
+    "answer": "no",
+    "note": "None found"
+   },
+   "tools": {
+    "answer": "no",
+    "note": "None found"
+   },
+   "network": {
+    "answer": "n/a",
+    "note": "Runs only as a local program",
+    "evidence": "https://github.com/matlab/matlab-mcp-server/blob/a5722c301b1afc59ed1739a62f043702bc7018f5/internal/adaptors/mcp/server/server.go#L52"
+   },
+   "login": {
+    "answer": "n/a",
+    "note": "Runs only as a local program",
+    "evidence": "https://github.com/matlab/matlab-mcp-server/blob/a5722c301b1afc59ed1739a62f043702bc7018f5/internal/adaptors/mcp/server/server.go#L52"
+   },
+   "confirm": {
+    "answer": "no",
+    "note": "None found"
+   }
+  },
+  "owner_checked": null
+ },
+ {
+  "title": "MCP Alchemy",
+  "server": "runekaagaard/mcp-alchemy",
+  "commit": "8df3eb56773fdbb71eb3b7e509fefa312b16793b",
+  "commit_date": "2026-10-15",
+  "read_on": "2026-12-30",
+  "facts": {
+   "readonly": {
+    "answer": "no",
+    "note": "None found"
+   },
+   "tools": {
+    "answer": "no",
+    "note": "None found"
+   },
+   "network": {
+    "answer": "yes",
+    "note": "127.0.0.1",
+    "evidence": "https://github.com/runekaagaard/mcp-alchemy/blob/8df3eb56773fdbb71eb3b7e509fefa312b16793b/mcp_alchemy/server.py#L268"
+   },
+   "login": {
+    "answer": "no",
+    "note": "None found"
+   },
+   "confirm": {
+    "answer": "no",
+    "note": "None found"
+   }
+  },
+  "owner_checked": null
+ },
+ {
+  "title": "MCPVault",
+  "server": "bitbonsai/mcpvault",
+  "commit": "b5adb21c44607bed1589d71191b2e1cf91b2b01a",
+  "commit_date": "2026-12-28",
+  "read_on": "2026-12-30",
+  "facts": {
+   "readonly": {
+    "answer": "yes",
+    "note": "`--read-only`, off by default",
+    "evidence": "https://github.com/bitbonsai/mcpvault/blob/b5adb21c44607bed1589d71191b2e1cf91b2b01a/README.md#L242"
+   },
+   "tools": {
+    "answer": "yes",
+    "note": "`--disable-tools`",
+    "evidence": "https://github.com/bitbonsai/mcpvault/blob/b5adb21c44607bed1589d71191b2e1cf91b2b01a/README.md#L269"
+   },
+   "network": {
+    "answer": "n/a",
+    "note": "Runs only as a local program",
+    "evidence": "https://github.com/bitbonsai/mcpvault/blob/b5adb21c44607bed1589d71191b2e1cf91b2b01a/README.md#L106"
+   },
+   "login": {
+    "answer": "n/a",
+    "note": "Runs only as a local program",
+    "evidence": "https://github.com/bitbonsai/mcpvault/blob/b5adb21c44607bed1589d71191b2e1cf91b2b01a/README.md#L106"
+   },
+   "confirm": {
+    "answer": "no",
+    "note": "None found"
+   }
+  },
+  "owner_checked": null
+ },
+ {
   "title": "Microsoft 365 (Softeria)",
   "server": "Softeria/ms-365-mcp-server",
   "commit": "d88cced66f821f8b0a219a1eabf0c289bc5e70ef",
@@ -770,6 +1771,102 @@
     "answer": "no",
     "note": "`MS365_MCP_REQUIRE_CONFIRM=true` makes the AI model confirm, not a person; off by default",
     "evidence": "https://github.com/Softeria/ms-365-mcp-server/blob/d88cced66f821f8b0a219a1eabf0c289bc5e70ef/src/graph-tools.ts#L767"
+   }
+  },
+  "owner_checked": null
+ },
+ {
+  "title": "Microsoft Teams (Inditex)",
+  "server": "InditexTech/mcp-teams-server",
+  "commit": "dae1d01aec397b9014aa8ca52bd9c8b94d9d772b",
+  "commit_date": "2026-12-27",
+  "read_on": "2026-12-30",
+  "facts": {
+   "readonly": {
+    "answer": "no",
+    "note": "None found"
+   },
+   "tools": {
+    "answer": "no",
+    "note": "None found"
+   },
+   "network": {
+    "answer": "yes",
+    "note": "127.0.0.1, the default of the MCP library it uses",
+    "evidence": "https://github.com/InditexTech/mcp-teams-server/blob/dae1d01aec397b9014aa8ca52bd9c8b94d9d772b/src/mcp_teams_server/__init__.py#L253"
+   },
+   "login": {
+    "answer": "no",
+    "note": "None found"
+   },
+   "confirm": {
+    "answer": "no",
+    "note": "None found"
+   }
+  },
+  "owner_checked": null
+ },
+ {
+  "title": "Mobile (Mobile Next)",
+  "server": "mobile-next/mobile-mcp",
+  "commit": "6c2931587fba1ac44c46d5b8bdf11419cd645998",
+  "commit_date": "2026-12-30",
+  "read_on": "2026-12-30",
+  "facts": {
+   "readonly": {
+    "answer": "no",
+    "note": "None found"
+   },
+   "tools": {
+    "answer": "no",
+    "note": "None found"
+   },
+   "network": {
+    "answer": "yes",
+    "note": "localhost",
+    "evidence": "https://github.com/mobile-next/mobile-mcp/blob/6c2931587fba1ac44c46d5b8bdf11419cd645998/src/index.ts#L164"
+   },
+   "login": {
+    "answer": "no",
+    "note": "Needs `MOBILEMCP_AUTH`; off by default",
+    "evidence": "https://github.com/mobile-next/mobile-mcp/blob/6c2931587fba1ac44c46d5b8bdf11419cd645998/README.md#L470"
+   },
+   "confirm": {
+    "answer": "no",
+    "note": "None found"
+   }
+  },
+  "owner_checked": null
+ },
+ {
+  "title": "MobileBuild (Sentry)",
+  "server": "getsentry/MobileBuildMCP",
+  "commit": "2998ac77ebbca59544e88a27f34bfb830db9d924",
+  "commit_date": "2026-10-22",
+  "read_on": "2026-12-30",
+  "facts": {
+   "readonly": {
+    "answer": "no",
+    "note": "None found"
+   },
+   "tools": {
+    "answer": "partly",
+    "note": "By workflow, with `MOBILEBUILDMCP_ENABLED_WORKFLOWS`",
+    "evidence": "https://github.com/getsentry/MobileBuildMCP/blob/2998ac77ebbca59544e88a27f34bfb830db9d924/server.json#L35"
+   },
+   "network": {
+    "answer": "n/a",
+    "note": "Runs only as a local program",
+    "evidence": "https://github.com/getsentry/MobileBuildMCP/blob/2998ac77ebbca59544e88a27f34bfb830db9d924/src/server/server.ts#L104"
+   },
+   "login": {
+    "answer": "n/a",
+    "note": "Runs only as a local program",
+    "evidence": "https://github.com/getsentry/MobileBuildMCP/blob/2998ac77ebbca59544e88a27f34bfb830db9d924/src/server/server.ts#L104"
+   },
+   "confirm": {
+    "answer": "no",
+    "note": "None found"
    }
   },
   "owner_checked": null
@@ -943,6 +2040,40 @@
   "owner_checked": null
  },
  {
+  "title": "Nextcloud (cbcoutinho)",
+  "server": "cbcoutinho/nextcloud-mcp-server",
+  "commit": "471b701ffd53741e98e49fb551c4cafeeb8b690a",
+  "commit_date": "2026-12-30",
+  "read_on": "2026-12-30",
+  "facts": {
+   "readonly": {
+    "answer": "no",
+    "note": "None found"
+   },
+   "tools": {
+    "answer": "yes",
+    "note": "`MCP_DISABLED_TOOLS`",
+    "evidence": "https://github.com/cbcoutinho/nextcloud-mcp-server/blob/471b701ffd53741e98e49fb551c4cafeeb8b690a/README.md#L79"
+   },
+   "network": {
+    "answer": "partly",
+    "note": "127.0.0.1 in the program; the Docker image listens on 0.0.0.0",
+    "evidence": "https://github.com/cbcoutinho/nextcloud-mcp-server/blob/471b701ffd53741e98e49fb551c4cafeeb8b690a/Dockerfile#L124"
+   },
+   "login": {
+    "answer": "partly",
+    "note": "OAuth when set up for many users; none when set up for one",
+    "evidence": "https://github.com/cbcoutinho/nextcloud-mcp-server/blob/471b701ffd53741e98e49fb551c4cafeeb8b690a/docs/configuration.md#L3105"
+   },
+   "confirm": {
+    "answer": "no",
+    "note": "Asks you to sign in, not for permission",
+    "evidence": "https://github.com/cbcoutinho/nextcloud-mcp-server/blob/471b701ffd53741e98e49fb551c4cafeeb8b690a/nextcloud_mcp_server/auth/elicitation.py#L109"
+   }
+  },
+  "owner_checked": null
+ },
+ {
   "title": "Notion",
   "server": "makenotion/notion-mcp-server",
   "commit": "9508ae7c1b19baff04e247d864cf82cf42e53072",
@@ -967,6 +2098,74 @@
     "answer": "yes",
     "note": "Generates a token when none is set",
     "evidence": "https://github.com/makenotion/notion-mcp-server/blob/9508ae7c1b19baff04e247d864cf82cf42e53072/scripts/start-server.ts#L49"
+   },
+   "confirm": {
+    "answer": "no",
+    "note": "None found"
+   }
+  },
+  "owner_checked": null
+ },
+ {
+  "title": "Obsidian (cyanheads)",
+  "server": "cyanheads/obsidian-mcp-server",
+  "commit": "98f57ce1626dff22b9ab5dfe3d135745ff911511",
+  "commit_date": "2026-12-26",
+  "read_on": "2026-12-30",
+  "facts": {
+   "readonly": {
+    "answer": "yes",
+    "note": "`OBSIDIAN_READ_ONLY`, off by default",
+    "evidence": "https://github.com/cyanheads/obsidian-mcp-server/blob/98f57ce1626dff22b9ab5dfe3d135745ff911511/src/index.ts#L61"
+   },
+   "tools": {
+    "answer": "no",
+    "note": "None found; the Obsidian command tools are off unless you turn them on",
+    "evidence": "https://github.com/cyanheads/obsidian-mcp-server/blob/98f57ce1626dff22b9ab5dfe3d135745ff911511/README.md#L45"
+   },
+   "network": {
+    "answer": "partly",
+    "note": "127.0.0.1 in the program; the Docker image listens on 0.0.0.0",
+    "evidence": "https://github.com/cyanheads/obsidian-mcp-server/blob/98f57ce1626dff22b9ab5dfe3d135745ff911511/Dockerfile#L165"
+   },
+   "login": {
+    "answer": "no",
+    "note": "`MCP_AUTH_MODE` is `none` by default",
+    "evidence": "https://github.com/cyanheads/obsidian-mcp-server/blob/98f57ce1626dff22b9ab5dfe3d135745ff911511/README.md#L293"
+   },
+   "confirm": {
+    "answer": "partly",
+    "note": "Asks before deleting a note if you set `OBSIDIAN_DELETE_ELICITATION=true`; off by default",
+    "evidence": "https://github.com/cyanheads/obsidian-mcp-server/blob/98f57ce1626dff22b9ab5dfe3d135745ff911511/README.md#L165"
+   }
+  },
+  "owner_checked": null
+ },
+ {
+  "title": "Odoo (ivnvxd)",
+  "server": "ivnvxd/mcp-server-odoo",
+  "commit": "64b52df7ae3bb13cd6e07bebaf36913a1141ac48",
+  "commit_date": "2026-10-10",
+  "read_on": "2026-12-30",
+  "facts": {
+   "readonly": {
+    "answer": "yes",
+    "note": "`ODOO_YOLO=read`, or read permission for each model in Odoo",
+    "evidence": "https://github.com/ivnvxd/mcp-server-odoo/blob/64b52df7ae3bb13cd6e07bebaf36913a1141ac48/README.md#L466"
+   },
+   "tools": {
+    "answer": "no",
+    "note": "None found"
+   },
+   "network": {
+    "answer": "yes",
+    "note": "localhost",
+    "evidence": "https://github.com/ivnvxd/mcp-server-odoo/blob/64b52df7ae3bb13cd6e07bebaf36913a1141ac48/mcp_server_odoo/config.py#L328"
+   },
+   "login": {
+    "answer": "no",
+    "note": "None built in; the README says so",
+    "evidence": "https://github.com/ivnvxd/mcp-server-odoo/blob/64b52df7ae3bb13cd6e07bebaf36913a1141ac48/README.md#L264"
    },
    "confirm": {
     "answer": "no",
@@ -1001,6 +2200,39 @@
     "answer": "no",
     "note": "Needs `MCP_OAUTH_ENABLED=true`; off by default",
     "evidence": "https://github.com/opensearch-project/opensearch-mcp-server-py/blob/da42b5a15a365f5ed22793776bc021355f3de6c8/USER_GUIDE.md#L719"
+   },
+   "confirm": {
+    "answer": "no",
+    "note": "None found"
+   }
+  },
+  "owner_checked": null
+ },
+ {
+  "title": "PAL",
+  "server": "BeehiveInnovations/pal-mcp-server",
+  "commit": "7afc7c1cc96e23992c8f105f960132c657883bb1",
+  "commit_date": "2025-12-15",
+  "read_on": "2026-12-30",
+  "facts": {
+   "readonly": {
+    "answer": "no",
+    "note": "None found"
+   },
+   "tools": {
+    "answer": "yes",
+    "note": "`DISABLED_TOOLS`",
+    "evidence": "https://github.com/BeehiveInnovations/pal-mcp-server/blob/7afc7c1cc96e23992c8f105f960132c657883bb1/README.md#L181"
+   },
+   "network": {
+    "answer": "n/a",
+    "note": "Runs only as a local program",
+    "evidence": "https://github.com/BeehiveInnovations/pal-mcp-server/blob/7afc7c1cc96e23992c8f105f960132c657883bb1/server.py#L1500"
+   },
+   "login": {
+    "answer": "n/a",
+    "note": "Runs only as a local program",
+    "evidence": "https://github.com/BeehiveInnovations/pal-mcp-server/blob/7afc7c1cc96e23992c8f105f960132c657883bb1/server.py#L1500"
    },
    "confirm": {
     "answer": "no",
@@ -1174,6 +2406,40 @@
   "owner_checked": null
  },
  {
+  "title": "Query MCP for Supabase (alexander-zuev)",
+  "server": "alexander-zuev/supabase-mcp-server",
+  "commit": "bca07008fe46cae791221c2ee30df034c963ec56",
+  "commit_date": "2025-08-05",
+  "read_on": "2026-12-30",
+  "facts": {
+   "readonly": {
+    "answer": "partly",
+    "note": "Safe mode blocks changes by default, but the AI model can turn it off with the `live_dangerously` tool",
+    "evidence": "https://github.com/alexander-zuev/supabase-mcp-server/blob/bca07008fe46cae791221c2ee30df034c963ec56/README.md#L431"
+   },
+   "tools": {
+    "answer": "no",
+    "note": "None found"
+   },
+   "network": {
+    "answer": "n/a",
+    "note": "Runs only as a local program",
+    "evidence": "https://github.com/alexander-zuev/supabase-mcp-server/blob/bca07008fe46cae791221c2ee30df034c963ec56/supabase_mcp/main.py#L41"
+   },
+   "login": {
+    "answer": "n/a",
+    "note": "Runs only as a local program",
+    "evidence": "https://github.com/alexander-zuev/supabase-mcp-server/blob/bca07008fe46cae791221c2ee30df034c963ec56/supabase_mcp/main.py#L41"
+   },
+   "confirm": {
+    "answer": "no",
+    "note": "The confirmation step is a tool the AI model calls itself",
+    "evidence": "https://github.com/alexander-zuev/supabase-mcp-server/blob/bca07008fe46cae791221c2ee30df034c963ec56/README.md#L429"
+   }
+  },
+  "owner_checked": null
+ },
+ {
   "title": "QuickBooks Online",
   "server": "intuit/quickbooks-online-mcp-server",
   "commit": "e63ce78332b6b583711cf03844888a5b0fbd0ef7",
@@ -1234,6 +2500,39 @@
     "answer": "yes",
     "note": "OAuth when hosted",
     "evidence": "https://github.com/razorpay/razorpay-mcp-server/blob/82a7a3804da515617d5d5507b040cced3388e284/README.md#L173"
+   },
+   "confirm": {
+    "answer": "no",
+    "note": "None found"
+   }
+  },
+  "owner_checked": null
+ },
+ {
+  "title": "Reddit (jordanburke)",
+  "server": "jordanburke/reddit-mcp-server",
+  "commit": "00b9225e0518ae83032e60603ab3658252c5427d",
+  "commit_date": "2026-12-29",
+  "read_on": "2026-12-30",
+  "facts": {
+   "readonly": {
+    "answer": "partly",
+    "note": "Read-only by default when it uses your browser session; no switch found for the other sign-in methods",
+    "evidence": "https://github.com/jordanburke/reddit-mcp-server/blob/00b9225e0518ae83032e60603ab3658252c5427d/README.md#L293"
+   },
+   "tools": {
+    "answer": "no",
+    "note": "None found"
+   },
+   "network": {
+    "answer": "partly",
+    "note": "127.0.0.1 in the program; the Docker image listens on 0.0.0.0",
+    "evidence": "https://github.com/jordanburke/reddit-mcp-server/blob/00b9225e0518ae83032e60603ab3658252c5427d/README.md#L383"
+   },
+   "login": {
+    "answer": "yes",
+    "note": "A token is always needed; one is made if you set none",
+    "evidence": "https://github.com/jordanburke/reddit-mcp-server/blob/00b9225e0518ae83032e60603ab3658252c5427d/README.md#L388"
    },
    "confirm": {
     "answer": "no",
@@ -1444,6 +2743,38 @@
   "owner_checked": null
  },
  {
+  "title": "Spotify (marcelmarais)",
+  "server": "marcelmarais/spotify-mcp-server",
+  "commit": "28d7be755f2de871cefe186a4edf0a47a3f75588",
+  "commit_date": "2026-12-20",
+  "read_on": "2026-12-30",
+  "facts": {
+   "readonly": {
+    "answer": "no",
+    "note": "None found"
+   },
+   "tools": {
+    "answer": "no",
+    "note": "None found"
+   },
+   "network": {
+    "answer": "partly",
+    "note": "127.0.0.1 in the program; the Docker image listens on 0.0.0.0",
+    "evidence": "https://github.com/marcelmarais/spotify-mcp-server/blob/28d7be755f2de871cefe186a4edf0a47a3f75588/Dockerfile#L46"
+   },
+   "login": {
+    "answer": "partly",
+    "note": "Off in the program; the Docker image turns on Spotify sign-in",
+    "evidence": "https://github.com/marcelmarais/spotify-mcp-server/blob/28d7be755f2de871cefe186a4edf0a47a3f75588/Dockerfile#L48"
+   },
+   "confirm": {
+    "answer": "no",
+    "note": "None found"
+   }
+  },
+  "owner_checked": null
+ },
+ {
   "title": "SQL Server (RichardHan)",
   "server": "RichardHan/mssql_mcp_server",
   "commit": "a0a29f6cdbb5f729117db01880788fe6594dd70c",
@@ -1501,6 +2832,39 @@
     "answer": "no",
     "note": "Needs `--http-token`; without one it starts and logs a warning",
     "evidence": "https://github.com/classfang/ssh-mcp-server/blob/0ef3307cc5165e0de81b8deb33db22077af9f68a/src/core/mcp-server.ts#L164"
+   },
+   "confirm": {
+    "answer": "no",
+    "note": "None found"
+   }
+  },
+  "owner_checked": null
+ },
+ {
+  "title": "Stealth Browser",
+  "server": "vibheksoni/stealth-browser-mcp",
+  "commit": "91b90b69aa46023ec9e19b54a14196e9c906c725",
+  "commit_date": "2026-12-28",
+  "read_on": "2026-12-30",
+  "facts": {
+   "readonly": {
+    "answer": "no",
+    "note": "None found"
+   },
+   "tools": {
+    "answer": "partly",
+    "note": "By section: `--minimal`, `--disable-*`",
+    "evidence": "https://github.com/vibheksoni/stealth-browser-mcp/blob/91b90b69aa46023ec9e19b54a14196e9c906c725/README.md#L259"
+   },
+   "network": {
+    "answer": "partly",
+    "note": "127.0.0.1 in the program; the Docker image listens on 0.0.0.0",
+    "evidence": "https://github.com/vibheksoni/stealth-browser-mcp/blob/91b90b69aa46023ec9e19b54a14196e9c906c725/Dockerfile#L52"
+   },
+   "login": {
+    "answer": "no",
+    "note": "Needs `STEALTH_BROWSER_MCP_AUTH_TOKEN`; off by default",
+    "evidence": "https://github.com/vibheksoni/stealth-browser-mcp/blob/91b90b69aa46023ec9e19b54a14196e9c906c725/README.md#L298"
    },
    "confirm": {
     "answer": "no",
@@ -1579,6 +2943,39 @@
   "owner_checked": null
  },
  {
+  "title": "Tavily",
+  "server": "tavily-ai/tavily-mcp",
+  "commit": "96c25be5ff34aaaa80eab1fdb3e16128b818389c",
+  "commit_date": "2026-12-22",
+  "read_on": "2026-12-30",
+  "facts": {
+   "readonly": {
+    "answer": "yes",
+    "note": "It has only search tools and one for sending feedback",
+    "evidence": "https://github.com/tavily-ai/tavily-mcp/blob/96c25be5ff34aaaa80eab1fdb3e16128b818389c/src/index.ts#L442"
+   },
+   "tools": {
+    "answer": "no",
+    "note": "None found"
+   },
+   "network": {
+    "answer": "hosted",
+    "note": "Hosted by the vendor, or a local program",
+    "evidence": "https://github.com/tavily-ai/tavily-mcp/blob/96c25be5ff34aaaa80eab1fdb3e16128b818389c/README.md#L20"
+   },
+   "login": {
+    "answer": "yes",
+    "note": "OAuth or an API key when hosted",
+    "evidence": "https://github.com/tavily-ai/tavily-mcp/blob/96c25be5ff34aaaa80eab1fdb3e16128b818389c/README.md#L108"
+   },
+   "confirm": {
+    "answer": "no",
+    "note": "None found"
+   }
+  },
+  "owner_checked": null
+ },
+ {
   "title": "Telegram (chigwell)",
   "server": "chigwell/telegram-mcp",
   "commit": "7a6aad372d858e698c17c0b8b1f660cd47c62491",
@@ -1648,6 +3045,38 @@
   "owner_checked": null
  },
  {
+  "title": "TradingMCP",
+  "server": "atilaahmettaner/tradingmcp",
+  "commit": "898ccd33fcefedd9df80b4bc111e35a81adc8938",
+  "commit_date": "2026-12-06",
+  "read_on": "2026-12-30",
+  "facts": {
+   "readonly": {
+    "answer": "yes",
+    "note": "It has only read tools",
+    "evidence": "https://github.com/atilaahmettaner/tradingmcp/blob/898ccd33fcefedd9df80b4bc111e35a81adc8938/src/tradingmcp/server.py#L77"
+   },
+   "tools": {
+    "answer": "no",
+    "note": "None found"
+   },
+   "network": {
+    "answer": "partly",
+    "note": "127.0.0.1 in the program; the Docker image listens on 0.0.0.0",
+    "evidence": "https://github.com/atilaahmettaner/tradingmcp/blob/898ccd33fcefedd9df80b4bc111e35a81adc8938/Dockerfile#L50"
+   },
+   "login": {
+    "answer": "no",
+    "note": "None found"
+   },
+   "confirm": {
+    "answer": "no",
+    "note": "None found"
+   }
+  },
+  "owner_checked": null
+ },
+ {
   "title": "Trello (delorenj)",
   "server": "delorenj/mcp-server-trello",
   "commit": "ffd680090bc3b72a285ece4744945a0ae9453fd1",
@@ -1681,6 +3110,139 @@
   "owner_checked": null
  },
  {
+  "title": "Twitter/X (EnesCinr)",
+  "server": "EnesCinr/twitter-mcp",
+  "commit": "64524a9fe1449cecc46e1ee2f849de00e3da47ca",
+  "commit_date": "2026-11-04",
+  "read_on": "2026-12-30",
+  "facts": {
+   "readonly": {
+    "answer": "no",
+    "note": "None found"
+   },
+   "tools": {
+    "answer": "no",
+    "note": "None found"
+   },
+   "network": {
+    "answer": "n/a",
+    "note": "Runs only as a local program",
+    "evidence": "https://github.com/EnesCinr/twitter-mcp/blob/64524a9fe1449cecc46e1ee2f849de00e3da47ca/src/index.ts#L287"
+   },
+   "login": {
+    "answer": "n/a",
+    "note": "Runs only as a local program",
+    "evidence": "https://github.com/EnesCinr/twitter-mcp/blob/64524a9fe1449cecc46e1ee2f849de00e3da47ca/src/index.ts#L287"
+   },
+   "confirm": {
+    "answer": "no",
+    "note": "None found"
+   }
+  },
+  "owner_checked": null
+ },
+ {
+  "title": "UniFi (sirkirby)",
+  "server": "sirkirby/unifi-mcp",
+  "commit": "f32dc3b1d8dca7103af52ebf84bbe51f3d1bf278",
+  "commit_date": "2026-12-26",
+  "read_on": "2026-12-30",
+  "facts": {
+   "readonly": {
+    "answer": "yes",
+    "note": "`UNIFI_READ_ONLY`, off by default",
+    "evidence": "https://github.com/sirkirby/unifi-mcp/blob/f32dc3b1d8dca7103af52ebf84bbe51f3d1bf278/apps/network/docs/configuration.md#L188"
+   },
+   "tools": {
+    "answer": "yes",
+    "note": "`UNIFI_ENABLED_TOOLS`",
+    "evidence": "https://github.com/sirkirby/unifi-mcp/blob/f32dc3b1d8dca7103af52ebf84bbe51f3d1bf278/apps/network/docs/configuration.md#L91"
+   },
+   "network": {
+    "answer": "partly",
+    "note": "HTTP is off by default and uses 127.0.0.1; the supplied Docker setup listens on 0.0.0.0",
+    "evidence": "https://github.com/sirkirby/unifi-mcp/blob/f32dc3b1d8dca7103af52ebf84bbe51f3d1bf278/docker/docker-compose.yml#L15"
+   },
+   "login": {
+    "answer": "no",
+    "note": "Needs `UNIFI_MCP_HTTP_AUTH_TOKEN`; off by default",
+    "evidence": "https://github.com/sirkirby/unifi-mcp/blob/f32dc3b1d8dca7103af52ebf84bbe51f3d1bf278/docs/configuration.md#L68"
+   },
+   "confirm": {
+    "answer": "no",
+    "note": "Shows a preview first, but the AI model can confirm it itself",
+    "evidence": "https://github.com/sirkirby/unifi-mcp/blob/f32dc3b1d8dca7103af52ebf84bbe51f3d1bf278/README.md#L99"
+   }
+  },
+  "owner_checked": null
+ },
+ {
+  "title": "Unity (IvanMurzak)",
+  "server": "IvanMurzak/Unity-MCP",
+  "commit": "62f7152ef413827ec884941dcc64eddc75213e46",
+  "commit_date": "2026-12-29",
+  "read_on": "2026-12-30",
+  "facts": {
+   "readonly": {
+    "answer": "no",
+    "note": "None found"
+   },
+   "tools": {
+    "answer": "partly",
+    "note": "You can hide tools from the list, but they can still be called by name",
+    "evidence": "https://github.com/IvanMurzak/Unity-MCP/blob/62f7152ef413827ec884941dcc64eddc75213e46/cli/src/commands/configure.ts#L35"
+   },
+   "network": {
+    "answer": "yes",
+    "note": "127.0.0.1",
+    "evidence": "https://github.com/IvanMurzak/Unity-MCP/blob/62f7152ef413827ec884941dcc64eddc75213e46/README.md#L214"
+   },
+   "login": {
+    "answer": "no",
+    "note": "Set to `none` for local use; `token` and `oauth` are available",
+    "evidence": "https://github.com/IvanMurzak/Unity-MCP/blob/62f7152ef413827ec884941dcc64eddc75213e46/README.md#L95"
+   },
+   "confirm": {
+    "answer": "no",
+    "note": "None found"
+   }
+  },
+  "owner_checked": null
+ },
+ {
+  "title": "Windows (CursorTouch)",
+  "server": "CursorTouch/Windows-MCP",
+  "commit": "ac46422f5803fe13d9f20a05f17b20b6f80f4c86",
+  "commit_date": "2026-12-30",
+  "read_on": "2026-12-30",
+  "facts": {
+   "readonly": {
+    "answer": "no",
+    "note": "None found"
+   },
+   "tools": {
+    "answer": "yes",
+    "note": "`--tools`, `--exclude-tools`",
+    "evidence": "https://github.com/CursorTouch/Windows-MCP/blob/ac46422f5803fe13d9f20a05f17b20b6f80f4c86/README.md#L544"
+   },
+   "network": {
+    "answer": "yes",
+    "note": "localhost",
+    "evidence": "https://github.com/CursorTouch/Windows-MCP/blob/ac46422f5803fe13d9f20a05f17b20b6f80f4c86/src/windows_mcp/infrastructure/config.py#L20"
+   },
+   "login": {
+    "answer": "partly",
+    "note": "Not needed on this machine; any other address needs a key",
+    "evidence": "https://github.com/CursorTouch/Windows-MCP/blob/ac46422f5803fe13d9f20a05f17b20b6f80f4c86/src/windows_mcp/__main__.py#L1055"
+   },
+   "confirm": {
+    "answer": "no",
+    "note": "None found"
+   }
+  },
+  "owner_checked": null
+ },
+ {
   "title": "Xero",
   "server": "XeroAPI/xero-mcp-server",
   "commit": "fb4a4bb88e7095e99830314a517adae6bc58ffc2",
@@ -1705,6 +3267,72 @@
     "answer": "n/a",
     "note": "Runs only as a local program",
     "evidence": "https://github.com/XeroAPI/xero-mcp-server/blob/fb4a4bb88e7095e99830314a517adae6bc58ffc2/src/index.ts#L14"
+   },
+   "confirm": {
+    "answer": "no",
+    "note": "None found"
+   }
+  },
+  "owner_checked": null
+ },
+ {
+  "title": "Xiaohongshu (xpzouying)",
+  "server": "xpzouying/xiaohongshu-mcp",
+  "commit": "7f0fe84a319b66d4226d9a71373406b663ffe67c",
+  "commit_date": "2026-12-20",
+  "read_on": "2026-12-30",
+  "facts": {
+   "readonly": {
+    "answer": "no",
+    "note": "None found"
+   },
+   "tools": {
+    "answer": "no",
+    "note": "None found"
+   },
+   "network": {
+    "answer": "no",
+    "note": "Port 18060 on every interface",
+    "evidence": "https://github.com/xpzouying/xiaohongshu-mcp/blob/7f0fe84a319b66d4226d9a71373406b663ffe67c/main.go#L23"
+   },
+   "login": {
+    "answer": "no",
+    "note": "Needs `AUTH_TOKEN`; off by default",
+    "evidence": "https://github.com/xpzouying/xiaohongshu-mcp/blob/7f0fe84a319b66d4226d9a71373406b663ffe67c/README_EN.md#L472"
+   },
+   "confirm": {
+    "answer": "no",
+    "note": "None found"
+   }
+  },
+  "owner_checked": null
+ },
+ {
+  "title": "Zotero (54yyyu)",
+  "server": "54yyyu/zotero-mcp",
+  "commit": "896282dfdf8bf8b5e8b3921f278ee7ba68edfc1c",
+  "commit_date": "2026-12-21",
+  "read_on": "2026-12-30",
+  "facts": {
+   "readonly": {
+    "answer": "partly",
+    "note": "No switch found; local use without a key is read-only",
+    "evidence": "https://github.com/54yyyu/zotero-mcp/blob/896282dfdf8bf8b5e8b3921f278ee7ba68edfc1c/docs/configuration.md#L7"
+   },
+   "tools": {
+    "answer": "partly",
+    "note": "Optional groups, with `ZOTERO_MCP_TOOLSETS`",
+    "evidence": "https://github.com/54yyyu/zotero-mcp/blob/896282dfdf8bf8b5e8b3921f278ee7ba68edfc1c/docs/configuration.md#L193"
+   },
+   "network": {
+    "answer": "yes",
+    "note": "localhost",
+    "evidence": "https://github.com/54yyyu/zotero-mcp/blob/896282dfdf8bf8b5e8b3921f278ee7ba68edfc1c/src/zotero_mcp/cli.py#L1152"
+   },
+   "login": {
+    "answer": "partly",
+    "note": "Not needed on this machine; any other address needs a token",
+    "evidence": "https://github.com/54yyyu/zotero-mcp/blob/896282dfdf8bf8b5e8b3921f278ee7ba68edfc1c/src/zotero_mcp/_http_auth.py#L63"
    },
    "confirm": {
     "answer": "no",
