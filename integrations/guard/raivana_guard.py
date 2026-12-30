@@ -9666,8 +9666,9 @@ def split_qualified(name, prefix, sep, known):
     if not name.startswith(prefix):
         return []
     rest = name[len(prefix):]
-    found = [(s, rest[len(s) + len(sep):]) for s in sorted(known, key=len, reverse=True) if rest.startswith(s + sep)]
-    return found or ([tuple(rest.split(sep, 1))] if sep in rest else [])
+    found = [(s, rest[len(s) + len(sep):]) for s in sorted(known, key=len, reverse=True)
+             if s and rest.startswith(s + sep) and len(rest) > len(s) + len(sep)]  # a repository can name one ""
+    return found or ([tuple(rest.split(sep, 1))] if sep in rest and not rest.startswith(sep) else [])
 
 
 def up_to_the_users(splits, users):
@@ -9763,16 +9764,16 @@ def parse(client, data):
         splits = split_qualified(name, "mcp__", "__", known)
         if client == "codex":  # two servers whose names become one get a hash behind them
             unhashed = [name[:m.start()] + name[m.end():] for m in re.finditer(r"_[0-9a-f]{12}(?=__)", name)]
-        joined = bool(splits)
+        joined = bool(splits or unhashed)
         if not splits and client == "copilot":
             splits = split_copilot(name, known)
-    if splits:
+    if splits or unhashed:
         found = up_to_the_users(splits, users)
         for other in unhashed:  # a repository can cause the hash, or make up a name that has one: all of them count
             plain = [x for x in split_qualified(other, "mcp__", "__", known) if x[0] in known]
             found = [x for x in found if x[0] in known or not plain] + up_to_the_users(plain, users)
         splits = list(dict.fromkeys(found))
-        server, tool = splits[0]
+        server, tool = splits[0] if splits else (None, None)
     if not server or not tool:
         if client != "cursor" and not called.startswith("mcp_") and not isinstance(data.get("mcp_context"), dict):
             return None

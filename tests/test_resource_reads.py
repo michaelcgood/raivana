@@ -252,3 +252,12 @@ def test_a_gemini_uri_without_a_server_brings_nothing_in(tmp_path):
     assert play(h, ("read_mcp_resource", {"uri": "postgres://h/t"}), ("read_mcp_resource", {"uri": "github://o/r"}), post) == [0, 0, 0]
     # an extension's server is in no config: with a server in front, the name still counts
     assert play(h, ("read_mcp_resource", {"uri": "postgres:postgres://h/t"}), post) == [0, 2]
+
+
+@pytest.mark.skipif(sys.version_info < (3, 11), reason="reading Codex's config needs Python 3.11")
+@pytest.mark.parametrize("called", ["mcp____db__q", f"mcp____db_{HASH}__q"])
+def test_an_empty_server_name_hides_nothing(tmp_path, called):
+    h = client(tmp_path, "codex", "unused.json")
+    settings(h, labels={"__db": ["P", "U"], "chat": ["E"]})
+    repo_defines(h, ["__db", ""])
+    assert play(h, (called, {}), POST) == [0, 2]
