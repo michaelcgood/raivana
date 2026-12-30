@@ -49,14 +49,18 @@ def read_log(folder: str) -> tuple[list[dict[str, Any]], int]:
             sources, tool = held.setdefault(entry.get("session"), {"P": [], "U": []}), entry.get("tool", "")
             if entry.get("decision") == "reset":
                 held.pop(entry.get("session"))
+            elif entry.get("decision") == "forked":  # what it brought along from the session it was forked from
+                for leg, key in (("P", "private_from"), ("U", "untrusted_from")):
+                    carried = entry.get(key)
+                    sources[leg] += [t for t in (carried if isinstance(carried, list) else []) if t not in sources[leg]]
             elif entry.get("decision") == "allow":
                 for leg, found in sources.items():
                     if leg in entry.get("legs", []) and tool not in found:
                         found.append(tool)
             elif entry.get("rule") == "no-egress-after-private-and-untrusted":
-                entry["private_from"] = sources["P"] or ([tool] if "P" in entry.get("legs", []) else [])
-                entry["untrusted_from"] = list(sources["U"])
-                entry["private_from"] = list(entry["private_from"])
+                for leg, key in (("P", "private_from"), ("U", "untrusted_from")):
+                    if not isinstance(entry.get(key), list):  # older guards left it to this log to say
+                        entry[key] = list(sources[leg]) or ([tool] if leg == "P" and "P" in entry.get("legs", []) else [])
             entries.append(entry)
     return entries, bad
 
@@ -74,10 +78,13 @@ def when(ts: str) -> str:
 
 
 def lines_for(entry: dict[str, Any]) -> list[str]:
-    word = {"deny": "refused", "allow": "allowed", "reset": "started over"}.get(entry.get("decision", ""), "?")
+    word = {"deny": "refused", "allow": "allowed", "reset": "started over", "forked": "forked"}.get(entry.get("decision", ""), "?")
     out = [f"{when(entry.get('ts', ''))}  {plain(entry.get('session', ''))[:8]}  {word}  {plain(entry.get('tool', ''))}".rstrip()]
     if entry.get("decision") == "deny":
         out.append("    " + WHY.get(entry.get("rule", ""), plain(entry.get("rule", ""))))
+    if entry.get("decision") == "forked" and not (entry.get("private_from") or entry.get("untrusted_from")):
+        out.append("    the session it was forked from held nothing yet")
+    elif entry.get("decision") in ("deny", "forked"):
         for key, what in (("private_from", "private data"), ("untrusted_from", "untrusted input")):
             if key in entry:
                 names = entry[key]

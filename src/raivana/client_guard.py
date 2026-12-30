@@ -416,7 +416,7 @@ def main(argv):
         if legs is not None:
             session = str(data.get("session_id") or "")
             return respond(client, decide(client + ":" + session if session else "", cwd, name, legs,
-                                          "untrusted-folders"))
+                                          "untrusted-folders", transcript=data.get("transcript_path")))
     call = parse(client, data)
     if call is None:
         return respond(client, None)
@@ -425,7 +425,8 @@ def main(argv):
     label = call["server"] + "." + call["tool"] if call["server"] else call["tool"]
     if legs is None:  # nothing classifies its server: allowed, unless the user turned strict mode on
         return respond(client, refuse_unlabeled(call["session"], call["cwd"], label, hint))
-    return respond(client, decide(call["session"], call["cwd"], label, legs, finding, hint))
+    return respond(client, decide(call["session"], call["cwd"], label, legs, finding, hint,
+                                  data.get("transcript_path") if client == "claude" else None))
 
 
 if __name__ == "__main__":
