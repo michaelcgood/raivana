@@ -31,7 +31,7 @@ whole path.
 Every file that names the version, checked by the tests or by the release workflow:
 
 - `pyproject.toml`, `src/raivana/__init__.py`, `server.json` (twice)
-- `integrations/claude-code/.claude-plugin/plugin.json` and the `uvx raivana==X` pins in `integrations/claude-code/commands/`
+- `integrations/claude-code/.claude-plugin/plugin.json`
 - `gemini-extension.json` and the pin in `commands/raivana/scan.toml`
 - `uv.lock`: run `uv lock` after changing the version (CI runs `uv lock --check`)
 - the guard script: `raivana guard print > integrations/guard/raivana_guard.py`

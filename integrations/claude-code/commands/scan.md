@@ -1,10 +1,10 @@
 ---
 description: Check the MCP servers configured for Claude Code for combinations that could leak data
-allowed-tools: Bash(uvx raivana==0.3.21 scan:*)
+allowed-tools: Bash(raivana scan:*)
 argument-hint: "[path]"
 ---
 
-Run `uvx raivana==0.3.21 scan $ARGUMENTS` and report the result.
+Run `raivana scan $ARGUMENTS` and report the result.
 
 raivana reads MCP config files only. It does not start or connect to any server, and it redacts secrets in its
 output.
@@ -17,4 +17,5 @@ This plugin's hook already enforces the rule for servers that have a bundled cap
 servers. Do not run the `fix:` commands raivana prints: they install a second, separate hook that this plugin
 doesn't need.
 
-If `uvx` is not installed, say that raivana needs uv (https://docs.astral.sh/uv/) or `pip install raivana`, and stop.
+If `raivana` is not installed, say that this command needs it, point to the plugin's README for how to install it, and stop.
+Do not install it yourself.
