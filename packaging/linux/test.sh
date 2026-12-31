@@ -1,0 +1,42 @@
+#!/bin/sh
+# Install a built package on a clean system and use it: test.sh PACKAGE (run as root in a fresh container)
+set -eu
+case $1 in
+  *.deb) dpkg -i "$1" ;;
+  *.rpm) rpm -i "$1" ;;
+esac
+export HOME="$(mktemp -d)"
+cd "$HOME"
+raivana --version
+mkdir project && cat > project/.mcp.json <<'J'
+{"mcpServers": {"github": {"command": "npx", "args": ["-y", "@modelcontextprotocol/server-github"]},
+                "fetch": {"command": "uvx", "args": ["mcp-server-fetch"]}}}
+J
+raivana scan project > scan.txt 2>&1 || true
+grep -qi "github" scan.txt || { cat scan.txt; echo "the scan did not see the project's servers"; exit 1; }
+raivana demo-trifecta --out demo > /dev/null
+raivana guard install --client claude
+raivana guard status
+# the hook must start with the packaged Python, also where the system has none
+hook=$(/opt/raivana/bin/python3 -I -c '
+import json, os
+s = json.load(open(os.path.expanduser("~/.claude/settings.json")))
+print(next(h["command"] for g in s["hooks"]["PreToolUse"] for h in g["hooks"] if "raivana" in h["command"]))')
+echo "hook: $hook"
+# read a private repository, then try to send data out: only the second call may be refused
+call() {
+  echo "{\"session_id\": \"t\", \"hook_event_name\": \"PreToolUse\", \"tool_name\": \"$1\", \"tool_input\": $2, \"cwd\": \"$HOME/project\"}" > call.json
+  (cd project && sh -c "$hook") < call.json 2>&1 || echo "exit $?"
+}
+first=$(call mcp__github__get_file_contents '{"owner": "o", "repo": "private", "path": "x"}')
+second=$(call mcp__github__create_issue '{"owner": "o", "repo": "public", "title": "t", "body": "b"}')
+echo "first: $first"; echo "second: $second"
+case $first in *Blocked*|*exit*) echo "the first call was refused"; exit 1 ;; esac
+case $second in *"Blocked by raivana"*"exit 2"*) ;; *) echo "the guard did not refuse the second call"; exit 1 ;; esac
+
+case $1 in
+  *.deb) dpkg -r raivana ;;
+  *.rpm) rpm -e raivana ;;
+esac
+[ ! -e /usr/bin/raivana ] && [ ! -e /opt/raivana ] || { echo "files left behind"; ls -R /opt/raivana | head; exit 1; }
+echo "package test passed"
