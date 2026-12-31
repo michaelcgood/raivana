@@ -105,11 +105,11 @@ linters:
       - "raivana scan . --fail-on low --sarif raivana.sarif"
     install:
       dockerfile:
-        - RUN pip install --no-cache-dir raivana==0.3.22
+        - RUN pip install --no-cache-dir raivana==0.3.23
     native_install:
       method: pip
       packages:
-        - raivana==0.3.22
+        - raivana==0.3.23
       requires:
         - runtime: python
           version: ">=3.10"
