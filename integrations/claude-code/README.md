@@ -34,10 +34,10 @@ Out of the box, the plugin covers every MCP server that has a bundled capability
 `memory`, `mysql`, `notion`, `obsidian`, `playwright`, `postgres`, `postgres-mcp`, `slack`, `supabase`, `tavily`, `telegram`,
 `whatsapp`.
 
-To cover your other servers, install Raivana and sync once:
+To cover your other servers, install Raivana (see [Commands](#commands)) and sync once:
 
 ```bash
-uvx raivana hook sync        # or: pip install raivana && raivana hook sync
+raivana hook sync
 ```
 
 This writes `~/.raivana/claude-code-hook-table.json` with what `raivana scan` concludes about every Claude Code server you have configured, heuristics included. Run it again after adding or renaming a server. A server that neither the manifests nor the synced table classify is not governed. Its calls run, and they add nothing to the session.
@@ -47,7 +47,7 @@ This writes `~/.raivana/claude-code-hook-table.json` with what `raivana scan` co
 - `/raivana:scan [path]` runs `raivana scan` and explains each finding.
 - `/raivana:sync` runs `raivana hook sync` (after asking) so the hook covers servers without a manifest.
 
-Both run a pinned release with `uvx`, so they need [uv](https://docs.astral.sh/uv/). The hook itself doesn't.
+Both need the `raivana` command, which the plugin doesn't install. Install it with `uv tool install raivana`, `pipx install raivana` or `brew install michaelcgood/tap/raivana`. When you update the plugin, upgrade it too: `uv tool upgrade raivana`, `pipx upgrade raivana` or `brew upgrade raivana`. The hook itself doesn't need it.
 
 ## What a block looks like
 
