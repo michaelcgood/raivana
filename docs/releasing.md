@@ -46,7 +46,7 @@ After the release is on PyPI: bump the MegaLinter plugin's pin and regenerate it
 ## Linux packages
 
 `.github/workflows/linux-packages.yml` runs when a GitHub release is published. It builds the packages from the wheel on PyPI and
-attaches them. Check that the release has all four, two `.deb` and two `.rpm`:
+attaches them. A release candidate gets none. For any other release, check that all four are there, two `.deb` and two `.rpm`:
 
 ```bash
 gh release view vX.Y.Z --json assets --jq '.assets[].name' | grep -E '\.(deb|rpm)$'
