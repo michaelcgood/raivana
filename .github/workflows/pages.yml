@@ -39,7 +39,12 @@ jobs:
       - name: Find access entries whose cited code has changed (if GitHub can't be read, this fails and the live site stays as it is)
         run: python scripts/check_access.py --json "$RUNNER_TEMP/access-changed.json"
       - name: Build the site (fails if the sample report has drifted or the trifecta block fails)
-        run: python scripts/build_site.py --out _site --pdf --access-changed "$RUNNER_TEMP/access-changed.json"
+        env:
+          # Cloudflare Web Analytics' site token. It is public: every page shows it. Without the variable, no visitor counter.
+          VISITOR_COUNT_TOKEN: ${{ vars.CLOUDFLARE_WEB_ANALYTICS_TOKEN }}
+        run: >-
+          python scripts/build_site.py --out _site --pdf --access-changed "$RUNNER_TEMP/access-changed.json"
+          --visitor-count-token "$VISITOR_COUNT_TOKEN"
       - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d  # v6.0.0
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf  # v5.0.1
         with:

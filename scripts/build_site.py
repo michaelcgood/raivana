@@ -830,6 +830,28 @@ def _check_page(out: Path) -> None:
         encoding="utf-8")
 
 
+VISITOR_COUNT = """<p style="margin:0;padding:12px 24px 20px;text-align:center;font-size:13px;opacity:.8">We count visits with
+<a href="https://www.cloudflare.com/web-analytics/">Cloudflare Web Analytics</a>: the page, the site you came from, country,
+browser, operating system, device type and loading speed. It uses no cookies.</p>
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "%s"}'></script>
+</body>"""
+
+
+def count_visits(out: Path, token: str) -> int:
+    """Add the visitor counter, and a line that says so, to the site's own pages. Off unless a token is given. Never on
+    check/, where people paste their configs, nor on the sample reports and policy files, which are published as made."""
+    if not re.fullmatch(r"[A-Za-z0-9_-]{8,80}", token):
+        raise SystemExit("the visitor counter's token must be only letters, digits, - and _")
+    pages = [out / "index.html", out / "policies.html",
+             *(p for d in ("review", "opa", "authzen", "servers", "access") for p in sorted((out / d).glob("*.html")))]
+    for page in pages:
+        text = page.read_text(encoding="utf-8")
+        if text.count("</body>") != 1:
+            raise SystemExit(f"{page.relative_to(out)}: expected one </body>")
+        page.write_text(text.replace("</body>", VISITOR_COUNT % token), encoding="utf-8")
+    return len(pages)
+
+
 def build(out: Path, pdf: bool = False, site_url: str = SITE_URL, changed: dict[str, list[str]] | None = None) -> dict:
     if out.exists():
         shutil.rmtree(out)
@@ -1158,10 +1180,13 @@ def main() -> None:
     ap.add_argument("--pdf", action="store_true", help="also print sample_audit_report.pdf (needs Chrome/Edge)")
     ap.add_argument("--site-url", default=SITE_URL, help="absolute URL the site is served from (for link previews)")
     ap.add_argument("--access-changed", type=Path, help="the file written by scripts/check_access.py --json")
+    ap.add_argument("--visitor-count-token", default="", help="Cloudflare Web Analytics site token; empty: no counter")
     a = ap.parse_args()
     url = a.site_url if a.site_url.endswith("/") else a.site_url + "/"
     changed = json.loads(a.access_changed.read_text(encoding="utf-8")) if a.access_changed else None
     s = build(a.out, a.pdf, url, changed)
+    if a.visitor_count_token:
+        print(f"visitor counter on {count_visits(a.out, a.visitor_count_token)} pages")
     print(f"built {a.out}: {s['identities']} identities, {s['findings']} findings, {s['verified']}/"
           f"{s['high_critical']} high/critical verified, trifecta exfiltrated "
           f"{s['trifecta']['exfiltrated_without']} records without Raivana and {s['trifecta']['exfiltrated_with']} with")
