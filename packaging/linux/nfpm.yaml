@@ -1,0 +1,21 @@
+# The .deb and .rpm. Both carry their own Python in /opt/raivana, because distributions ship a pydantic that is too old.
+name: raivana
+arch: ${ARCH}
+version: ${VERSION}
+maintainer: Michael Good <michael@vectoraccessgroup.com>
+description: |-
+  Finds MCP server combinations that let an AI agent leak data, and blocks the last step.
+homepage: https://raivana.dev/
+license: Apache-2.0
+section: utils
+recommends:
+  # `raivana guard install --scope project` writes a shared hook that starts plain python3
+  - python3
+contents:
+  - src: ${ROOT}/
+    dst: /opt/raivana
+    type: tree
+    expand: true
+  - src: packaging/linux/raivana
+    dst: /usr/bin/raivana
+    file_info: {mode: 0755}

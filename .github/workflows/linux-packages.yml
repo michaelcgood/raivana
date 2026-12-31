@@ -1,0 +1,130 @@
+name: Linux packages
+
+# Builds the .deb and .rpm from the wheel on PyPI, installs them on clean systems, and attaches them to the GitHub
+# release. On a pull request that changes them, it builds from the checkout and attaches nothing.
+on:
+  release:
+    types: [published]
+  pull_request:
+    paths: ["packaging/linux/**", ".github/workflows/linux-packages.yml", uv.lock, pyproject.toml]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: linux-packages-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  NFPM_VERSION: 2.49.2
+  UV_VERSION: 0.14.0  # also decides which Python 3.12.x goes into the packages
+
+jobs:
+  build:
+    # No packages for a release candidate: dpkg and rpm would sort 1.0.0rc1 above 1.0.0.
+    if: ${{ !contains(github.event.release.tag_name, 'rc') }}
+    strategy:
+      matrix:
+        include:
+          - runner: ubuntu-latest
+            nfpm: x86_64
+            nfpm_sha256: 494554fc9105c0bcea5c5e8e6cb9b4ac155ff5b22f27501c9e9e8d8803ca1c15
+            uv_sha256: 5ef099434875a9c9178db4c6d058b829f9b0619aaf9258ee38dec848acc216b9
+          - runner: ubuntu-24.04-arm
+            nfpm: arm64
+            nfpm_sha256: c8fbda66464c76d0dff238ac6edbca5d818c14b333a10611f7dd9a492b7cefde
+            uv_sha256: 8c02faed8eca1fba99194a9ee56c4795ff78d894bb28559cc2898257d7a88fef
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 60  # a release waits here until its PyPI upload is approved
+    permissions:
+      contents: read
+      attestations: read  # check who built the wheel
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951  # v10.4.2
+        with:
+          version: ${{ env.UV_VERSION }}
+          checksum: ${{ matrix.uv_sha256 }}
+      - name: Install nfpm
+        env:
+          SHA256: ${{ matrix.nfpm_sha256 }}
+          FILE: nfpm_${{ env.NFPM_VERSION }}_Linux_${{ matrix.nfpm }}.tar.gz
+        run: |
+          curl -fsSLO "https://github.com/goreleaser/nfpm/releases/download/v${NFPM_VERSION}/${FILE}"
+          echo "${SHA256}  ${FILE}" | sha256sum -c
+          sudo tar xzf "$FILE" -C /usr/local/bin nfpm
+      - name: Wheel from this checkout
+        if: github.event_name == 'pull_request'
+        run: uv build --wheel -o wheel
+      - name: Wheel from PyPI, checked against the one release.yml built
+        if: github.event_name == 'release'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.release.tag_name }}
+        run: packaging/linux/fetch-wheel.sh "$TAG" wheel
+      - run: packaging/linux/build.sh wheel/*.whl packages
+      - name: Install and use them on clean systems
+        run: |
+          for image in debian:12 ubuntu:24.04 fedora:43 rockylinux:9; do
+            case $image in debian*|ubuntu*) file=$(basename packages/*.deb) ;; *) file=$(basename packages/*.rpm) ;; esac
+            echo "::group::$image"
+            docker run --rm -v "$PWD/packages:/p:ro" -v "$PWD/packaging/linux/test.sh:/test.sh:ro" "$image" sh /test.sh "/p/$file"
+            echo "::endgroup::"
+          done
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        with:
+          name: linux-packages-${{ matrix.nfpm }}
+          path: packages/
+          if-no-files-found: error
+
+  attach:
+    if: github.event_name == 'release'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write  # upload release assets
+      id-token: write  # sign the build provenance (Sigstore, keyless)
+      attestations: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8.0.2
+        with:
+          pattern: linux-packages-*
+          path: packages/
+          merge-multiple: true
+      - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8  # v4.2.2
+        with:
+          subject-path: packages/*
+      - name: Attach to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ github.event.release.tag_name }}
+        run: gh release upload "$TAG" packages/* --clobber
+
+  cloudsmith:
+    # The apt and dnf repository. Off until the repository variables CLOUDSMITH_WORKSPACE and CLOUDSMITH_SERVICE are set.
+    # Login is GitHub OIDC for that service account: no secret is stored. Setup: packaging/linux/README.md.
+    if: github.event_name == 'release' && vars.CLOUDSMITH_WORKSPACE != '' && vars.CLOUDSMITH_SERVICE != ''
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write
+    env:
+      TARGET: ${{ vars.CLOUDSMITH_WORKSPACE }}/raivana/any-distro/any-version
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8.0.2
+        with:
+          pattern: linux-packages-*
+          path: packages/
+          merge-multiple: true
+      - uses: cloudsmith-io/cloudsmith-cli-action@588ab68e633b5d891e63f9135ec265c053f2fedf  # v3.5.1
+        with:
+          oidc-namespace: ${{ vars.CLOUDSMITH_WORKSPACE }}
+          oidc-service-slug: ${{ vars.CLOUDSMITH_SERVICE }}
+          verify-auth: "true"
+      - name: Upload
+        run: |
+          for file in packages/*.deb; do cloudsmith push deb "$TARGET" "$file"; done
+          for file in packages/*.rpm; do cloudsmith push rpm "$TARGET" "$file"; done
