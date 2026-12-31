@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.3.22 - 2026-12-31
 
 - **`serve-authzen` can tell servers apart.** Two servers that offered a tool with the same name got the same decision and the same
   session flags. A catalog can now list each server's `tools`, `resources` and `prompts` under `servers`. A request that names no
