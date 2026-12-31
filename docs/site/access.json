@@ -2209,7 +2209,10 @@
     "evidence": "https://github.com/Softeria/ms-365-mcp-server/blob/d88cced66f821f8b0a219a1eabf0c289bc5e70ef/src/graph-tools.ts#L767"
    }
   },
-  "owner_checked": null
+  "owner_checked": {
+   "date": "2026-12-31",
+   "link": "https://github.com/Softeria/ms-365-mcp-server/discussions/934#discussioncomment-20961340"
+  }
  },
  {
   "title": "Microsoft Teams (Inditex)",
