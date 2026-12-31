@@ -46,7 +46,7 @@ try:
 except ImportError as e:  # pragma: no cover - exercised when openai-agents is not installed
     raise ImportError('The OpenAI Agents SDK guardrail needs openai-agents: pip install "raivana[openai-agents]"') from e
 
-from .pdp_client import CLEAN, PDPClient, PDPUnavailable, Session
+from .pdp_client import CLEAN, PDPClient, PDPUnavailable, PDPUnreachable, Session
 
 log = logging.getLogger(__name__)
 
@@ -91,7 +91,7 @@ class RaivanaToolGuard:
             agent_id: sent as ``context.agent``. Default: the name of the agent making the call.
             context: extra ``context`` members for every request, for example ``delegation`` or ``approval``.
             tool_id: maps an SDK tool name to the catalog's tool id. Default: the name unchanged.
-            fail_open: run the tool when the PDP is unavailable. By default the call is refused.
+            fail_open: run the tool when the PDP is down (no connection, a timeout, or HTTP 502-504). By default the call is refused.
             timeout: seconds for each call to ``endpoint``.
             engine: decision engine for the in-process PDP: ``builtin``, ``rego`` or ``cedar``.
         """
@@ -151,7 +151,7 @@ class RaivanaToolGuard:
             allowed, session, reasons = self.decide(name, _arguments(tc.tool_arguments), tc.turn_input,
                                                     self._run_session(marker), agent)
         except PDPUnavailable as e:
-            if self.fail_open:
+            if self.fail_open and isinstance(e, PDPUnreachable):
                 log.warning("Raivana PDP unavailable, running %s anyway (fail_open): %s", name, e)
                 return ToolGuardrailFunctionOutput.allow({"raivana": {"decision": None, "error": str(e)}})
             return ToolGuardrailFunctionOutput.reject_content(

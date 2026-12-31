@@ -104,15 +104,22 @@ them can carry what another returns.
 | `subject_id` | `langchain-user` | The user the agent acts for |
 | `agent_id` | | Sent as `context.agent` |
 | `context` | | Extra `context` members for every request, such as `approval` |
-| `fail_open` | `False` | Run the tool when the decision point is unavailable |
+| `fail_open` | `False` | Run the tool when the decision point is down |
 | `timeout` | `3.0` | Seconds for each call to `endpoint` |
 | `engine` | `builtin` | In-process engine: `builtin`, `rego` or `cedar` |
 
 ## Failing closed
 
 If the decision point cannot be reached, answers with an HTTP error, or answers without a boolean `decision` and
-`context.session_after`, the call is refused and the agent is told why. With `fail_open=True` the tool runs and the
-middleware logs a warning.
+`context.session_after`, the call is refused and the agent is told why.
+
+With `fail_open=True` the tool runs, and the middleware logs a warning, when the decision point is down: no connection, no
+answer within `timeout`, or HTTP 502, 503 or 504 from a proxy in front of it. Any other failure still refuses the call,
+because the request itself can cause it. For example, a request over 1 MiB is refused, or an agent could get around the policy
+with a long argument.
+
+`fail_open=True` still trades safety for availability: an agent that makes a great many calls at once, or large ones over a
+slow link, can cause a timeout itself. Leave it off where the policy has to hold.
 
 ## Limits
 

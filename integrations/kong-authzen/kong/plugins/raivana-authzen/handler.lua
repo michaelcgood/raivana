@@ -16,7 +16,7 @@ local JSONRPC_CODES = { [400] = -32600, [401] = -32001, [403] = -32003, [413] = 
 
 local RaivanaAuthzen = {
   PRIORITY = 940, -- after authentication (>= 1000) and acl (950)
-  VERSION = "0.1.0",
+  VERSION = "0.1.1",
 }
 
 -- --------------------------------------------------------------------------- helpers
@@ -203,17 +203,27 @@ local function build_request(conf, subject, msg, server, session, claims)
   return req
 end
 
+-- lua-resty-http's errors for a connection that the PDP closed, which it also does to a request it finds too large
+local MAX_BODY = 1048576 -- what serve-authzen reads
+local CUT_OFF = { "closed", "broken pipe", "reset by peer" }
+
+-- Returns the decision, or nil + error + true if the PDP is not down but did not take this request: the caller chose
+-- what is in it, so fail_open must not let it through.
 local function evaluate(conf, req)
   local body, eerr = cjson.encode(req)
   if not body then
-    return nil, "cannot encode request: " .. tostring(eerr)
+    return nil, "cannot encode request: " .. tostring(eerr), true
+  end
+  if #body > MAX_BODY then -- a proxy in front of the PDP can report its refusal as a 502
+    return nil, "request too large for the PDP", true
   end
   local url = gsub(conf.authzen_url, "/+$", "") .. EVALUATION_PATH
   local httpc = http.new()
   httpc:set_timeout(conf.timeout_ms)
   local headers = { ["Content-Type"] = "application/json", ["Accept"] = "application/json" }
   local rid = kong.request.get_header("X-Request-ID")
-  if rid then
+  -- the client chooses it and the PDP repeats it: one that is long or unusual can make a proxy in between answer 502
+  if type(rid) == "string" and #rid <= 200 and find(rid, "^[!-~]+$") then
     headers["X-Request-ID"] = rid
   end
   local res, err = httpc:request_uri(url, {
@@ -221,10 +231,16 @@ local function evaluate(conf, req)
     keepalive_timeout = 60000, keepalive_pool = 32,
   })
   if not res then
-    return nil, "PDP unreachable: " .. tostring(err)
+    err = tostring(err)
+    for _, s in ipairs(CUT_OFF) do
+      if err:find(s, 1, true) then
+        return nil, "PDP closed the connection: " .. err, true
+      end
+    end
+    return nil, "PDP unreachable: " .. err
   end
   if res.status ~= 200 then
-    return nil, fmt("PDP returned HTTP %d", res.status)
+    return nil, fmt("PDP returned HTTP %d", res.status), res.status >= 400 and res.status < 500
   end
   local decision = cjson.decode(res.body or "")
   if type(decision) ~= "table" or type(decision.decision) ~= "boolean" then
@@ -315,9 +331,9 @@ function RaivanaAuthzen:access(conf)
     return reject(400, "Bad Request: " .. rerr, msg or nil)
   end
 
-  local res, err = evaluate(conf, req)
+  local res, err, rejected = evaluate(conf, req)
   if not res then
-    if conf.fail_open then
+    if conf.fail_open and not rejected then
       kong.log.warn("authorization skipped (fail_open): ", err)
       local h = decision_headers(conf, "fail-open")
       for k, v in pairs(h or {}) do

@@ -287,6 +287,38 @@ def test_pdp_failure_is_503_by_default_and_allows_only_with_fail_open(lua, failu
     assert r["exit"] is None and r["upstream"] == {"X-Raivana-Authz-Decision": "fail-open"}
 
 
+def cut_off(message):
+    def pdp(req):
+        raise OSError(message)
+    return pdp
+
+
+@pytest.mark.parametrize("failure", [
+    lambda req: (400, "bad request"), lambda req: (413, "invalid Content-Length"), lambda req: (404, "not found"),
+    cut_off("closed"), cut_off("broken pipe"), cut_off("connection reset by peer"),
+], ids=["400", "413", "404", "closed", "broken-pipe", "reset"])
+def test_fail_open_does_not_allow_what_the_pdp_rejects(lua, failure):
+    """The caller chooses what is in the request, so it could make the PDP reject it."""
+    lua.pdp = failure
+    r = lua.access(lua.conf(fail_open=True, forward_decision_headers=True), consumer=CONSUMER, json=tools_call("x"))
+    assert r["exit"]["status"] == 503
+
+
+def test_fail_open_does_not_allow_what_cannot_be_sent(lua):
+    conf = lua.conf(fail_open=True)
+    n = len(lua.requests)
+    big = lua.access(conf, consumer=CONSUMER, json=tools_call("x", {"a": "x" * (1 << 20)}))
+    lua.rt.execute('package.loaded["cjson.safe"].encode = function() return nil, "excessive depth" end')
+    unencodable = lua.access(conf, consumer=CONSUMER, json=tools_call("x"))
+    assert big["exit"]["status"] == unencodable["exit"]["status"] == 503 and len(lua.requests) == n
+
+
+@pytest.mark.parametrize("message", ["timeout", "connection refused", "pdp.invalid could not be resolved"])
+def test_fail_open_allows_when_the_pdp_is_down(lua, message):
+    lua.pdp = cut_off(message)
+    assert lua.access(lua.conf(fail_open=True), consumer=CONSUMER, json=tools_call("x"))["exit"] is None
+
+
 def test_client_cannot_supply_session_taint_and_taint_is_keyed_by_subject(lua):
     lua.pdp = permit  # every permit says: the session now holds private data
     conf = lua.conf()

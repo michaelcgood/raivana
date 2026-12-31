@@ -123,7 +123,7 @@ def load_policy(path: str | Path | None = None) -> tuple[Policy, Any]:
 # =========================================================================== catalog
 @dataclass
 class Profile:
-    """How a tool (or an MCP resource URI prefix) maps onto the policy vocabulary."""
+    """How a tool (or an MCP resource URI prefix, or a prompt) maps onto the policy vocabulary."""
 
     action: str
     resource_type: str
@@ -133,11 +133,23 @@ class Profile:
     ingests_untrusted: bool = False  # once it runs, the session holds untrusted content
 
 
+# A URI that every server reads the same way: no escapes, query, port, user name, or empty or dot segments.
+# file:/// is the usual way to write a local file, which has no host but may have a Windows drive.
+_PLAIN_URI = re.compile(r"(?:file://(?:/[A-Za-z]:(?=/))?|[a-z][a-z0-9+.-]*:/)(?:/(?!\.+(?:/|\Z))[A-Za-z0-9._~-]+)+/?\Z")
+_SCHEME = re.compile(r"[a-z][a-z0-9+.-]*\Z")
+
+
+def _comparable(prefix: str, uri: str) -> bool:
+    """Whether a prefix is written the way an ordinary `uri` is, so that not matching means it is something else."""
+    return bool(_PLAIN_URI.match(prefix + "x")) and prefix.startswith("file:///") == uri.startswith("file:///")
+
+
 @dataclass
 class Catalog:
     tools: dict[str, Profile] = field(default_factory=dict)
     resources: list[tuple[str, Profile]] = field(default_factory=list)
     internal_domains: tuple[str, ...] = ()
+    prompts: dict[str, Profile] = field(default_factory=dict)
 
     @classmethod
     def from_dict(cls, data: dict[str, Any]) -> Catalog:
@@ -147,7 +159,9 @@ class Catalog:
             r = dict(r)
             prefix = r.pop("uri_prefix")
             res.append((prefix, Profile(action=r.pop("action", "read"), **r)))
-        return cls(tools, res, tuple(d.lower() for d in data.get("internal_domains") or ()))
+        prompts = {name: Profile(**{"action": "read", "resource_type": "prompt", **p})
+                   for name, p in (data.get("prompts") or {}).items()}
+        return cls(tools, res, tuple(d.lower() for d in data.get("internal_domains") or ()), prompts)
 
     @classmethod
     def load(cls, path: str | Path | None = None) -> Catalog:
@@ -157,9 +171,41 @@ class Catalog:
     def resource(self, uri: str) -> Profile | None:
         return next((p for prefix, p in self.resources if uri.startswith(prefix)), None)
 
+    def possible_resources(self, uri: str) -> tuple[bool, list[Profile]]:
+        """The other entries a server could take `uri` for, and whether the policy must permit those as well.
+
+        How a server reads a URI can't be known here, so this doesn't guess. An unusual or unlisted URI could be any
+        entry of its scheme. An ordinary one could still be an entry inside its own, under another name for the host or
+        in another letter case, or an entry that is written in an unusual way itself. That only adds to what the session
+        holds, or a broad entry would be unusable."""
+        scheme = uri.partition(":")[0].lower()
+        if not _SCHEME.match(scheme):
+            return True, [p for _, p in self.resources]
+
+        def same_scheme(prefix: str) -> bool:
+            return prefix.partition(":")[0].lower() == scheme if ":" in prefix else scheme.startswith(prefix.lower())
+
+        def inside(prefix: str, outer: str) -> bool:
+            return prefix.lower().startswith(outer.lower())
+
+        own = next((prefix for prefix, _ in self.resources if uri.startswith(prefix)), None)
+        if own is not None and _PLAIN_URI.match(uri):
+            return False, [p for prefix, p in self.resources if inside(prefix, own) or (
+                same_scheme(prefix) and not own.startswith(prefix) and not _comparable(prefix, uri))]
+        # an entry without a scheme, such as "http", can have entries of several schemes inside it
+        broad = [prefix for prefix, _ in self.resources if ":" not in prefix and same_scheme(prefix)]
+        return True, [p for prefix, p in self.resources if same_scheme(prefix) or any(inside(prefix, b) for b in broad)]
+
     def destination(self, url: str) -> str:
-        host = (urlparse(url).hostname or "").lower()
-        return "internal" if any(host == d or host.endswith("." + d) for d in self.internal_domains) else "external"
+        # What urlparse takes for the host, if there is one. Older Pythons take minutes over some long ones.
+        host = re.match(r"[^/?#]*//([^/?#]*)", re.sub(r"[\t\r\n]", "", url))
+        if host and len(host[1]) > 1024 and not host[1].isascii():
+            raise RequestError("the host in the destination URL is too long")
+        try:
+            name = (urlparse(url).hostname or "").lower()
+        except ValueError:  # a client may still send data somewhere with it, inside or outside
+            raise RequestError("the host in the destination URL is unclear") from None
+        return "internal" if any(name == d or name.endswith("." + d) for d in self.internal_domains) else "external"
 
 
 # =========================================================================== normalization
@@ -168,12 +214,14 @@ class Normalized:
     request: dict[str, Any]  # Raivana's canonical input
     profile: Profile | None = None
     mcp: bool = False
+    possible: list[Profile] = field(default_factory=list)  # what else a resource could be: it counts as all of them
+    other_types: list[str] = field(default_factory=list)  # resource types the policy must permit as well
 
     def session_after(self, allowed: bool) -> dict[str, bool]:
         env = self.request["environment"]
-        prof = self.profile if allowed else None
-        return {"private_data": env["private_data"] or bool(prof and prof.reads_private),
-                "untrusted_input": env["untrusted_input"] or bool(prof and prof.ingests_untrusted)}
+        profiles = [p for p in (self.profile, *self.possible) if p] if allowed else []
+        return {"private_data": env["private_data"] or any(p.reads_private for p in profiles),
+                "untrusted_input": env["untrusted_input"] or any(p.ingests_untrusted for p in profiles)}
 
 
 def _scalar(v: Any) -> bool:
@@ -224,7 +272,10 @@ def _timestamp(v: Any) -> _dt.datetime | None:
     if isinstance(v, bool):
         return None
     if isinstance(v, (int, float)):
-        return _dt.datetime.fromtimestamp(v, _dt.timezone.utc)
+        try:
+            return _dt.datetime.fromtimestamp(v, _dt.timezone.utc)
+        except (ValueError, OverflowError, OSError):
+            return None
     if isinstance(v, str):
         try:
             t = _dt.datetime.fromisoformat(v.replace("Z", "+00:00"))
@@ -288,6 +339,8 @@ def normalize(req: dict[str, Any], catalog: Catalog, now: _dt.datetime) -> Norma
     if server:
         res["server"] = server
     profile: Profile | None = None
+    possible: list[Profile] = []
+    other_types: list[str] = []
     if method == "tools/call":
         profile = catalog.tools.get(resource["id"])
         act, res["type"] = (profile.action, profile.resource_type) if profile else ("call", "tool")
@@ -303,8 +356,12 @@ def normalize(req: dict[str, Any], catalog: Catalog, now: _dt.datetime) -> Norma
     elif method in ("resources/read", "resources/subscribe"):
         profile = catalog.resource(resource["id"])
         act, res["type"] = "read", profile.resource_type if profile else "mcp_resource"
+        unsure, possible = catalog.possible_resources(resource["id"])
+        if unsure:
+            other_types = [t for t in dict.fromkeys(p.resource_type for p in possible) if t != res["type"]]
     elif method == "prompts/get":
-        act, res["type"] = "read", "prompt"
+        profile = catalog.prompts.get(resource["id"])
+        act, res["type"] = "read", profile.resource_type if profile else "prompt"
     elif method.endswith("/list"):
         act, res["type"] = "list", resource["type"]
     else:
@@ -312,7 +369,8 @@ def normalize(req: dict[str, Any], catalog: Catalog, now: _dt.datetime) -> Norma
     status = delegation_status(context.get("delegation"), server, now)
     env.update({"mcp_method": method, "delegation": "valid" if status == "valid" else "invalid",
                 "delegation_status": status})
-    return Normalized({"subject": subj, "action": act, "resource": res, "environment": env}, profile, mcp=True)
+    return Normalized({"subject": subj, "action": act, "resource": res, "environment": env}, profile, mcp=True,
+                      possible=possible, other_types=other_types)
 
 
 # =========================================================================== engines
@@ -481,24 +539,35 @@ class AuthZenPDP:
         norm = normalize(req, self.catalog, now)
         request = norm.request
         out = self._decide(request)
+        others = [{**request, "resource": {**request["resource"], "type": t}} for t in norm.other_types]
+        for other in others:
+            if not out.allowed:
+                break
+            if not (denied := self._decide(other)).allowed:
+                request, out = other, denied
         ctx: dict[str, Any] = {"id": self._id(request), "reasons": [self._reason(r) for r in out.reasons]}
         if not out.allowed:
             ctx["reason"] = out.code
             if out.error:
                 ctx["error"] = {"status": 500, "message": out.error}
             if out.code in ("denied_by_policy", "no_matching_permit") and not request["environment"]["human_approval"]:
-                self._step_up(request, out, ctx, now)
+                self._step_up(request, out, ctx, now, [norm.request, *others])
         if norm.mcp:
             ctx["session_after"] = norm.session_after(out.allowed)
+            if out.allowed and request["environment"]["mcp_method"] in ("resources/read", "prompts/get"):
+                # raivana.pdp_client reads this: a PDP without it doesn't check resources and prompts the same way
+                ctx["checked_types"] = [norm.request["resource"]["type"], *norm.other_types]
         ctx["evaluated_input"] = request
         return {"decision": out.allowed, "context": ctx}
 
-    def _step_up(self, request: dict[str, Any], out: _Outcome, ctx: dict[str, Any], now: _dt.datetime) -> None:
-        """If human approval alone would turn this denial into a permit, say so (ARAP step-up)."""
-        approved = copy.deepcopy(request)
-        approved["environment"]["human_approval"] = True
-        if not self._decide(approved).allowed:
-            return  # a hard block: approval would not change the outcome
+    def _step_up(self, request: dict[str, Any], out: _Outcome, ctx: dict[str, Any], now: _dt.datetime,
+                 needed: list[dict[str, Any]]) -> None:
+        """If human approval alone would permit all the `needed` requests, say so (ARAP step-up)."""
+        for r in [request, *(r for r in needed if r is not request)]:
+            approved = copy.deepcopy(r)
+            approved["environment"]["human_approval"] = True
+            if not self._decide(approved).allowed:
+                return  # a hard block: approval would not change the outcome
         rule_id = out.reasons[0] if out.reasons else None
         text = self._rules[rule_id].source_text if rule_id in self._rules else "No rule permits this call without " \
             "human approval."
@@ -547,6 +616,11 @@ class AuthZenPDP:
 
 
 # =========================================================================== HTTP
+# An X-Request-ID that a reply repeats. The client of a gateway can choose it, and a proxy answers 502 to a reply whose
+# headers are too large or malformed, which looks like a PDP that is down.
+REQUEST_ID = re.compile(r"[!-~]{1,200}")
+
+
 class _Handler(BaseHTTPRequestHandler):
     server_version = "raivana-authzen"
     pdp: AuthZenPDP
@@ -555,14 +629,14 @@ class _Handler(BaseHTTPRequestHandler):
         if getattr(self.server, "verbose", False):
             super().log_message(format, *args)
 
-    def _send(self, status: int, body: Any) -> None:
+    def _send(self, status: int, body: Any, content_type: str | None = None) -> None:
         text = body if isinstance(body, str) else json.dumps(body, indent=2) + "\n"
-        data = text.encode("utf-8")
+        data = text.encode("utf-8", "backslashreplace")  # half a character has no encoding
         self.send_response(status)
-        self.send_header("Content-Type", "text/plain; charset=utf-8" if isinstance(body, str) else "application/json")
+        self.send_header("Content-Type", content_type or ("text/plain; charset=utf-8" if isinstance(body, str) else "application/json"))
         self.send_header("Content-Length", str(len(data)))
         rid = self.headers.get("X-Request-ID")
-        if rid:
+        if rid and REQUEST_ID.fullmatch(rid):
             self.send_header("X-Request-ID", rid)
         self.send_header("Cache-Control", "no-store")
         self.end_headers()
@@ -609,15 +683,21 @@ class _Handler(BaseHTTPRequestHandler):
         if handler is None:
             self._send(405 if path == WELL_KNOWN else 404, "not found" if path != WELL_KNOWN else "use GET")
             return
+        # Decide what to answer first: a connection without an answer looks like a PDP that is down, and so does a 5xx. What
+        # fails here depends on the request, and a gateway may let calls through while its PDP is down.
+        status, answer = 400, ""
         try:
-            body = json.loads(raw.decode("utf-8") or "null")
-            self._send(200, handler(body))
+            answer = json.dumps(handler(json.loads(raw.decode("utf-8") or "null")), indent=2) + "\n"
+            status = 200
         except (json.JSONDecodeError, UnicodeDecodeError):
-            self._send(400, "the request body must be JSON")
+            answer = "the request body must be JSON"
+        except RecursionError:
+            answer = "the request body is nested too deeply"
         except RequestError as e:
-            self._send(400, str(e))
-        except Exception as e:  # noqa: BLE001 - fail closed: the PEP must deny on 500
-            self._send(500, f"internal error: {e}")
+            answer = str(e)[:500]
+        except Exception as e:  # noqa: BLE001
+            answer = f"the request could not be evaluated ({type(e).__name__})"
+        self._send(status, answer, "application/json" if status == 200 else None)
 
 
 def make_server(pdp: AuthZenPDP, host: str = "127.0.0.1", port: int = 8080,

@@ -41,7 +41,7 @@ try:
 except ImportError as e:  # pragma: no cover - exercised when crewai is not installed
     raise ImportError('The CrewAI hooks need crewai: pip install "crewai>=1.15.30"') from e
 
-from .pdp_client import CLEAN, PDPClient, PDPUnavailable, Session
+from .pdp_client import CLEAN, PDPClient, PDPUnavailable, PDPUnreachable, Session
 
 log = logging.getLogger(__name__)
 
@@ -70,7 +70,7 @@ class RaivanaCrewGuard:
             context: extra ``context`` members for every request, for example ``delegation`` or ``approval``.
             tool_id: maps a tool name to the catalog's tool id. Default: the name unchanged. For an MCP tool the
                 name is the one the server gives it, without the prefix CrewAI adds.
-            fail_open: run the tool when the PDP is unavailable. By default the call is refused.
+            fail_open: run the tool when the PDP is down (no connection, a timeout, or HTTP 502-504). By default the call is refused.
             timeout: seconds for each call to ``endpoint``.
             engine: decision engine for the in-process PDP: ``builtin``, ``rego`` or ``cedar``.
         """
@@ -162,6 +162,13 @@ class RaivanaCrewGuard:
 
     def before_tool_call(self, ctx: Any) -> bool | None:
         """CrewAI before-tool-call hook: ``False`` blocks the call."""
+        try:
+            return self._decide(ctx)
+        except Exception as e:  # noqa: BLE001 - CrewAI ignores an exception from a hook and runs the tool
+            log.exception("Raivana could not check %s, so it was not run", ctx.tool_name)
+            return self._refuse(ctx, f"Blocked by Raivana: {ctx.tool_name} was not run ({type(e).__name__}).")
+
+    def _decide(self, ctx: Any) -> bool | None:
         name = self.tool_name(ctx)
         owner = self._owner(ctx)
         role = getattr(getattr(ctx, "agent", None), "role", None)
@@ -169,7 +176,7 @@ class RaivanaCrewGuard:
             allowed, after, reasons = self.evaluate(name, dict(ctx.tool_input or {}), self.session_for(owner),
                                                     agent=role)
         except PDPUnavailable as e:
-            if self.fail_open:
+            if self.fail_open and isinstance(e, PDPUnreachable):
                 log.warning("Raivana PDP unavailable, running %s anyway (fail_open): %s", name, e)
                 return None
             return self._refuse(ctx, f"Raivana PDP unavailable, so {name} was not run: {e}")

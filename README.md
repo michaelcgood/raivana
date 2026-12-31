@@ -36,7 +36,7 @@ uvx raivana scan
 ```
 
 
-Or `npx raivana scan` (needs uv or pipx), or `brew install michaelcgood/tap/raivana`, or `mise use pipx:raivana`, or `pip install raivana` and then `raivana scan` (Python 3.10 or later),
+Or `npx raivana scan` (needs uv or pipx), or `brew install michaelcgood/tap/raivana`, or `mise use pipx:raivana`, or `nix run github:michaelcgood/raivana -- scan`, or `pip install raivana` and then `raivana scan` (Python 3.10 or later),
 or Docker: `docker run --rm -v "$PWD:/work" ghcr.io/michaelcgood/raivana scan /work`.
 
 To try it without installing anything, paste a config into the
@@ -160,7 +160,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
-      - uses: michaelcgood/raivana@v0.3.20
+      - uses: michaelcgood/raivana@v0.3.21
 ```
 
 | Input | Default | Description |
@@ -212,7 +212,7 @@ To check before each commit, add this to `.pre-commit-config.yaml`
 ```yaml
 repos:
   - repo: https://github.com/michaelcgood/raivana
-    rev: v0.3.20
+    rev: v0.3.21
     hooks:
       - id: raivana-scan
 ```

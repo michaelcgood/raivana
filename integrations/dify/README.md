@@ -66,7 +66,7 @@ The server must be reachable from the Dify plugin runtime. With Docker Compose, 
 | Raivana decision point URL | (required) | Base URL. Requests go to `/access/v1/evaluation` under it. |
 | Bearer token | none | Sent as `Authorization: Bearer <token>`. |
 | Subject ID | `dify-user` | The user the agent acts for, sent as `subject.id`. |
-| Fail open | off | When off, a call is refused if the decision point is unreachable or gives an unusable answer. When on, the call runs and a warning is logged. |
+| Fail open | off | When off, a call is refused if the decision point is unreachable or gives an unusable answer. When on, calls run for the rest of the run, with a warning in the log, once the decision point is down: no connection, a timeout, or HTTP 502 to 504. A call that it rejects, for example one over 1 MiB, is refused either way, and so is every later call of that run. That also goes for a run whose conversation history has such a call. An agent can cause a timeout with a great many calls at once, so leave this off where the policy has to hold. |
 | Decision timeout (seconds) | 3 | Timeout for each request to the decision point. |
 
 The other settings (model, tools, instruction, query, context, files, maximum iterations, allowed tools) are the same as FunctionCalling.

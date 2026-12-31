@@ -38,7 +38,7 @@ try:
 except ImportError as e:  # pragma: no cover - exercised when agno is not installed
     raise ImportError('The Agno tool hook needs agno: pip install "raivana[agno]"') from e
 
-from .pdp_client import CLEAN, PDPClient, PDPUnavailable, Session
+from .pdp_client import CLEAN, PDPClient, PDPUnavailable, PDPUnreachable, Session
 
 log = logging.getLogger(__name__)
 
@@ -103,7 +103,7 @@ class RaivanaToolHook:
             agent_id: sent as ``context.agent``. Default: the name of the agent (or team) making the call.
             context: extra ``context`` members for every request, for example ``delegation`` or ``approval``.
             tool_id: maps an Agno tool name to the catalog's tool id. Default: the name unchanged.
-            fail_open: run the tool when the PDP is unavailable. By default the call is refused.
+            fail_open: run the tool when the PDP is down (no connection, a timeout, or HTTP 502-504). By default the call is refused.
             timeout: seconds for each call to ``endpoint``.
             engine: decision engine for the in-process PDP: ``builtin``, ``rego`` or ``cedar``.
         """
@@ -171,7 +171,7 @@ class RaivanaToolHook:
             allowed, after, reasons = self.decide(function_name, args, getattr(run_context, "messages", None),
                                                   self.session(session_id), subject, who)
         except PDPUnavailable as e:
-            if self.fail_open:
+            if self.fail_open and isinstance(e, PDPUnreachable):
                 log.warning("Raivana PDP unavailable, running %s anyway (fail_open): %s", function_name, e)
                 return function_call(**args)
             return f"Raivana PDP unavailable, so {function_name} was not run: {e}"
