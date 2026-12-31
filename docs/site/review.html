@@ -33,10 +33,10 @@
 <p>You may not need us. <code>uvx raivana scan</code> finds risky combinations on your own machine, free and without an account.</p>
 <script>
 // Links here end in #from-check, #from-readme and so on. Only the email subject changes; nothing is recorded.
-const from = /^#from-([a-z]{1,20})$/.exec(location.hash);
+const from = ["check", "guide", "home", "issues", "policies", "pypi", "readme"].find((name) => location.hash === "#from-" + name);
 if (from) {
   const link = document.getElementById("ask-link");
-  link.href = link.href.replace("review%20page", from[1]);
+  link.href = link.href.replace("review%20page", from);
   document.getElementById("ask").scrollIntoView();
 }
 </script>

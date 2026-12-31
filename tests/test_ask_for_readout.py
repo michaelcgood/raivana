@@ -28,9 +28,11 @@ def test_the_review_page_opens_an_email_with_the_questions():
     assert url.path == "hello@raivana.dev" and "hello@raivana.dev</strong>" in page
     assert fields["subject"] == ["Raivana readout (review page)"]
     assert "How did you find us? (optional)" in fields["body"][0]
-    assert 'replace("review%20page", from[1])' in page and "review%20page" in link
+    assert 'replace("review%20page", from)' in page and "review%20page" in link
 
 
 def test_every_link_to_the_review_names_where_it_came_from():
     sources = {name for p in VISITOR_TEXT for name in re.findall(r"review/(?:index\.html)?#from-([a-z]+)", p.read_text(encoding="utf-8"))}
     assert sources == {"check", "guide", "home", "issues", "policies", "pypi", "readme"}
+    [known] = re.findall(r"const from = \[([^]]+)\]", (SITE / "review.html").read_text(encoding="utf-8"))
+    assert set(re.findall(r'"([a-z]+)"', known)) == sources  # the page only accepts these words
