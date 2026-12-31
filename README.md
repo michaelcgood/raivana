@@ -36,7 +36,7 @@ uvx raivana scan
 ```
 
 
-Or `npx raivana scan` (needs uv or pipx), or `brew install michaelcgood/tap/raivana`, or `mise use pipx:raivana`, or `nix run github:michaelcgood/raivana -- scan` (needs the `nix-command` and `flakes` features turned on; not for Intel Macs), or `pip install raivana` and then `raivana scan` (Python 3.10 or later),
+Or `npx raivana scan` (needs uv or pipx), or `brew install michaelcgood/tap/raivana`, or `mise use pipx:raivana` (mise skips releases under 24 hours old; add `@` and a version to get a newer one), or `nix run github:michaelcgood/raivana -- scan` (needs the `nix-command` and `flakes` features turned on; not for Intel Macs), or `pip install raivana` and then `raivana scan` (Python 3.10 or later),
 or Docker: `docker run --rm -v "$PWD:/work" ghcr.io/michaelcgood/raivana scan /work`.
 
 To try it without installing anything, paste a config into the
