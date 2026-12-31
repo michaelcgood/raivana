@@ -7,6 +7,7 @@ import re
 from pathlib import Path
 
 import pytest
+import yaml
 
 PLUGIN = Path(__file__).resolve().parents[1] / "integrations" / "claude-code"
 if not PLUGIN.is_dir():  # the PyPI sdist ships tests/ but not integrations/
@@ -32,9 +33,8 @@ def test_the_manifest_names_a_license_and_a_version():
 
 
 def test_only_the_scan_runs_without_asking():
-    front = {f.stem: f.read_text(encoding="utf-8").split("---")[1] for f in PLUGIN.glob("commands/*.md")}
-    allowed = {name: re.findall(r"^allowed-tools: *(.*)$", text, re.M) for name, text in front.items()}
-    assert allowed == {"scan": ["Bash(raivana scan:*)"], "sync": []}
+    front = {f.stem: yaml.safe_load(f.read_text(encoding="utf-8").split("---")[1]) for f in PLUGIN.glob("commands/*.md")}
+    assert {name: keys.get("allowed-tools") for name, keys in front.items()} == {"scan": "Bash(raivana scan:*)", "sync": None}
     assert "Run it only after the user agrees." in (PLUGIN / "commands" / "sync.md").read_text(encoding="utf-8")
 
 

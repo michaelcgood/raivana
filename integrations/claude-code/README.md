@@ -47,7 +47,7 @@ This writes `~/.raivana/claude-code-hook-table.json` with what `raivana scan` co
 - `/raivana:scan [path]` runs `raivana scan` and explains each finding.
 - `/raivana:sync` runs `raivana hook sync` (after asking) so the hook covers servers without a manifest.
 
-Both need the `raivana` command, which the plugin doesn't install. Install it with `uv tool install raivana`, `pipx install raivana` or `brew install michaelcgood/tap/raivana`, and upgrade it when you update the plugin. The hook itself doesn't need it.
+Both need the `raivana` command, which the plugin doesn't install. Install it with `uv tool install raivana`, `pipx install raivana` or `brew install michaelcgood/tap/raivana`. When you update the plugin, upgrade it too: `uv tool upgrade raivana`, `pipx upgrade raivana` or `brew upgrade raivana`. The hook itself doesn't need it.
 
 ## What a block looks like
 
