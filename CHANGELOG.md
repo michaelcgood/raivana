@@ -1,5 +1,17 @@
 # Changelog
 
+## Unreleased
+
+- **`serve-authzen` can tell servers apart.** Two servers that offered a tool with the same name got the same decision and the same
+  session flags. A catalog can now list each server's `tools`, `resources` and `prompts` under `servers`. A request that names no
+  listed server is permitted only if the policy permits what each of them does with that name.
+- **`serve-authzen` accepts a gateway's token.** It refused a call whose token named the gateway instead of the server behind it, as
+  an `audience_mismatch`. List the servers behind each gateway in the catalog's `gateways`.
+- **`serve-authzen` reads the server from `context.mcp_server` too**, as proposed in openid/authzen#830. An empty one, or one that
+  differs from the resource's server, is an error (HTTP 400).
+- **`serve-authzen` returns an `X-Request-ID` that contains spaces**, as AuthZEN 1.0 asks. It still leaves out one that is over 200
+  characters or has anything but printable ASCII.
+
 ## 0.3.21 - 2026-12-30
 
 - **Security: the FastMCP middleware checks resources and prompts.** It checked only tool calls, so private data or untrusted

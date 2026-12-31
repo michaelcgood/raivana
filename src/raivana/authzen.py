@@ -23,7 +23,8 @@ No language model is involved at any point.
 Environment attributes are computed by the PDP and cannot be set directly by the caller:
 
 * ``delegation`` / ``delegation_status`` - from ``context.delegation`` (``aud`` and ``exp`` of the delegated token):
-  ``valid`` only when the token has not expired and its audience includes the MCP server
+  ``valid`` only when the token has not expired and its audience includes the MCP server, or a gateway that the
+  catalog's ``gateways`` lists the server behind
 * ``private_data`` / ``untrusted_input`` - the session's taint flags, from ``context.session``. The PDP keeps no
   state: each MCP response carries ``context.session_after``, and the PEP passes it as the next call's
   ``context.session`` once the call has run. Items of a batch are independent (Authorization API 1.0, section 7.1)
@@ -150,9 +151,19 @@ class Catalog:
     resources: list[tuple[str, Profile]] = field(default_factory=list)
     internal_domains: tuple[str, ...] = ()
     prompts: dict[str, Profile] = field(default_factory=dict)
+    servers: dict[str, Catalog] = field(default_factory=dict)  # by server id: its own tools, resources and prompts
+    gateways: dict[str, tuple[str, ...]] = field(default_factory=dict)  # a token's audience -> the servers behind it
+    general: list[tuple[str, Profile]] = field(default_factory=list)  # in a server's view: the resources of the whole catalog
 
     @classmethod
     def from_dict(cls, data: dict[str, Any]) -> Catalog:
+        servers, gateways = data.get("servers") or {}, data.get("gateways") or {}
+        if not isinstance(servers, dict) or not all(
+                s and isinstance(c, dict) and c.keys() <= {"tools", "resources", "prompts"} for s, c in servers.items()):
+            raise ValueError("catalog servers: each server id needs an object with tools, resources or prompts")
+        if not isinstance(gateways, dict) or not all(
+                g and isinstance(b, list) and all(isinstance(s, str) and s for s in b) for g, b in gateways.items()):
+            raise ValueError("catalog gateways: each gateway id needs a list of the server ids behind it")
         tools = {name: Profile(**p) for name, p in (data.get("tools") or {}).items()}
         res = []
         for r in data.get("resources") or []:
@@ -161,15 +172,37 @@ class Catalog:
             res.append((prefix, Profile(action=r.pop("action", "read"), **r)))
         prompts = {name: Profile(**{"action": "read", "resource_type": "prompt", **p})
                    for name, p in (data.get("prompts") or {}).items()}
-        return cls(tools, res, tuple(d.lower() for d in data.get("internal_domains") or ()), prompts)
+        return cls(tools, res, tuple(d.lower() for d in data.get("internal_domains") or ()), prompts,
+                   {s: cls.from_dict(c) for s, c in servers.items()}, {g: tuple(b) for g, b in gateways.items()})
 
     @classmethod
     def load(cls, path: str | Path | None = None) -> Catalog:
         text = Path(path).read_text(encoding="utf-8") if path else (DATA / "catalog.json").read_text(encoding="utf-8")
         return cls.from_dict(json.loads(text))
 
+    def at(self, server: str) -> Catalog:
+        """What this catalog says about one listed server: its own entries, then the general ones."""
+        own = self.servers[server]
+        general = [r for r in self.resources if all(r[0] != prefix for prefix, _ in own.resources)]
+        return Catalog({**self.tools, **own.tools}, [*own.resources, *general], self.internal_domains,
+                       {**self.prompts, **own.prompts}, general=self.resources)
+
+    def views(self, server: str | None) -> list[Catalog]:
+        """The catalogs that could apply to a request for `server`. One that is missing, unlisted or misspelled could be
+        a server without entries of its own, or any of the listed ones, so all of them have to permit the request."""
+        if server is not None and server in self.servers:
+            return [self.at(server)]
+        return [self, *(self.at(s) for s in self.servers)]
+
     def resource(self, uri: str) -> Profile | None:
         return next((p for prefix, p in self.resources if uri.startswith(prefix)), None)
+
+    def narrower_general(self, uri: str) -> Profile | None:
+        """The general entry for `uri` if it is for a narrower part than the server's own. Which of the two is stricter
+        can't be known here, so both apply."""
+        own = next((prefix for prefix, _ in self.resources if uri.startswith(prefix)), "")
+        found = next(((prefix, p) for prefix, p in self.general if uri.startswith(prefix)), None)
+        return found[1] if found and found[0] != own and found[0].startswith(own) else None
 
     def possible_resources(self, uri: str) -> tuple[bool, list[Profile]]:
         """The other entries a server could take `uri` for, and whether the policy must permit those as well.
@@ -214,8 +247,8 @@ class Normalized:
     request: dict[str, Any]  # Raivana's canonical input
     profile: Profile | None = None
     mcp: bool = False
-    possible: list[Profile] = field(default_factory=list)  # what else a resource could be: it counts as all of them
-    other_types: list[str] = field(default_factory=list)  # resource types the policy must permit as well
+    possible: list[Profile] = field(default_factory=list)  # what else the item could be: it counts as all of them
+    others: list[dict[str, Any]] = field(default_factory=list)  # the same call read in other ways: all must be permitted
 
     def session_after(self, allowed: bool) -> dict[str, bool]:
         env = self.request["environment"]
@@ -285,8 +318,9 @@ def _timestamp(v: Any) -> _dt.datetime | None:
     return None
 
 
-def delegation_status(delegation: Any, server: str | None, now: _dt.datetime) -> str:
-    """valid | missing | expired | audience_mismatch, for the delegated token's claims in context.delegation."""
+def delegation_status(delegation: Any, server: str | None, now: _dt.datetime, gateways: tuple[str, ...] = ()) -> str:
+    """valid | missing | expired | audience_mismatch, for the delegated token's claims in context.delegation. `gateways`
+    are the ones that `server` is behind: a client's token names the gateway it calls, not the server."""
     if not isinstance(delegation, dict):
         return "missing"
     exp = _timestamp(delegation.get("exp"))
@@ -296,7 +330,7 @@ def delegation_status(delegation: Any, server: str | None, now: _dt.datetime) ->
         return "expired"
     aud = delegation.get("aud")
     auds = [aud] if isinstance(aud, str) else [a for a in aud if isinstance(a, str)] if isinstance(aud, list) else []
-    return "valid" if server and server in auds else "audience_mismatch"
+    return "valid" if server and any(a in auds for a in (server, *gateways)) else "audience_mismatch"
 
 
 def _object(v: Any) -> dict[str, Any]:
@@ -334,43 +368,68 @@ def normalize(req: dict[str, Any], catalog: Catalog, now: _dt.datetime) -> Norma
     server = raw_props.get("server") if isinstance(raw_props.get("server"), str) else None
     if resource["type"] == "mcp_server":
         server = resource["id"]
+    if "mcp_server" in context:
+        named = context["mcp_server"]
+        if not isinstance(named, str) or not named:
+            raise RequestError("context.mcp_server must be a non-empty string")
+        if server and server != named:
+            raise RequestError("the request names two servers: context.mcp_server and the resource's")
+        server = named
     res: dict[str, Any] = {**{k: v for k, v in rprops.items() if k not in ("type", "id")}, "mcp_type": resource["type"],
                            "id": resource["id"]}
     if server:
         res["server"] = server
-    profile: Profile | None = None
-    possible: list[Profile] = []
-    other_types: list[str] = []
-    if method == "tools/call":
-        profile = catalog.tools.get(resource["id"])
-        act, res["type"] = (profile.action, profile.resource_type) if profile else ("call", "tool")
-        args = _object(context.get("arguments"))
-        if profile and profile.url_arg and isinstance(args.get(profile.url_arg), str):
-            res["destination"] = catalog.destination(args[profile.url_arg])
-        elif profile and profile.destination:
-            res["destination"] = profile.destination
-        # tool annotations come from the MCP server: they may only make a call stricter
-        annotations = _object(raw_props.get("annotations"))
-        if annotations.get("destructiveHint") is True:
-            act = "delete"
-    elif method in ("resources/read", "resources/subscribe"):
-        profile = catalog.resource(resource["id"])
-        act, res["type"] = "read", profile.resource_type if profile else "mcp_resource"
-        unsure, possible = catalog.possible_resources(resource["id"])
-        if unsure:
-            other_types = [t for t in dict.fromkeys(p.resource_type for p in possible) if t != res["type"]]
-    elif method == "prompts/get":
-        profile = catalog.prompts.get(resource["id"])
-        act, res["type"] = "read", profile.resource_type if profile else "prompt"
-    elif method.endswith("/list"):
-        act, res["type"] = "list", resource["type"]
-    else:
-        act, res["type"] = method, resource["type"]
-    status = delegation_status(context.get("delegation"), server, now)
+    behind = tuple(g for g, servers in catalog.gateways.items() if server in servers)
+    status = delegation_status(context.get("delegation"), server, now, behind)
     env.update({"mcp_method": method, "delegation": "valid" if status == "valid" else "invalid",
                 "delegation_status": status})
-    return Normalized({"subject": subj, "action": act, "resource": res, "environment": env}, profile, mcp=True,
-                      possible=possible, other_types=other_types)
+    first: Profile | None = None
+    possible: list[Profile] = []
+    ways: list[dict[str, Any]] = []
+    for n, view in enumerate(catalog.views(server)):
+        act, types, destination, profile, more = _read_as(view, method, resource, context, raw_props)
+        if n == 0:
+            first = profile
+        elif profile:
+            possible.append(profile)
+        possible += more
+        for kind in types:
+            to = {} if destination is None else {"destination": destination}
+            way = {"subject": subj, "action": act, "resource": {**res, "type": kind, **to}, "environment": env}
+            if way not in ways:
+                ways.append(way)
+    return Normalized(ways[0], first, mcp=True, possible=possible, others=ways[1:])
+
+
+def _read_as(catalog: Catalog, method: str, resource: dict[str, Any], context: dict[str, Any],
+             props: dict[str, Any]) -> tuple[str, list[str], str | None, Profile | None, list[Profile]]:
+    """What an MCP call is according to `catalog`: the action, the resource types that must all be permitted, the
+    destination, the item's entry, and the other entries it could be."""
+    item = resource["id"]
+    if method == "tools/call":
+        tool = catalog.tools.get(item)
+        act, kind = (tool.action, tool.resource_type) if tool else ("call", "tool")
+        args = _object(context.get("arguments"))
+        destination = tool.destination if tool else None
+        if tool and tool.url_arg and isinstance(args.get(tool.url_arg), str):
+            destination = catalog.destination(args[tool.url_arg])
+        # tool annotations come from the MCP server: they may only make a call stricter
+        if _object(props.get("annotations")).get("destructiveHint") is True:
+            act = "delete"
+        return act, [kind], destination or None, tool, []
+    if method in ("resources/read", "resources/subscribe"):
+        entry = catalog.resource(item)
+        kind = entry.resource_type if entry else "mcp_resource"
+        unsure, possible = catalog.possible_resources(item)
+        needed = list(possible) if unsure else []
+        if general := catalog.narrower_general(item):
+            needed.append(general)
+            possible = [*possible, general]
+        return "read", list(dict.fromkeys([kind, *(p.resource_type for p in needed)])), None, entry, possible
+    if method == "prompts/get":
+        prompt = catalog.prompts.get(item)
+        return "read", [prompt.resource_type if prompt else "prompt"], None, prompt, []
+    return "list" if method.endswith("/list") else method, [resource["type"]], None, None, []
 
 
 # =========================================================================== engines
@@ -403,15 +462,28 @@ class RegoEngine:
         self.path = Path(self._dir.name) / "policy.rego"
         self.path.write_text(self.rego, encoding="utf-8", newline="\n")
         self.query = f'{{"decision": data.{self.package}.decision, "reasons": data.{self.package}.reasons}}'
+        self.query_all = (f'[r | x := input[_]; d := data.{self.package}.decision with input as x; '
+                          f'why := data.{self.package}.reasons with input as x; '
+                          'r := {"decision": d, "reasons": why}]')
 
     def decide(self, request: dict[str, Any]) -> tuple[str, list[str]]:
-        proc = subprocess.run([self.opa, "eval", "-f", "json", "--stdin-input", "-d", str(self.path), self.query],
-                              input=json.dumps(request), capture_output=True, text=True, encoding="utf-8",
+        value = self._eval(self.query, request)
+        return value["decision"], list(value["reasons"])
+
+    def decide_all(self, requests: list[dict[str, Any]]) -> list[tuple[str, list[str]]]:
+        """The same for several requests, in one run of `opa`."""
+        values = self._eval(self.query_all, requests)
+        if len(values) != len(requests):
+            raise RuntimeError(f"opa eval gave {len(values)} decisions for {len(requests)} requests")
+        return [(v["decision"], list(v["reasons"])) for v in values]
+
+    def _eval(self, query: str, data: Any) -> Any:
+        proc = subprocess.run([self.opa, "eval", "-f", "json", "--stdin-input", "-d", str(self.path), query],
+                              input=json.dumps(data), capture_output=True, text=True, encoding="utf-8",
                               timeout=30)
         if proc.returncode != 0:
             raise RuntimeError(f"opa eval failed: {proc.stderr.strip() or proc.stdout.strip()}")
-        value = json.loads(proc.stdout)["result"][0]["expressions"][0]["value"]
-        return value["decision"], list(value["reasons"])
+        return json.loads(proc.stdout)["result"][0]["expressions"][0]["value"]
 
 
 class CedarEngine:
@@ -504,13 +576,31 @@ class AuthZenPDP:
                 "access_evaluations_endpoint": self.base_url + EVALUATIONS}
 
     # ------------------------------------------------------------------ deciding
-    def _decide(self, request: dict[str, Any]) -> _Outcome:
+    def _decide_all(self, requests: list[dict[str, Any]]) -> tuple[int, _Outcome]:
+        """The first of the requests that is not permitted, or the first one if all are, and its outcome."""
+        for i, request in enumerate(requests):
+            if self.reference.decide(request)[0] != "Permit":  # no engine can permit this one, so ask about it alone
+                return i, self._decide(request)
+        known: list[tuple[str, list[str]]] | None = None
+        if len(requests) > 1 and hasattr(self.engine, "decide_all"):
+            try:
+                known = self.engine.decide_all(requests)
+            except Exception as e:  # noqa: BLE001 - any engine failure denies the request
+                return 0, _Outcome(False, [], "evaluation_error", f"{self.engine.name}: {e}")
+        outcomes = []
+        for i, request in enumerate(requests):
+            outcomes.append(self._decide(request, known[i] if known else None))
+            if not outcomes[-1].allowed:
+                return i, outcomes[-1]
+        return 0, outcomes[0]
+
+    def _decide(self, request: dict[str, Any], known: tuple[str, list[str]] | None = None) -> _Outcome:
         ref, ref_reasons = self.reference.decide(request)
         if self.engine is self.reference:
             decision, reasons = ref, ref_reasons
         else:
             try:
-                decision, reasons = self.engine.decide(request)
+                decision, reasons = known or self.engine.decide(request)
             except Exception as e:  # noqa: BLE001 - any engine failure denies the request
                 return _Outcome(False, [], "evaluation_error", f"{self.engine.name}: {e}")
             if (decision == "Permit") != (ref == "Permit"):
@@ -537,37 +627,34 @@ class AuthZenPDP:
         (a denied call adds nothing). The PEP passes them as the next call's `context.session`."""
         now = self.clock()
         norm = normalize(req, self.catalog, now)
-        request = norm.request
-        out = self._decide(request)
-        others = [{**request, "resource": {**request["resource"], "type": t}} for t in norm.other_types]
-        for other in others:
-            if not out.allowed:
-                break
-            if not (denied := self._decide(other)).allowed:
-                request, out = other, denied
+        ways = [norm.request, *norm.others]
+        n, out = self._decide_all(ways)
+        request = ways[n]
         ctx: dict[str, Any] = {"id": self._id(request), "reasons": [self._reason(r) for r in out.reasons]}
         if not out.allowed:
             ctx["reason"] = out.code
             if out.error:
                 ctx["error"] = {"status": 500, "message": out.error}
             if out.code in ("denied_by_policy", "no_matching_permit") and not request["environment"]["human_approval"]:
-                self._step_up(request, out, ctx, now, [norm.request, *others])
+                self._step_up(out, ctx, now, ways)
         if norm.mcp:
             ctx["session_after"] = norm.session_after(out.allowed)
             if out.allowed and request["environment"]["mcp_method"] in ("resources/read", "prompts/get"):
                 # raivana.pdp_client reads this: a PDP without it doesn't check resources and prompts the same way
-                ctx["checked_types"] = [norm.request["resource"]["type"], *norm.other_types]
+                ctx["checked_types"] = list(dict.fromkeys(r["resource"]["type"] for r in ways))
+            if out.allowed and self.catalog.servers and norm.others:  # why session_after holds more than this reading would
+                ctx["also_read_as"] = [{"action": r["action"], **{k: r["resource"][k] for k in ("type", "destination")
+                                                                  if k in r["resource"]}} for r in norm.others]
         ctx["evaluated_input"] = request
         return {"decision": out.allowed, "context": ctx}
 
-    def _step_up(self, request: dict[str, Any], out: _Outcome, ctx: dict[str, Any], now: _dt.datetime,
-                 needed: list[dict[str, Any]]) -> None:
+    def _step_up(self, out: _Outcome, ctx: dict[str, Any], now: _dt.datetime, needed: list[dict[str, Any]]) -> None:
         """If human approval alone would permit all the `needed` requests, say so (ARAP step-up)."""
-        for r in [request, *(r for r in needed if r is not request)]:
-            approved = copy.deepcopy(r)
-            approved["environment"]["human_approval"] = True
-            if not self._decide(approved).allowed:
-                return  # a hard block: approval would not change the outcome
+        approved = copy.deepcopy(needed)
+        for r in approved:
+            r["environment"]["human_approval"] = True
+        if not self._decide_all(approved)[1].allowed:
+            return  # a hard block: approval would not change the outcome
         rule_id = out.reasons[0] if out.reasons else None
         text = self._rules[rule_id].source_text if rule_id in self._rules else "No rule permits this call without " \
             "human approval."
@@ -618,7 +705,7 @@ class AuthZenPDP:
 # =========================================================================== HTTP
 # An X-Request-ID that a reply repeats. The client of a gateway can choose it, and a proxy answers 502 to a reply whose
 # headers are too large or malformed, which looks like a PDP that is down.
-REQUEST_ID = re.compile(r"[!-~]{1,200}")
+REQUEST_ID = re.compile(r"[!-~]([ -~]{0,198}[!-~])?")
 
 
 class _Handler(BaseHTTPRequestHandler):
