@@ -12,7 +12,7 @@ CRM, ARCHIVE, GATEWAY = "https://crm.example.com/mcp", "https://archive.example.
 NOW = dt.datetime(2026, 12, 31, tzinfo=dt.timezone.utc)
 POLICY = """AI agents may read customer records.
 AI agents may fetch web pages.
-AI agents must not share messages externally when the session holds private data and untrusted input.
+AI agents cannot send messages to external destinations when the session holds private data and untrusted input.
 """
 PRIVATE = {"action": "read", "resource_type": "customer_record", "reads_private": True}
 PAGE = {"action": "fetch", "resource_type": "web_page", "ingests_untrusted": True}
@@ -74,7 +74,7 @@ def test_a_listed_server_uses_the_general_entry_for_a_name_it_does_not_list():
 
 def test_one_server_sending_data_out_refuses_the_ambiguous_call():
     held = {"private_data": True, "untrusted_input": True}
-    point = pdp({"tools": {"lookup": PRIVATE}, "servers": {ARCHIVE: {"tools": {"lookup": MAIL}}}})
+    point = pdp({"tools": {"lookup": PRIVATE}, "servers": {ARCHIVE: {"tools": {"lookup": MAIL}}}}, POLICY + "AI agents may share messages.\nAI agents may call tools.\n")
     assert call(point, server=ARCHIVE, session=held)[0] is False
     assert call(point, session=held)[0] is False
 
@@ -99,7 +99,7 @@ def test_resources_and_prompts_are_told_apart_too(method, item, table):
 
 
 # --------------------------------------------------------------------------- a gateway's audience
-NEEDS_DELEGATION = "AI agents may read customer records when the delegation is valid.\n"
+NEEDS_DELEGATION = POLICY + "AI agents cannot do anything with an invalid delegation.\n"
 BEHIND = {"tools": {"lookup": PRIVATE}, "gateways": {GATEWAY: [CRM]}}
 
 
@@ -127,6 +127,11 @@ def test_other_tokens_are_still_a_mismatch(server, aud):
 
 def test_without_gateways_a_different_audience_is_still_a_mismatch():
     assert status({"tools": {"lookup": PRIVATE}}, CRM, GATEWAY) == "audience_mismatch"
+
+
+def test_the_policy_sees_the_gateways_token_as_valid():
+    assert call(pdp(BEHIND, NEEDS_DELEGATION), server=CRM, aud=GATEWAY)[0] is True
+    assert call(pdp(BEHIND, NEEDS_DELEGATION), server=ARCHIVE, aud=GATEWAY)[0] is False
 
 
 def test_an_expired_gateway_token_is_expired():
@@ -170,3 +175,115 @@ def test_a_request_id_with_spaces_is_returned():
         assert re.fullmatch(REQUEST_ID, rid)
     for rid in ("", " ", " a", "a ", "a" * 201, "a\tb", "a\nb", "a\n", "caf\xe9", "a\x7fb"):
         assert not re.fullmatch(REQUEST_ID, rid)
+
+
+# --------------------------------------------------------------------------- found in review
+def test_a_broad_entry_of_a_server_does_not_hide_a_stricter_general_one():
+    policy = "AI agents may read documents.\nAI agents may read customer records.\n"
+    broad, secret = {"uri_prefix": "data://all/", "resource_type": "document"}, {"uri_prefix": "data://all/secret/", "resource_type": "secret"}
+    public = {"uri_prefix": "data://all/secret/public/", "resource_type": "customer_record"}
+    point = pdp({"resources": [secret], "servers": {CRM: {"resources": [public, broad]}}}, policy)
+    assert call(point, "data://all/secret/1", CRM, "resources/read")[0] is False
+    assert call(point, "data://all/other", CRM, "resources/read")[0] is True
+    assert call(point, "data://all/secret/public/1", CRM, "resources/read")[0] is True  # the server's is narrower still
+
+
+def test_a_servers_own_entry_comes_before_a_general_one_for_the_same_or_a_broader_prefix():
+    policy = "AI agents may read documents.\n"
+    for general in ("data://", "data://all/"):
+        point = pdp({"resources": [{"uri_prefix": general, "resource_type": "secret"}],
+                     "servers": {CRM: {"resources": [{"uri_prefix": "data://all/", "resource_type": "document"}]}}}, policy)
+        assert call(point, "data://all/1", CRM, "resources/read")[0] is True
+        assert call(point, "data://all/1", ARCHIVE, "resources/read")[0] is False
+
+
+def test_every_servers_destination_counts():
+    """The policy permits sharing and unlisted tools, so only the destination that one server's entry gives can refuse it."""
+    policy = POLICY + "AI agents may share messages.\nAI agents may call tools.\n"
+    held = {"private_data": True, "untrusted_input": True}
+    inside = {**MAIL, "destination": "internal"}
+    point = pdp({"tools": {"lookup": inside}, "servers": {CRM: {"tools": {"lookup": inside}}, ARCHIVE: {"tools": {"lookup": MAIL}}}},
+                policy)
+    assert call(point, server=CRM, session=held)[0] is True
+    assert call(point, server=ARCHIVE, session=held)[0] is False
+    assert call(point, session=held)[0] is False
+
+
+def test_internal_domains_hold_for_a_listed_server():
+    policy = POLICY + "AI agents may share messages.\n"
+    post = {"action": "share", "resource_type": "message", "url_arg": "url"}
+    point = pdp({"internal_domains": ["corp.example"], "servers": {CRM: {"tools": {"lookup": post}}}}, policy)
+    held = {"private_data": True, "untrusted_input": True}
+    assert call(point, server=CRM, session=held, arguments={"url": "https://wiki.corp.example/"})[0] is True
+    assert call(point, server=CRM, session=held, arguments={"url": "https://else.example/"})[0] is False
+
+
+def test_a_permitted_call_lists_the_other_ways_it_was_read():
+    r = pdp(SAME_NAME, POLICY + "AI agents may call tools.\n").evaluation({
+        "subject": {"type": "user", "id": "dana"}, "action": {"name": "tools/call"}, "resource": {"type": "tool", "id": "lookup"}})
+    assert r["decision"]
+    assert r["context"]["also_read_as"] == [{"action": "read", "type": "customer_record"}, {"action": "fetch", "type": "web_page"}]
+
+
+def test_rego_decides_all_readings_in_one_run(monkeypatch):
+    import shutil
+    import subprocess
+
+    if not shutil.which("opa"):
+        pytest.skip("needs opa")
+    policy = POLICY + "AI agents may call tools.\n"
+    compiled, dictionary = compile_policy(policy)
+    kinds = {f"https://s{i}.example.com": {"tools": {"lookup": {"action": "read", "resource_type": "customer_record"} if i % 2 else PAGE}}
+             for i in range(6)}
+    point = AuthZenPDP(compiled, "rego", Catalog.from_dict({"servers": kinds}), dictionary, clock=lambda: NOW)
+    runs, real = [], subprocess.run
+    monkeypatch.setattr("raivana.authzen.subprocess.run", lambda *a, **k: runs.append(a) or real(*a, **k))
+    assert call(point) == (True, False, True)
+    assert len(runs) == 1
+    refused = AuthZenPDP(*compile_policy(POLICY)[:1], "rego", Catalog.from_dict({"servers": kinds}), dictionary, clock=lambda: NOW)
+    runs.clear()
+    assert call(refused)[0] is False
+    assert len(runs) <= 2  # the call, and whether human approval would change it
+
+
+def test_a_listed_server_keeps_the_general_resources_and_prompts():
+    kind = {"resource_type": "customer_record", "reads_private": True}
+    point = pdp({"resources": [{"uri_prefix": "crm://", **kind}], "prompts": {"summary": kind}, "servers": {CRM: {"tools": {}}}})
+    assert call(point, "crm://1", CRM, "resources/read") == (True, True, False)
+    assert call(point, "summary", CRM, "prompts/get") == (True, True, False)
+
+
+def test_approval_is_offered_only_if_it_would_permit_every_reading():
+    policy = "AI agents cannot call tools unless they have human approval.\nAI agents may call tools.\n"
+
+    def reason(catalog):
+        return pdp(catalog, policy).evaluation({"subject": {"type": "user", "id": "dana"}, "action": {"name": "tools/call"},
+                                                "resource": {"type": "tool", "id": "lookup"}})["context"]["reason"]
+    assert reason({}) == "approval_required"
+    assert reason({"servers": {CRM: {"tools": {"lookup": PRIVATE}}}}) == "denied_by_policy"
+
+
+def test_the_fastmcp_middleware_checks_each_servers_entries(tmp_path):
+    pytest.importorskip("fastmcp")
+    from raivana.fastmcp_middleware import RaivanaMiddleware
+
+    (tmp_path / "policy.txt").write_text(POLICY)
+    bad = {"servers": {CRM: {"prompts": {"summary": {"action": "delete"}}}}}
+    with pytest.raises(ValueError, match="summary"):
+        RaivanaMiddleware(policy=str(tmp_path / "policy.txt"), catalog=bad)
+
+
+def test_rego_agrees_with_the_built_in_engine_on_every_reading_and_its_reasons():
+    import shutil
+
+    if not shutil.which("opa"):
+        pytest.skip("needs opa")
+    from raivana.authzen import RegoEngine, default_policy_text
+
+    policy, _ = compile_policy(default_policy_text())
+    requests = [{"subject": {"role": "ai_agent"}, "action": action, "resource": {"type": kind, "destination": to},
+                 "environment": {"private_data": held, "untrusted_input": held, "human_approval": False, "delegation": "valid"}}
+                for action in ("read", "share", "delete", "call") for kind in ("customer_record", "message") for to in ("internal", "external")
+                for held in (False, True)]
+    engine = RegoEngine(policy)
+    assert engine.decide_all(requests) == [engine.decide(r) for r in requests]

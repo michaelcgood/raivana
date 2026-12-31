@@ -81,7 +81,7 @@ Use your own policy and tool catalog with `--policy policy.txt --catalog catalog
 | `subject` | the user the agent acts for | `subject.role` is set to `ai_agent` and `kind` to `nhi`; the user's own `role` and `kind` become `user_role` and `user_kind`. |
 | `context.agent` or `context.delegation.act.sub` | `subject.agent` | The agent identity. |
 | `resource.id` (a tool name) | `action`, `resource.type` | Looked up in the tool catalog: `crm.delete_customer` -> `delete` on `customer_record`. Unknown tools become `call` on `tool` and fall to *deny by default*. |
-| `context.mcp_server` or `resource.properties.server` | `resource.server` | The MCP server the call goes to. A request that names two different ones is an error. `context.mcp_server` is proposed for the standard ([openid/authzen#830](https://github.com/openid/authzen/issues/830)) and not yet part of it. |
+| `context.mcp_server` or `resource.properties.server` | `resource.server` | The MCP server the call goes to. A `context.mcp_server` that differs from the resource's server is an error. `context.mcp_server` is proposed for the standard ([openid/authzen#830](https://github.com/openid/authzen/issues/830)) and not yet part of it. |
 | `context.arguments.url` (per catalog) | `resource.destination` | `internal` for the catalog's internal domains, otherwise `external`. |
 | `resource.properties.annotations.destructiveHint: true` | `action: delete` | Server annotations can only make a call stricter. |
 | `context.delegation` `aud`, `exp` | `environment.delegation` | `valid` only if `exp` is in the future and `aud` includes the server, or [a gateway in front of it](#several-servers-behind-one-pdp); else `invalid`, with the cause in `delegation_status` (`missing`, `expired`, `audience_mismatch`). |
@@ -108,12 +108,17 @@ Two servers can offer a tool with the same name. List what each one does under `
 }
 ```
 
-- **A listed server** gets its own `tools`, `resources` and `prompts`, and the general ones for a name it doesn't list.
+- **A listed server** gets its own `tools`, `resources` and `prompts`, and the general ones for a name it doesn't list. A general
+  resource prefix that is narrower than the server's matching one comes first, so a broad entry can't hide a stricter one.
 - **A server that is missing, not listed or spelled differently** could be any of them. The call is permitted only if the policy
   permits the general entry (an unlisted tool, if there is none) and every listed server's, and it adds to the session what any of
-  them would. Ids are compared exactly.
+  them would. Ids are compared exactly. When such a call is permitted, `context.also_read_as` lists the other readings.
 - **`gateways`** lists the servers behind each gateway. A client's token then names the gateway, so `aud` is valid for those
   servers too. Without it, such a token is an `audience_mismatch`.
+
+`servers` needs a PEP that names the server. The Kong plugin does: it sends its `mcp_server` setting or the Kong service name, so use
+that as the id. Raivana's Python framework integrations, including the FastMCP middleware, don't send one yet, so with `servers` in
+their catalog every call counts as one for an unknown server.
 
 The PEP has to set the server itself, from its own configuration. Don't let a client, or a mapping that a server declares, choose it.
 

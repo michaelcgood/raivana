@@ -180,11 +180,15 @@ class Catalog:
         return cls.from_dict(json.loads(text))
 
     def at(self, server: str) -> Catalog:
-        """What this catalog says about one listed server: its own entries, then the general ones."""
+        """What this catalog says about one listed server: its own entries, then the general ones. A general entry for a
+        narrower part of one of the server's resources comes before that one, so a broad entry doesn't hide it."""
         own = self.servers[server]
-        prefixes = {prefix for prefix, _ in own.resources}
-        return Catalog({**self.tools, **own.tools}, [*own.resources, *(r for r in self.resources if r[0] not in prefixes)],
-                       self.internal_domains, {**self.prompts, **own.prompts})
+        merged = list(own.resources)
+        for prefix, profile in self.resources:
+            if all(prefix != p for p, _ in own.resources):
+                at = next((i for i, (p, _) in enumerate(merged) if prefix != p and prefix.startswith(p)), len(merged))
+                merged.insert(at, (prefix, profile))
+        return Catalog({**self.tools, **own.tools}, merged, self.internal_domains, {**self.prompts, **own.prompts})
 
     def views(self, server: str | None) -> list[Catalog]:
         """The catalogs that could apply to a request for `server`. One that is missing, unlisted or misspelled could be
@@ -451,15 +455,28 @@ class RegoEngine:
         self.path = Path(self._dir.name) / "policy.rego"
         self.path.write_text(self.rego, encoding="utf-8", newline="\n")
         self.query = f'{{"decision": data.{self.package}.decision, "reasons": data.{self.package}.reasons}}'
+        self.query_all = (f'[r | some x in input; d := data.{self.package}.decision with input as x; '
+                          f'why := data.{self.package}.reasons with input as x; '
+                          'r := {"decision": d, "reasons": why}]')
 
     def decide(self, request: dict[str, Any]) -> tuple[str, list[str]]:
-        proc = subprocess.run([self.opa, "eval", "-f", "json", "--stdin-input", "-d", str(self.path), self.query],
-                              input=json.dumps(request), capture_output=True, text=True, encoding="utf-8",
+        value = self._eval(self.query, request)
+        return value["decision"], list(value["reasons"])
+
+    def decide_all(self, requests: list[dict[str, Any]]) -> list[tuple[str, list[str]]]:
+        """The same for several requests, in one run of `opa`."""
+        values = self._eval(self.query_all, requests)
+        if len(values) != len(requests):
+            raise RuntimeError(f"opa eval gave {len(values)} decisions for {len(requests)} requests")
+        return [(v["decision"], list(v["reasons"])) for v in values]
+
+    def _eval(self, query: str, data: Any) -> Any:
+        proc = subprocess.run([self.opa, "eval", "-f", "json", "--stdin-input", "-d", str(self.path), query],
+                              input=json.dumps(data), capture_output=True, text=True, encoding="utf-8",
                               timeout=30)
         if proc.returncode != 0:
             raise RuntimeError(f"opa eval failed: {proc.stderr.strip() or proc.stdout.strip()}")
-        value = json.loads(proc.stdout)["result"][0]["expressions"][0]["value"]
-        return value["decision"], list(value["reasons"])
+        return json.loads(proc.stdout)["result"][0]["expressions"][0]["value"]
 
 
 class CedarEngine:
@@ -552,13 +569,28 @@ class AuthZenPDP:
                 "access_evaluations_endpoint": self.base_url + EVALUATIONS}
 
     # ------------------------------------------------------------------ deciding
-    def _decide(self, request: dict[str, Any]) -> _Outcome:
+    def _decide_all(self, requests: list[dict[str, Any]]) -> list[_Outcome]:
+        """One outcome for each request, up to the first that is not permitted."""
+        known: list[tuple[str, list[str]]] | None = None
+        if len(requests) > 1 and hasattr(self.engine, "decide_all"):
+            try:
+                known = self.engine.decide_all(requests)
+            except Exception as e:  # noqa: BLE001 - any engine failure denies the request
+                return [_Outcome(False, [], "evaluation_error", f"{self.engine.name}: {e}")]
+        outcomes = []
+        for i, request in enumerate(requests):
+            outcomes.append(self._decide(request, known[i] if known else None))
+            if not outcomes[-1].allowed:
+                break
+        return outcomes
+
+    def _decide(self, request: dict[str, Any], known: tuple[str, list[str]] | None = None) -> _Outcome:
         ref, ref_reasons = self.reference.decide(request)
         if self.engine is self.reference:
             decision, reasons = ref, ref_reasons
         else:
             try:
-                decision, reasons = self.engine.decide(request)
+                decision, reasons = known or self.engine.decide(request)
             except Exception as e:  # noqa: BLE001 - any engine failure denies the request
                 return _Outcome(False, [], "evaluation_error", f"{self.engine.name}: {e}")
             if (decision == "Permit") != (ref == "Permit"):
@@ -585,36 +617,35 @@ class AuthZenPDP:
         (a denied call adds nothing). The PEP passes them as the next call's `context.session`."""
         now = self.clock()
         norm = normalize(req, self.catalog, now)
-        request = norm.request
-        out = self._decide(request)
-        for other in norm.others:
-            if not out.allowed:
-                break
-            if not (denied := self._decide(other)).allowed:
-                request, out = other, denied
+        ways = [norm.request, *norm.others]
+        outcomes = self._decide_all(ways)
+        refused = not outcomes[-1].allowed
+        request, out = (ways[len(outcomes) - 1], outcomes[-1]) if refused else (ways[0], outcomes[0])
         ctx: dict[str, Any] = {"id": self._id(request), "reasons": [self._reason(r) for r in out.reasons]}
         if not out.allowed:
             ctx["reason"] = out.code
             if out.error:
                 ctx["error"] = {"status": 500, "message": out.error}
             if out.code in ("denied_by_policy", "no_matching_permit") and not request["environment"]["human_approval"]:
-                self._step_up(request, out, ctx, now, [norm.request, *norm.others])
+                self._step_up(out, ctx, now, ways)
         if norm.mcp:
             ctx["session_after"] = norm.session_after(out.allowed)
             if out.allowed and request["environment"]["mcp_method"] in ("resources/read", "prompts/get"):
                 # raivana.pdp_client reads this: a PDP without it doesn't check resources and prompts the same way
-                ctx["checked_types"] = list(dict.fromkeys(r["resource"]["type"] for r in (norm.request, *norm.others)))
+                ctx["checked_types"] = list(dict.fromkeys(r["resource"]["type"] for r in ways))
+            if out.allowed and self.catalog.servers and norm.others:  # why session_after holds more than this reading would
+                ctx["also_read_as"] = [{"action": r["action"], **{k: r["resource"][k] for k in ("type", "destination")
+                                                                  if k in r["resource"]}} for r in norm.others]
         ctx["evaluated_input"] = request
         return {"decision": out.allowed, "context": ctx}
 
-    def _step_up(self, request: dict[str, Any], out: _Outcome, ctx: dict[str, Any], now: _dt.datetime,
-                 needed: list[dict[str, Any]]) -> None:
+    def _step_up(self, out: _Outcome, ctx: dict[str, Any], now: _dt.datetime, needed: list[dict[str, Any]]) -> None:
         """If human approval alone would permit all the `needed` requests, say so (ARAP step-up)."""
-        for r in [request, *(r for r in needed if r is not request)]:
-            approved = copy.deepcopy(r)
-            approved["environment"]["human_approval"] = True
-            if not self._decide(approved).allowed:
-                return  # a hard block: approval would not change the outcome
+        approved = copy.deepcopy(needed)
+        for r in approved:
+            r["environment"]["human_approval"] = True
+        if not self._decide_all(approved)[-1].allowed:
+            return  # a hard block: approval would not change the outcome
         rule_id = out.reasons[0] if out.reasons else None
         text = self._rules[rule_id].source_text if rule_id in self._rules else "No rule permits this call without " \
             "human approval."
