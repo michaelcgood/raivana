@@ -43,7 +43,7 @@
           build-system = [ python.pkgs.hatchling ];
           dependencies = map toPackage specs;
 
-          # The full test suite runs in ci.yml. Here: the package imports, and the command finds a known problem offline.
+          # The full test suite runs in ci.yml. Here: the package imports, and the command finds a known problem.
           pythonImportsCheck = [ "raivana" ] ++ lib.optional (lib.elem "mcp" extras) "raivana.mcp_server";
           doInstallCheck = true;
           installCheckPhase = ''
