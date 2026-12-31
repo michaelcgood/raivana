@@ -255,9 +255,9 @@
     "evidence": "https://github.com/Tiberriver256/mcp-server-azure-devops/blob/1096dbe8ce0d432ff01102501f869ce5834f75b3/docs/configuration.md#L50"
    },
    "network": {
-    "answer": "partly",
-    "note": "127.0.0.1 in the program; the Docker image listens on 0.0.0.0",
-    "evidence": "https://github.com/Tiberriver256/mcp-server-azure-devops/blob/1096dbe8ce0d432ff01102501f869ce5834f75b3/Dockerfile#L26"
+    "answer": "yes",
+    "note": "127.0.0.1; the Docker instructions also open the port on 127.0.0.1 only",
+    "evidence": "https://github.com/Tiberriver256/mcp-server-azure-devops/blob/1096dbe8ce0d432ff01102501f869ce5834f75b3/docs/deployment/http-and-docker.md#L38"
    },
    "login": {
     "answer": "partly",
@@ -756,9 +756,9 @@
     "note": "None found"
    },
    "network": {
-    "answer": "partly",
-    "note": "127.0.0.1 in the program; the Docker image listens on 0.0.0.0",
-    "evidence": "https://github.com/FreePeak/db-mcp-server/blob/bc2c8e272b453656fb5b124bb95dd4a2967d0b47/Dockerfile#L69"
+    "answer": "yes",
+    "note": "127.0.0.1; the Docker instructions also open the port on 127.0.0.1 only",
+    "evidence": "https://github.com/FreePeak/db-mcp-server/blob/bc2c8e272b453656fb5b124bb95dd4a2967d0b47/docker-compose.yml#L8"
    },
    "login": {
     "answer": "yes",
@@ -2559,9 +2559,9 @@
     "evidence": "https://github.com/cbcoutinho/nextcloud-mcp-server/blob/471b701ffd53741e98e49fb551c4cafeeb8b690a/README.md#L79"
    },
    "network": {
-    "answer": "partly",
-    "note": "127.0.0.1 in the program; the Docker image listens on 0.0.0.0",
-    "evidence": "https://github.com/cbcoutinho/nextcloud-mcp-server/blob/471b701ffd53741e98e49fb551c4cafeeb8b690a/Dockerfile#L124"
+    "answer": "yes",
+    "note": "127.0.0.1; the Docker instructions also open the port on 127.0.0.1 only",
+    "evidence": "https://github.com/cbcoutinho/nextcloud-mcp-server/blob/471b701ffd53741e98e49fb551c4cafeeb8b690a/README.md#L60"
    },
    "login": {
     "answer": "partly",
@@ -2861,9 +2861,9 @@
     "note": "None found"
    },
    "network": {
-    "answer": "partly",
-    "note": "localhost in the program; the Docker image uses 0.0.0.0 for SSE",
-    "evidence": "https://github.com/crystaldba/postgres-mcp/blob/d5cce9ac5a61f39988cb2d231b09dd03ebfd1d65/README.md#L269"
+    "answer": "yes",
+    "note": "127.0.0.1; the Docker instructions also open the port on 127.0.0.1 only",
+    "evidence": "https://github.com/crystaldba/postgres-mcp/blob/d5cce9ac5a61f39988cb2d231b09dd03ebfd1d65/README.md#L264"
    },
    "login": {
     "answer": "no",
@@ -2959,9 +2959,9 @@
     "note": "None found"
    },
    "network": {
-    "answer": "partly",
-    "note": "The Docker image listens on 0.0.0.0; the README gives 127.0.0.1 as the program's default",
-    "evidence": "https://github.com/qdrant/mcp-server-qdrant/blob/8779c78bfd7d1ec1527e53d9802d625608188ed4/Dockerfile#L31"
+    "answer": "yes",
+    "note": "127.0.0.1; the Docker instructions also open the port on 127.0.0.1 only",
+    "evidence": "https://github.com/qdrant/mcp-server-qdrant/blob/8779c78bfd7d1ec1527e53d9802d625608188ed4/README.md#L135"
    },
    "login": {
     "answer": "no",
@@ -3095,9 +3095,9 @@
     "note": "None found"
    },
    "network": {
-    "answer": "partly",
-    "note": "127.0.0.1 in the program; the Docker image listens on 0.0.0.0",
-    "evidence": "https://github.com/jordanburke/reddit-mcp-server/blob/00b9225e0518ae83032e60603ab3658252c5427d/README.md#L383"
+    "answer": "yes",
+    "note": "127.0.0.1; the Docker instructions also open the port on 127.0.0.1 only",
+    "evidence": "https://github.com/jordanburke/reddit-mcp-server/blob/00b9225e0518ae83032e60603ab3658252c5427d/README.md#L461"
    },
    "login": {
     "answer": "yes",
@@ -3865,8 +3865,8 @@
    },
    "network": {
     "answer": "partly",
-    "note": "HTTP is off by default and uses 127.0.0.1; the supplied Docker setup listens on 0.0.0.0",
-    "evidence": "https://github.com/sirkirby/unifi-mcp/blob/f32dc3b1d8dca7103af52ebf84bbe51f3d1bf278/docker/docker-compose.yml#L15"
+    "note": "HTTP is off by default and uses 127.0.0.1, also in the supplied Docker Compose file; the separate home image opens port 8443 to your network",
+    "evidence": "https://github.com/sirkirby/unifi-mcp/blob/f32dc3b1d8dca7103af52ebf84bbe51f3d1bf278/apps/home/README.md#L8"
    },
    "login": {
     "answer": "no",
