@@ -7,6 +7,15 @@ if [ "$1" != --use ]; then
     *.deb) dpkg -i "$1" ;;
     *.rpm) rpm -i "$1" ;;
   esac
+  bad=$(find /opt/raivana /usr/bin/raivana ! -type l \( -perm -0002 -o -perm -0020 -o -perm -4000 -o ! -user 0 \))
+  [ -z "$bad" ] || { echo "someone other than root could change these:"; echo "$bad"; exit 1; }
+  bad=$(find /opt/raivana/bin -mindepth 1 ! -name python ! -name python3 ! -name python3.12)
+  [ -z "$bad" ] || { echo "only the interpreter belongs in bin:"; echo "$bad"; exit 1; }
+  case $1 in
+    *.deb) version=$(dpkg-query -W -f '${Version}' raivana) ;;
+    *.rpm) version=$(rpm -q --qf '%{VERSION}' raivana) ;;
+  esac
+  [ "$(raivana --version)" = "raivana, version $version" ] || { echo "the package says $version: $(raivana --version)"; exit 1; }
   HOME=$(mktemp -d); export HOME; chown 1000:1000 "$HOME"
   /opt/raivana/bin/python3 -I -c 'import os, sys
 os.setgroups([]); os.setgid(1000); os.setuid(1000)
@@ -15,7 +24,7 @@ os.execv("/bin/sh", ["sh", sys.argv[1], "--use"])' "$0"
     *.deb) dpkg -r raivana ;;
     *.rpm) rpm -e raivana ;;
   esac
-  [ ! -e /usr/bin/raivana ] && [ ! -e /opt/raivana ] || { echo "files left behind"; ls -R /opt/raivana | head; exit 1; }
+  [ ! -e /usr/bin/raivana ] && [ ! -e /opt/raivana ] || { echo "files left behind"; find /opt/raivana | head; exit 1; }
   echo "package test passed"
   exit 0
 fi

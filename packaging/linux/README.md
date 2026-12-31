@@ -10,7 +10,9 @@ sudo dnf install ./raivana-VERSION-1.x86_64.rpm   # Fedora, RHEL and compatible
 
 - **Updates:** they are files, not a repository, so `apt upgrade` and `dnf upgrade` don't update them. Install the new file.
 - **Security fixes:** the bundled Python and its OpenSSL don't get your system's security updates. They are fixed only when you
-  install a newer raivana package.
+  install a newer raivana package. The Python version follows `UV_VERSION` in the workflow, so raise that (and its checksums) to
+  pick up a new Python.
+- **Release candidates** get no packages: `dpkg` and `rpm` would treat `1.0.0rc1` as newer than `1.0.0`.
 - **`raivana guard install`** writes a hook that starts the packaged Python. Run `raivana guard uninstall` before you remove
   the package, or the hook points at a Python that is gone.
 - **`raivana guard install --scope project`** writes a shared hook that starts plain `python3`, so every machine needs one.

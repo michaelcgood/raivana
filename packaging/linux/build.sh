@@ -2,6 +2,7 @@
 # Build the .deb and .rpm for this machine's architecture from a raivana wheel: build.sh WHEEL OUT_DIR
 # Needs uv and nfpm. The dependencies come from uv.lock, with their hashes.
 set -euo pipefail
+umask 022
 wheel=$(realpath "$1"); mkdir -p "$2"; out=$(realpath "$2")
 cd "$(dirname "$0")/../.."
 VERSION=$(basename "$wheel" | cut -d- -f2)
@@ -15,7 +16,10 @@ uv pip install --quiet --python "$ROOT/bin/python3" --link-mode copy --require-h
 uv pip install --quiet --python "$ROOT/bin/python3" --link-mode copy --no-deps "$wheel"
 # not needed at run time
 rm -rf "$ROOT"/{include,share} "$ROOT"/lib/{tcl*,tk*,itcl*,thread*,pkgconfig} "$ROOT"/lib/python3.12/{test,idlelib,tkinter,turtledemo,ensurepip,lib2to3}
-rm -rf "$ROOT"/lib/python3.12/site-packages/pip* "$ROOT"/bin/{pip*,idle*,2to3*,pydoc*,raivana}
+rm -rf "$ROOT"/lib/python3.12/site-packages/pip*
+# only the interpreter stays in bin: installed scripts start the Python of this build's temporary folder, which anyone could
+# create on the machine that has the package
+find "$ROOT/bin" -mindepth 1 ! -name python ! -name python3 ! -name python3.12 -delete
 find "$ROOT" -name __pycache__ -prune -exec rm -rf {} +
 "$ROOT/bin/python3" -m compileall -q --invalidation-mode unchecked-hash -s "$ROOT" -p /opt/raivana "$ROOT/lib/python3.12"
 export VERSION ARCH ROOT

@@ -6,7 +6,7 @@ on:
   release:
     types: [published]
   pull_request:
-    paths: ["packaging/linux/**", ".github/workflows/linux-packages.yml"]
+    paths: ["packaging/linux/**", ".github/workflows/linux-packages.yml", uv.lock, pyproject.toml]
 
 permissions:
   contents: read
@@ -17,14 +17,23 @@ concurrency:
 
 env:
   NFPM_VERSION: 2.49.2
+  UV_VERSION: 0.14.0  # also decides which Python 3.12.x goes into the packages
 
 jobs:
   build:
+    # No packages for a release candidate: dpkg and rpm would sort 1.0.0rc1 above 1.0.0.
+    if: ${{ !contains(github.event.release.tag_name, 'rc') }}
     strategy:
       matrix:
         include:
-          - {runner: ubuntu-latest, nfpm: x86_64, sha256: 494554fc9105c0bcea5c5e8e6cb9b4ac155ff5b22f27501c9e9e8d8803ca1c15}
-          - {runner: ubuntu-24.04-arm, nfpm: arm64, sha256: c8fbda66464c76d0dff238ac6edbca5d818c14b333a10611f7dd9a492b7cefde}
+          - runner: ubuntu-latest
+            nfpm: x86_64
+            nfpm_sha256: 494554fc9105c0bcea5c5e8e6cb9b4ac155ff5b22f27501c9e9e8d8803ca1c15
+            uv_sha256: 5ef099434875a9c9178db4c6d058b829f9b0619aaf9258ee38dec848acc216b9
+          - runner: ubuntu-24.04-arm
+            nfpm: arm64
+            nfpm_sha256: c8fbda66464c76d0dff238ac6edbca5d818c14b333a10611f7dd9a492b7cefde
+            uv_sha256: 8c02faed8eca1fba99194a9ee56c4795ff78d894bb28559cc2898257d7a88fef
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 60  # a release waits here until its PyPI upload is approved
     permissions:
@@ -35,9 +44,12 @@ jobs:
         with:
           persist-credentials: false
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951  # v10.4.2
+        with:
+          version: ${{ env.UV_VERSION }}
+          checksum: ${{ matrix.uv_sha256 }}
       - name: Install nfpm
         env:
-          SHA256: ${{ matrix.sha256 }}
+          SHA256: ${{ matrix.nfpm_sha256 }}
           FILE: nfpm_${{ env.NFPM_VERSION }}_Linux_${{ matrix.nfpm }}.tar.gz
         run: |
           curl -fsSLO "https://github.com/goreleaser/nfpm/releases/download/v${NFPM_VERSION}/${FILE}"
