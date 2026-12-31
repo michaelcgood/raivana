@@ -1,11 +1,26 @@
 #!/bin/sh
-# Install a built package on a clean system and use it: test.sh PACKAGE (run as root in a fresh container)
+# Install a built package on a clean system and use it: test.sh PACKAGE (run as root in a fresh container).
+# Root installs and removes it; an ordinary user uses it, so a file only root can read fails the test.
 set -eu
-case $1 in
-  *.deb) dpkg -i "$1" ;;
-  *.rpm) rpm -i "$1" ;;
-esac
-export HOME="$(mktemp -d)"
+if [ "$1" != --use ]; then
+  case $1 in
+    *.deb) dpkg -i "$1" ;;
+    *.rpm) rpm -i "$1" ;;
+  esac
+  HOME=$(mktemp -d); export HOME; chown 1000:1000 "$HOME"
+  /opt/raivana/bin/python3 -I -c 'import os, sys
+os.setgroups([]); os.setgid(1000); os.setuid(1000)
+os.execv("/bin/sh", ["sh", sys.argv[1], "--use"])' "$0"
+  case $1 in
+    *.deb) dpkg -r raivana ;;
+    *.rpm) rpm -e raivana ;;
+  esac
+  [ ! -e /usr/bin/raivana ] && [ ! -e /opt/raivana ] || { echo "files left behind"; ls -R /opt/raivana | head; exit 1; }
+  echo "package test passed"
+  exit 0
+fi
+
+[ "$(id -u)" = 1000 ] || { echo "the use part must not run as root"; exit 1; }
 cd "$HOME"
 raivana --version
 mkdir project && cat > project/.mcp.json <<'J'
@@ -33,10 +48,3 @@ second=$(call mcp__github__create_issue '{"owner": "o", "repo": "public", "title
 echo "first: $first"; echo "second: $second"
 case $first in *Blocked*|*exit*) echo "the first call was refused"; exit 1 ;; esac
 case $second in *"Blocked by raivana"*"exit 2"*) ;; *) echo "the guard did not refuse the second call"; exit 1 ;; esac
-
-case $1 in
-  *.deb) dpkg -r raivana ;;
-  *.rpm) rpm -e raivana ;;
-esac
-[ ! -e /usr/bin/raivana ] && [ ! -e /opt/raivana ] || { echo "files left behind"; ls -R /opt/raivana | head; exit 1; }
-echo "package test passed"

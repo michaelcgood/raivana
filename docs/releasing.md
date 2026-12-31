@@ -43,6 +43,17 @@ After the release is on PyPI: bump the MegaLinter plugin's pin and regenerate it
 `gemini extensions install <repo>` installs the latest GitHub release, so publish the GitHub release
 (`gh release create vX.Y.Z --notes-file <changelog section>`) right after the tag.
 
+## Linux packages
+
+`.github/workflows/linux-packages.yml` runs when a GitHub release is published. It builds the packages from the wheel on PyPI and
+attaches them. Check that the release has all four, two `.deb` and two `.rpm`:
+
+```bash
+gh release view vX.Y.Z --json assets --jq '.assets[].name' | grep -E '\.(deb|rpm)$'
+```
+
+If some are missing, open that workflow's run for the release and re-run the failed jobs.
+
 ## After the first release
 
 `uvx raivana scan` works for anyone with uv installed: uv downloads the wheel into a cached environment and runs it.
