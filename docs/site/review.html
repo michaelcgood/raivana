@@ -1,5 +1,10 @@
 <p><strong>For security and platform teams whose developers or products connect AI agents to company data.</strong></p>
-<h2>What it answers</h2>
+<h2 id="ask">Start with a free 15-minute readout</h2>
+<p>Run <code>uvx raivana scan</code>, or bring your questions. We go through what your agents can reach together: what is real, what is noise and what to change first. It costs nothing, and you keep the findings either way.</p>
+<p><a id="ask-link" style="display:inline-block;padding:12px 20px;border-radius:8px;background:var(--ink);color:var(--bg);font-weight:600;text-decoration:none" href="mailto:hello@raivana.dev?subject=Raivana%20readout%20%28review%20page%29&amp;body=Which%20AI%20agents%20or%20coding%20tools%20do%20you%20use%3F%0A%0AAbout%20how%20many%20people%20use%20them%3F%0A%0AWhat%20would%20you%20like%20to%20find%20out%3F%0A%0AHow%20did%20you%20find%20us%3F%20%28optional%29%0A">Ask for a free readout</a></p>
+<p>The button opens an email with four short questions. You can also write to <strong>hello@raivana.dev</strong>. Please leave out passwords and keys.</p>
+<h2>If you want a full review</h2>
+<p>The Agent Access Review is paid, at a fixed price we agree on first. It answers:</p>
 <ul>
 <li>Which MCP servers and agents are in use, and what can each one read, change or send?</li>
 <li>Which combinations are risky, such as one agent that reads private data, takes in text from strangers and can send data out?</li>
@@ -14,7 +19,7 @@
 <li>A call to go through the results, and one recheck after you make changes</li>
 </ul>
 <h2>How it works</h2>
-<p>We agree on the scope and a fixed price first. You share configurations with passwords and keys removed. We read the settings and the server code, and test only what you approve in writing.</p>
+<p>We agree on the scope first. You share configurations with passwords and keys removed. We read the settings and the server code, and test only what you approve in writing.</p>
 <p>It is not a penetration test, a compliance certificate or a guarantee that a system is secure.</p>
 <h2 id="independence">What paying does not change</h2>
 <ul>
@@ -23,6 +28,15 @@
 <li>Your name, setup and report stay private unless you agree in writing.</li>
 <li>If we find a vulnerability in someone else&rsquo;s server, we report it to them privately and do not name you.</li>
 </ul>
-<h2>Ask about a review</h2>
-<p>Reviews are done by Michael Good, one of Raivana&rsquo;s two makers, through <a href="https://vectoraccessgroup.com">Vector Access Group</a>. <a href="https://vectoraccessgroup.com/#contact">Use the contact form there</a> and mention the Agent Access Review.</p>
+<h2>Who does it</h2>
+<p>Reviews are done by Michael Good, one of Raivana&rsquo;s two makers. To ask about one, <a href="#ask">start with the free readout</a>. You can also write to us about rolling Raivana out, or connecting it to SailPoint, Entra ID, Okta or AWS IAM.</p>
 <p>You may not need us. <code>uvx raivana scan</code> finds risky combinations on your own machine, free and without an account.</p>
+<script>
+// Links here end in #from-check, #from-readme and so on. Only the email subject changes.
+const from = ["check", "guide", "home", "issues", "policies", "pypi", "readme"].find((name) => location.hash === "#from-" + name);
+if (from) {
+  const link = document.getElementById("ask-link");
+  link.href = link.href.replace("review%20page", from);
+  document.getElementById("ask").scrollIntoView();
+}
+</script>

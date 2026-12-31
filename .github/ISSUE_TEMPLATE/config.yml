@@ -1,8 +1,8 @@
 blank_issues_enabled: true
 contact_links:
-  - name: Enterprise implementation (SailPoint, Entra ID, Okta, AWS IAM)
-    url: https://vectoraccessgroup.com
-    about: Connectors, compliance packs and supported deployments from the inventors at Vector Access Group.
+  - name: Using agents across a team? Ask for a free 15-minute readout
+    url: https://raivana.dev/review/#from-issues
+    about: We go through what your agents can reach together, and what to change first.
   - name: Security vulnerability
     url: https://github.com/michaelcgood/raivana/security/advisories/new
     about: Please report vulnerabilities privately (GitHub's private reporting form; see SECURITY.md for email).

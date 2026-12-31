@@ -141,7 +141,7 @@ can't handle go to Claude.
 | Port 8000 already in use | `raivana serve --port 8080` |
 
 > Need Raivana connected to SailPoint, Entra ID, Okta or AWS IAM? See
-> [Vector Access Group](https://vectoraccessgroup.com).
+> [raivana.dev/review](https://raivana.dev/review/#from-guide).
 
 ## Audit reports
 
