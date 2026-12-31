@@ -402,10 +402,10 @@ of December 2026. If something here is wrong, please open an issue.
 
 Rolling out coding agents across a team? We are working with a small number
 of platform and AppSec teams as design partners. Run `uvx raivana scan`
-against your team's configs, then book a 15-minute readout: we walk the
+against your team's configs, then ask for a free 15-minute readout: we walk the
 findings together — what is noise, what is real, and what you would want
 governed centrally. The findings are yours either way.
-[Book a readout](mailto:michael@vectoraccessgroup.com?subject=Raivana%20design-partner%20readout) · Commercial support: [Vector Access Group](https://vectoraccessgroup.com)
+[Ask for a free readout](https://raivana.dev/review/#from-readme)
 
 If raivana found a chain in your setup, a star helps other developers find
 it before their agent does.
@@ -421,5 +421,5 @@ Apache License 2.0. See [LICENSE](LICENSE).
 
 The policy compiler implements US patent 10,606,957 B1, held by raivana's authors, Michael Good and Benjamin
 Coffinberger. [PATENTS.md](PATENTS.md) explains how it relates to the Apache-2.0 patent grant. "Raivana" is a
-trademark of its authors ([TRADEMARKS.md](TRADEMARKS.md)). Commercial support is available from
-[Vector Access Group](https://vectoraccessgroup.com).
+trademark of its authors ([TRADEMARKS.md](TRADEMARKS.md)). For help with a rollout, see
+[raivana.dev/review](https://raivana.dev/review/#from-readme).

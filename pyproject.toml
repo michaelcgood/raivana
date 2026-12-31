@@ -72,7 +72,7 @@ Changelog = "https://github.com/michaelcgood/raivana/blob/main/CHANGELOG.md"
 Issues = "https://github.com/michaelcgood/raivana/issues"
 Source = "https://github.com/michaelcgood/raivana"
 Patent = "https://patents.google.com/patent/US10606957B1/en"
-"Commercial support" = "https://vectoraccessgroup.com"
+"Commercial support" = "https://raivana.dev/review/#from-pypi"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/raivana"]

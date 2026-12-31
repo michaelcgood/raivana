@@ -1144,9 +1144,8 @@ uvx raivana demo-audit       # the sample audit report</pre>
 <a href="{REPO_URL}/blob/main/docs/guide.md">Full guide</a> ·
 <a href="{REPO_URL}/tree/main/examples/mcp_trifecta_demo">Trifecta demo source</a></p>
 </main>
-<footer>Raivana is open source under the Apache License 2.0. Separately,
-<a href="https://vectoraccessgroup.com">Vector Access Group</a> offers commercial NHI and AI agent access audits,
-Cedar/OPA rollouts and remediation sprints.</footer>
+<footer>Raivana is open source under the Apache License 2.0. Using agents across a team?
+<a href="review/index.html#from-policies">Ask for a free 15-minute readout</a>.</footer>
 </body>
 </html>
 """
