@@ -398,3 +398,21 @@ def test_an_engine_that_refuses_only_a_later_reading_refuses_the_call(together, 
     assert call(point) == (True, True, False)  # the built-in engine permits both readings
     point.engine = Stub()
     assert call(point) == (False, False, False)
+
+
+def test_the_engine_is_not_asked_about_every_reading_when_one_is_already_refused():
+    """With hundreds of servers and a long URI that took longer than a client waits."""
+    class Stub:
+        name = "stub"
+
+        def decide(self, request):
+            return "NotApplicable", []
+
+        def decide_all(self, requests):
+            raise AssertionError(f"asked about {len(requests)} readings")
+
+    point = pdp({"servers": {CRM: {"tools": {"lookup": PRIVATE}}}}, "AI agents may read documents.\n")
+    point.engine = Stub()
+    result = point.evaluation({"subject": {"type": "user", "id": "dana"}, "action": {"name": "tools/call"},
+                               "resource": {"type": "tool", "id": "lookup"}})
+    assert (result["decision"], result["context"]["reason"]) == (False, "no_matching_permit")
