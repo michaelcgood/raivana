@@ -265,8 +265,8 @@ def test_the_paid_review_is_public_and_never_touches_the_database(site):
     out, _ = site
     page = (out / "review" / "index.html").read_text(encoding="utf-8")
     assert "{{" not in page and "Nobody can pay to be listed" in page
-    assert re.findall(r'href="([^"]+)">Use the contact form', page) == ["https://vectoraccessgroup.com/#contact"]
-    assert "mailto:" not in page
+    assert re.findall(r'href="(mailto:[^"?]+)', page) == ["mailto:hello@raivana.dev"]
+    assert "vectoraccessgroup" not in page
     assert 'href="review/index.html"' in (out / "index.html").read_text(encoding="utf-8")
     assert "https://example.test/raivana/review/" in (out / "sitemap.xml").read_text(encoding="utf-8")
     pages = list((out / "access").glob("*.html"))
