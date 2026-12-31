@@ -8,13 +8,13 @@
     "source": "github"
   },
   "websiteUrl": "https://raivana.dev/check/",
-  "version": "0.3.21",
+  "version": "0.3.22",
   "packages": [
     {
       "registryType": "pypi",
       "registryBaseUrl": "https://pypi.org",
       "identifier": "raivana",
-      "version": "0.3.21",
+      "version": "0.3.22",
       "runtimeHint": "uvx",
       "runtimeArguments": [
         {

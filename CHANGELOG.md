@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.3.22 - 2026-12-31
 
 - **`serve-authzen` can tell servers apart.** Two servers that offered a tool with the same name got the same decision and the same
   session flags. A catalog can now list each server's `tools`, `resources` and `prompts` under `servers`. A request that names no
@@ -13,6 +13,9 @@
   characters or has anything but printable ASCII.
 - **`raivana guard log --summary`** counts the last 7 days (or `--days N`): sessions, calls and refusals, with no tool, file or
   session names. Nothing is sent. `raivana guard install` now ends with a link to the form for telling us you use Raivana.
+- **`raivana guard install` and `guard status` say when a hook needs `python3` and there is none**, or only one in a virtual
+  environment. A hook installed with `--scope project` starts plain `python3`. Without one it doesn't run, and some clients then
+  run the tool. This doesn't check that the `python3` it finds works or is recent enough.
 
 ## 0.3.21 - 2026-12-30
 
