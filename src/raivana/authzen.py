@@ -55,6 +55,7 @@ from typing import Any
 from urllib.parse import urlparse
 
 from ._local_http import addressed_here, listens_locally
+from ._url import CONTROL, url_host
 from .analysis import evaluate
 from .ir import CombiningAlgorithm, Effect, Policy
 
@@ -231,11 +232,11 @@ class Catalog:
 
     def destination(self, url: str) -> str:
         # What urlparse takes for the host, if there is one. Older Pythons take minutes over some long ones.
-        host = re.match(r"[^/?#]*//([^/?#]*)", re.sub(r"[\t\r\n]", "", url))
+        host = re.match(r"[^/?#]*//([^/?#]*)", CONTROL.sub("", url))
         if host and len(host[1]) > 1024 and not host[1].isascii():
             raise RequestError("the host in the destination URL is too long")
         try:
-            name = (urlparse(url).hostname or "").lower()
+            name = url_host(url)
         except ValueError:  # a client may still send data somewhere with it, inside or outside
             raise RequestError("the host in the destination URL is unclear") from None
         return "internal" if any(name == d or name.endswith("." + d) for d in self.internal_domains) else "external"

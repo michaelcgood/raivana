@@ -31,7 +31,8 @@ from dataclasses import asdict, dataclass, field
 from importlib import resources
 from pathlib import Path
 from typing import Any
-from urllib.parse import urlparse
+
+from ._url import url_host
 
 DATA = resources.files("raivana") / "data" / "guard"
 DEFAULT_INTERNAL_DOMAINS = ("quillfeather.internal", "localhost", "127.0.0.1")
@@ -126,7 +127,7 @@ class Guard:
 
     # ------------------------------------------------------------------ request building
     def destination(self, url: str) -> str:
-        host = (urlparse(url).hostname or "").lower()
+        host = url_host(url)
         return "internal" if any(host == d or host.endswith("." + d) for d in self.internal_domains) else "external"
 
     def request_for(self, call: ToolCall, session: Session,
@@ -171,7 +172,12 @@ class Guard:
     def check(self, call: ToolCall, session: Session, profile: ToolProfile | None = None) -> GuardDecision:
         from .analysis import evaluate
 
-        req = self.request_for(call, session, profile)
+        try:
+            req = self.request_for(call, session, profile)
+        except ValueError as e:
+            d = GuardDecision(call.tool, False, "Deny", [], [], {}, {}, f"refused: {e}")
+            self._log(d)
+            return d
         if req is None:
             d = GuardDecision(call.tool, False, "Deny", [], [], {}, {},
                               f"tool '{call.tool}' has no profile: unknown tools are denied")

@@ -2,6 +2,22 @@
 
 ## Unreleased
 
+- **The Claude plugin's `/raivana:scan` and `/raivana:sync` need `raivana` installed.** They no longer download it with `uvx`. The
+  hook still needs only `python3`. The plugin's README has the install and upgrade commands.
+
+## 0.3.23 - 2026-12-31
+
+- **Security: a URL whose host is unclear is refused.** `https://evil.example\@localhost/` counted as internal, because Python reads the
+  host as `localhost`, while browsers and urllib3 connect to `evil.example`. An IPv6 address with a zone that ends in an
+  internal name, such as `http://[2001:db8::1%25x.localhost]/`, counted as internal too. So an agent that held private data and had
+  read untrusted input could send the data out under the bundled policies. This affects `serve-authzen`, the framework
+  integrations and `Guard` when the policy or catalog has internal domains; `Guard` has some by default. The hooks that
+  `raivana guard install` sets up and the Claude Code plugin don't read destinations and are not affected. `serve-authzen` answers such a
+  request with HTTP 400, as it does for other unclear hosts. A few malformed external URLs, such as one with two `@` or a
+  space in the host, are now refused as well.
+
+## 0.3.22 - 2026-12-31
+
 - **`serve-authzen` can tell servers apart.** Two servers that offered a tool with the same name got the same decision and the same
   session flags. A catalog can now list each server's `tools`, `resources` and `prompts` under `servers`. A request that names no
   listed server is permitted only if the policy permits what each of them does with that name.
@@ -13,6 +29,9 @@
   characters or has anything but printable ASCII.
 - **`raivana guard log --summary`** counts the last 7 days (or `--days N`): sessions, calls and refusals, with no tool, file or
   session names. Nothing is sent. `raivana guard install` now ends with a link to the form for telling us you use Raivana.
+- **`raivana guard install` and `guard status` say when a hook needs `python3` and there is none**, or only one in a virtual
+  environment. A hook installed with `--scope project` starts plain `python3`. Without one it doesn't run, and some clients then
+  run the tool. This doesn't check that the `python3` it finds works or is recent enough.
 
 ## 0.3.21 - 2026-12-30
 
