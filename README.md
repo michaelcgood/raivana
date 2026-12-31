@@ -29,8 +29,9 @@ calls always get the same answer. It can also write Cedar and Rego policies for 
 
 <p align="center"><img src="https://raw.githubusercontent.com/michaelcgood/raivana/main/docs/assets/raivana-demo.gif" alt="uvx raivana scan finds a trifecta; the exported hook allows, allows, denies" width="860"></p>
 
-[Watch a 5-minute demo](https://youtu.be/E3xUihEazH8): an agent reads customer records, then a web page with hidden
-instructions, and Cedar denies the call that would send the records out. The tools are fake; the Cedar engine is real.
+[Watch a 5-minute demo](https://youtu.be/E3xUihEazH8): a scripted agent reads customer records, then a web page with
+hidden instructions, and Cedar denies the call that would send the records out. The agent and the tools are fake; the
+Cedar engine is real.
 
 ## Getting started
 
