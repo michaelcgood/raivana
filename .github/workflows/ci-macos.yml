@@ -33,7 +33,7 @@ jobs:
         env:
           # macOS runners ship Chrome: the demo-audit PDF tests must run, not skip.
           RAIVANA_REQUIRE_PDF: "1"
-        run: pytest
+        run: pytest -n auto --dist worksteal -rs
       - name: Verification gates (fail the build on any Cedar/OPA mismatch)
         run: |
           for e in hospital bank cloud; do raivana verify examples/$e/$e.raivana.json; done
