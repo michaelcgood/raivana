@@ -1,0 +1,29 @@
+name: Nix (macOS)
+
+# Kept out of nix.yml: GitHub's macOS runners are capacity-constrained and can cancel a job before it starts,
+# which would turn the Nix workflow red without any code problem. A pull request can be checked with:
+# gh workflow run nix-macos.yml --ref <branch>
+on:
+  push:
+    branches: [main]
+    paths: ["flake.nix", "flake.lock", "pyproject.toml", "README.md", "LICENSE", "NOTICE", "PATENTS.md", "src/**", ".github/workflows/nix-macos.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nix-macos-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  flake-macos:
+    runs-on: macos-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: cachix/install-nix-action@f0447bf06aa65bf41cbcb8dc59be1676534b620c  # v32.1.1
+      - name: Build and check the flake
+        run: nix flake check --print-build-logs "path:$PWD"
