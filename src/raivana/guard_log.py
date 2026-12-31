@@ -73,7 +73,7 @@ def plain(text: Any) -> str:
 def when(ts: str) -> str:
     try:
         return datetime.datetime.fromisoformat(ts).astimezone().strftime("%Y-%m-%d %H:%M")
-    except ValueError:
+    except (ValueError, OverflowError):
         return plain(ts)
 
 
@@ -91,4 +91,47 @@ def lines_for(entry: dict[str, Any]) -> list[str]:
                 more = f" and {len(names) - 3} more" if len(names) > 3 else ""
                 out.append(f"    {what} from " + (", ".join(plain(n) for n in names[:3]) + more if names else
                                                   "a call that is no longer in the log"))
+    return out
+
+
+def summary(entries: list[dict[str, Any]], days: int, now: datetime.datetime) -> dict[str, Any]:
+    """Counts for the last `days` calendar days here, today included. Safe to share: no tool, server, file or session
+    names, and no other text from the log."""
+    today = now.astimezone().date()
+    start = today - datetime.timedelta(days=days - 1)
+    dated = []
+    for entry in entries:
+        try:
+            at = datetime.datetime.fromisoformat(entry.get("ts", ""))
+            day = (at if at.tzinfo else at.replace(tzinfo=datetime.timezone.utc)).astimezone().date()
+        except (ValueError, OverflowError):
+            continue
+        if day <= today:  # a later one comes from a clock that was wrong
+            dated.append((day, entry))
+    calls = [(day, e) for day, e in dated if day >= start and e.get("decision") in ("allow", "deny")]
+    refused = [e.get("rule") for _, e in calls if e["decision"] == "deny"]
+    first = min((day for day, _ in dated), default=None)
+    return {
+        "days": days,
+        "log_starts": first.isoformat() if first and first > start else None,
+        "active_days": len({day for day, _ in calls}),
+        "sessions": len({e.get("session") for _, e in calls}),
+        "calls": len(calls),
+        "refused": len(refused),
+        "refused_send": refused.count("no-egress-after-private-and-untrusted"),
+        "refused_strict": refused.count("strict-unlabeled-server"),
+    }
+
+
+def summary_lines(s: dict[str, Any]) -> list[str]:
+    out = [f"Raivana guard, last {s['days']} day{'' if s['days'] == 1 else 's'}"
+           + (f" (the log starts {s['log_starts']})" if s["log_starts"] else ""),
+           f"  days with activity  {s['active_days']}",
+           f"  sessions            {s['sessions']}",
+           f"  calls counted       {s['calls']}",
+           f"  refused             {s['refused']}"]
+    if s["refused_send"]:
+        out.append(f"    could send data out after private data and untrusted input: {s['refused_send']}")
+    if s["refused_strict"]:
+        out.append(f"    strict mode, nothing says what the server can do: {s['refused_strict']}")
     return out

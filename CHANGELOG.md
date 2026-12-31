@@ -11,6 +11,8 @@
   differs from the resource's server, is an error (HTTP 400).
 - **`serve-authzen` returns an `X-Request-ID` that contains spaces**, as AuthZEN 1.0 asks. It still leaves out one that is over 200
   characters or has anything but printable ASCII.
+- **`raivana guard log --summary`** counts the last 7 days (or `--days N`): sessions, calls and refusals, with no tool, file or
+  session names. Nothing is sent. `raivana guard install` now ends with a link to the form for telling us you use Raivana.
 
 ## 0.3.21 - 2026-12-30
 

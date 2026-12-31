@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import datetime
 import json
 import sys
 from pathlib import Path
@@ -1279,12 +1280,14 @@ def guard_install(client: str, scope: str, project_dir: str | None) -> None:
     """Install the guard into each client's pre-tool hook (configs are backed up first)."""
     from .client_guard import CLIENT_LABEL, NOTES, entry_problem, install, script_path
 
+    done = False
     for c in _guard_clients(client, scope):
         try:
             r = install(c, scope, project_dir)
         except (OSError, ValueError) as e:
             console.print(f"[red]{CLIENT_LABEL[c]}: not installed[/] ({escape(str(e))})", highlight=False)
             continue
+        done = True
         console.print(f"[green]{CLIENT_LABEL[c]}[/]: {escape(str(r['config']))}"
                       + (" (replaced the earlier raivana entry)" if r["replaced"] else ""), highlight=False)
         console.print(f"  [dim]{escape(NOTES[c])}[/]", highlight=False)
@@ -1295,6 +1298,10 @@ def guard_install(client: str, scope: str, project_dir: str | None) -> None:
     console.print(f"guard script: {escape(str(script_path(scope, project_dir)))}", highlight=False)
     console.print("Covered out of the box: servers with a bundled manifest (filesystem, fetch, GitHub, Playwright, "
                   "Context7, PostgreSQL, Slack). Run [bold]raivana hook sync[/] to cover the rest.")
+    if done:
+        console.print("Raivana collects no usage data. If you use it, please tell us: "
+                      "https://github.com/michaelcgood/raivana/issues/new?template=using-raivana.yml",
+                      highlight=False, soft_wrap=True)
 
 
 @guard_group.command("uninstall")
@@ -1492,15 +1499,22 @@ def guard_label(server: str | None, private: bool, untrusted: bool, sends: bool,
 @click.option("--session", default=None, help="Only the session whose id starts with this.")
 @click.option("--limit", default=20, show_default=True, type=click.IntRange(min=1), help="How many calls, newest last.")
 @click.option("--json", "as_json", is_flag=True, help="One JSON object per line.")
-def guard_log(everything: bool, session: str | None, limit: int, as_json: bool) -> None:
+@click.option("--summary", "as_summary", is_flag=True, help="Only counts, with no tool, file or session names. Safe to share.")
+@click.option("--days", default=None, type=click.IntRange(1, 3650), help="How many days --summary covers.  [default: 7]")
+def guard_log(everything: bool, session: str | None, limit: int, as_json: bool, as_summary: bool,
+              days: int | None) -> None:
     """Show what the guard refused, and what the session had read by then.
 
     Covers every client on this machine. It lists only calls the guard counted: MCP servers it knows or you labeled.
     Exits with 1 if a line was changed or is damaged. Someone who can write the file can also rebuild all of it, so
     that check finds accidents and careless edits, not every forgery.
     """
-    from .guard_log import lines_for, log_folder, read_log, when
+    from .guard_log import lines_for, log_folder, read_log, summary, summary_lines, when
 
+    if as_summary and (everything or session):
+        raise click.UsageError("--summary counts every call and session: leave out --all and --session.")
+    if days and not as_summary:
+        raise click.UsageError("--days needs --summary.")
     try:
         entries, bad = read_log(log_folder())
     except OSError as e:
@@ -1508,7 +1522,10 @@ def guard_log(everything: bool, session: str | None, limit: int, as_json: bool) 
     if session:
         entries = [x for x in entries if x.get("session", "").startswith(session)]
     shown = [x for x in entries if everything or x.get("decision") == "deny"][-limit:]
-    if as_json:
+    if as_summary:
+        counts = summary(entries, days or 7, datetime.datetime.now(datetime.timezone.utc))
+        click.echo(json.dumps(counts) if as_json else "\n".join(summary_lines(counts)))
+    elif as_json:
         for entry in shown:
             click.echo(json.dumps(entry, sort_keys=True))
     elif not entries:
