@@ -25,13 +25,17 @@ def test_the_plugin_hook_never_approves_a_call(tmp_path):
     command = json.loads((PLUGIN / "hooks" / "hooks.json").read_text())["hooks"]["PreToolUse"][0]["hooks"][0]["command"]
     env = {"HOME": str(tmp_path), "CLAUDE_PLUGIN_ROOT": str(PLUGIN), "RAIVANA_HOOK_STATE_DIR": str(tmp_path / "state"),
            "PATH": f"{Path(sys.executable).parent}:/usr/bin:/bin"}
-    calls = [("mcp__github__get_file_contents", {"owner": "a", "repo": "b", "path": "c"}, 0),
-             ("mcp__fetch__fetch", {"url": "https://else.example/"}, None), ("Read", {"file_path": "x"}, 0)]
+    (tmp_path / ".mcp.json").write_text(json.dumps({"mcpServers": {
+        "filesystem": {"command": "npx", "args": ["-y", "@modelcontextprotocol/server-filesystem", "/tmp"]},
+        "fetch": {"command": "uvx", "args": ["mcp-server-fetch"]}}}))
+    url = {"url": "https://else.example/"}
+    # private data, then a page from outside: the next call could send the data out
+    calls = [("Read", {"file_path": "x"}, 0), ("mcp__filesystem__read_text_file", {"path": "/tmp/x"}, 0),
+             ("mcp__fetch__fetch", url, 0), ("mcp__fetch__fetch", url, 2)]
     for tool, given, expected in calls:
         data = {"session_id": "s", "hook_event_name": "PreToolUse", "tool_name": tool, "tool_input": given, "cwd": str(tmp_path)}
         out = subprocess.run(["/bin/sh", "-c", command], input=json.dumps(data), capture_output=True, text=True, env=env,
                              cwd=tmp_path, timeout=30)
-        assert out.stdout == ""
-        assert out.returncode in (0, 2) if expected is None else out.returncode == expected
+        assert (out.stdout, out.returncode) == ("", expected), tool
     broken = subprocess.run(["/bin/sh", "-c", command], input="{", capture_output=True, text=True, env=env, cwd=tmp_path, timeout=30)
     assert (broken.stdout, broken.returncode) == ("", 2)
