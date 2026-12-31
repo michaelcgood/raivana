@@ -1,0 +1,17 @@
+#!/bin/sh
+# First on the PATH that safe-path.sh makes. Starts the next python3 there, and blocks the tool call (exit code 2) if it can't run the
+# guard: Gemini CLI lets the call through on any other error.
+unset DEVELOPER_DIR  # Apple's python3 starts what it finds there
+code=127
+case $PATH in
+  *:?*)
+    if [ -z "$RAIVANA_STARTING" ]; then  # never itself again, whatever PATH holds
+      PATH=${PATH#*:}
+      export PATH RAIVANA_STARTING=1
+      python3 "$@"
+      code=$?
+    fi ;;
+esac
+case $code in 0|2) exit $code ;; esac
+echo "raivana: no python3 outside the project could run the guard (exit code $code), so the call is blocked. Install Python 3.9 or later. A project with more than 150 worktrees is not searched either." >&2
+exit 2

@@ -63,6 +63,7 @@ EXCEPT_PHRASES = [
     "with the exception of", "except for", "except", "other than", "but not", "excluding",
     "apart from", "save for", "not including",
 ]
+MODAL_KINDS = ("DENY", "PERMIT", "REQUIRE", "PERMIT_ANY", "ONLY_ANY")
 ONLY_WORDS = {"only", "solely", "exclusively"}
 COMMON_ACTIONS = ("read", "write", "create", "delete", "approve", "share", "export")
 _CLAUSE_SPLIT = re.compile(
@@ -109,6 +110,16 @@ FILLER = {"use", "using", "be", "they", "them", "their", "any", "all", "ones", "
           "ever", "both", "either", "each", "every", "such", "related", "relevant", "certain",
           "specific", "given", "particular", "anything", "something", "everything", "request",
           "requests", "connected", "logged", "signed", "authenticated", "present"}
+
+# Words that can be left out of a rule without making it say something else. Not FILLER: "authenticated" or "certain" is a limit.
+HARMLESS = {"a", "an", "the", "any", "all", "every", "each", "and", "or", "both", "either", "to", "of", "be", "is", "are", "also",
+            "then", "always", "data", "information", "record", "records", "it", "they", "them", "that", "which", "who",
+            "has", "have", "contains", "contain", "holds", "hold", "if", "when", "whenever", "while", "destination",
+            "destinations", "ever", "freely", "please", "note", "there", "ones", "system", "systems", "anything", "everything"}
+# Words that only link to the next one, which is judged on its own. Not "outside", "before" or "below": they change its meaning.
+LINKING = {"in", "on", "from", "by", "with", "via", "using", "for", "about", "through", "during", "within", "at", "as"}
+RELATIVE = {"that", "which", "who", "is", "are", "has", "have", "contain", "contains", "hold", "holds"}
+NEGATION_WORDS = {"not", "no", "do", "does"}  # _negations() applies them or refuses the sentence
 
 
 def _phrases(lst: list[str]) -> list[tuple[str, ...]]:
@@ -285,6 +296,8 @@ class SentenceAnalysis:
     meta: str | None = None
     # An "unless"/"except" marker whose clause yielded no understood conditions (see analyze()).
     dropped_clause: str | None = None
+    # Words that no part of the rule stands for: (word, whether the rule can permit more than the sentence without it).
+    ignored: list[tuple[str, bool]] = field(default_factory=list)
 
     def confidence(self, cand: Candidate) -> float:
         if self.dropped_clause:
@@ -471,8 +484,7 @@ class RulesEngine:
             i += 1
 
         # Only the first modal marker is the rule's modality; demote later ones.
-        modal_kinds = ("DENY", "PERMIT", "REQUIRE", "PERMIT_ANY", "ONLY_ANY")
-        modal = next((m for m in an.markers if m.kind in modal_kinds), None)
+        modal = next((m for m in an.markers if m.kind in MODAL_KINDS), None)
         if modal is None:
             an.is_rule = False
             an.notes.append("No modal verb (can/may/must/cannot...) found: not an access rule.")
@@ -681,6 +693,7 @@ class RulesEngine:
             an.dropped_clause = tokens[lead].text
             an.notes.append(f"Could not understand the '{tokens[lead].text} ...' clause. Not translated: a rule "
                             "without it would apply when the sentence says it should not.")
+        an.ignored = self._ignored(an, tokens, lowers, consumed, region, polarity)
         an.signature = sig
         an.groups = groups
         an.actions = actions
@@ -703,6 +716,151 @@ class RulesEngine:
         return rules
 
     # ---------------------------------------------------------------- helpers
+    @staticmethod
+    def _ignored(an: SentenceAnalysis, tokens: list[nlp.Token], lowers: list[str], consumed: list[bool], region: list[str],
+                 polarity: str) -> list[tuple[str, bool]]:
+        """The words that no part of the rule stands for.
+
+        Without one, a permission is broader than the sentence. A denial is stricter, unless the word was part of an
+        exception ("unless a manager in Germany approves") or of a list ("agents and interns must not ...").
+        """
+        modal = next(m for m in an.markers if m.kind in MODAL_KINDS)
+
+        def in_if(start: int) -> int | None:
+            """Where the "if" is that this word belongs to, if there is one."""
+            return next((j for j in range(start - 1, modal.end - 1, -1) if lowers[j] in IF_LEADS), None)
+
+        used = [c or t.text.startswith("__") for c, t in zip(consumed, tokens, strict=True)]
+        for e in an.entities:
+            whose = e.kind == "qualifier" and lowers[e.start - 1] == "of" and lowers[e.start] in ("patients", "customers")
+            if (e.kind in ("qualifier", "attribute") and not whose) or \
+                    (e.kind == "action" and (region[e.start] != "main" or e.start < modal.start or in_if(e.start) is not None)):
+                continue  # "if a manager approves", "Approved agents may ..."
+            for j in range(e.start, e.end):
+                used[j] = True
+        understood = list(used)
+        skip = HARMLESS | LINKING | NEGATION_WORDS
+
+        def leads_on(j: int) -> bool:
+            """Whether the next word that says something is understood, as in "if the device is managed"."""
+            j += 1
+            while j < len(tokens) and not understood[j] and lowers[j] in skip - {"and", "or"}:
+                j += 1
+            return j < len(tokens) and understood[j]
+
+        for e in an.entities:
+            if e.kind == "attribute":
+                before = next((v for v in an.entities if v.end == e.start and v.attribute is not None), None)
+                same = before is not None and before.attribute == e.attribute  # "the finance department"
+                if same or leads_on(e.end - 1) or lowers[e.start - 1] in ("any", "all"):
+                    for j in range(e.start, e.end):
+                        used[j] = True
+
+        def introduced(start: int) -> bool:
+            """Whether a preposition or a relative clause comes before this word, not "and", "or" or a comma."""
+            for j in range(start - 1, modal.end - 1 if start >= modal.end else -1, -1):
+                if lowers[j] in ("and", "or", ",", "/", "&") or lowers[j] in IF_LEADS:
+                    return False
+                if not understood[j] and lowers[j] in LINKING | RELATIVE | {"to", "of"}:
+                    return lowers[j] != "by" or "be" not in lowers[modal.start:j]  # "may be read by managers"
+            return False
+
+        # "share messages with managers" is no permission for managers, and "messages about customer records" none for the records.
+        joined: list[int] = []
+        seen: set[tuple[str, str, str]] = set()
+        for e in an.entities:
+            if e.kind == "action" and used[e.start]:
+                key = (region[e.start], "action", "")
+            elif e.kind in ("value", "learned") and e.attribute is not None:
+                key = (region[e.start], e.attribute.id, e.category or "")
+            else:
+                continue
+            if key in seen and introduced(e.start):
+                joined.append(e.start)
+            seen.add(key)
+        # "Users must not share messages with managers" would deny only managers.
+        others = [e.start for e in an.entities if e.kind in ("value", "learned") and e.category == "subject"
+                  and e.start >= modal.end and region[e.start] == "main" and in_if(e.start) is None
+                  and introduced(e.start)]
+        others += [e.start for e in an.entities if e.kind == "universal" and any(
+            k in ("and", "or", ",") for k in (*lowers[max(0, e.start - 1):e.start], *lowers[e.end:e.end + 1]))]  # "Everyone and agents"
+        for e in an.entities:
+            if e.kind != "value" or e.category != "subject" or e.attribute is None:
+                continue
+            lead = in_if(e.start)
+            if lead is not None and not {"they", "he", "she", "user", "users"} & set(lowers[lead:e.start]):
+                others.append(e.start)  # "if a manager agrees" is not about who asks
+            if e.start < modal.start and e.attribute.id == "role" and "role" not in lowers[:modal.start] and any(
+                    lowers[j] in LINKING | {"to", "of"} and not understood[j] for j in range(e.start)):
+                others.append(e.start)  # "Users with managers may ..."
+        # "read customer records that must not be shared" would permit sharing them.
+        others += [m.start for m in an.markers if m.kind in MODAL_KINDS and m is not modal]
+
+        # "read customer records and delete messages" would also permit deleting customer records.
+        spots = [("action" if e.kind == "action" else "resource", e.start) for e in an.entities
+                 if used[e.start] and region[e.start] == "main" and (e.kind == "action" or e.category == "resource")]
+        first = next((j for kind, j in spots if kind == "resource"), len(tokens))
+        joined += [j for kind, j in spots if kind == "action" and any(k == "action" and i < first for k, i in spots)
+                   and j > first and any(k == "resource" and i > j for k, i in spots)]
+        # In a denial that only covers more, except when it also adds a limit: "cannot send records externally, or fetch web pages".
+        if len({e.attribute.id for e in an.entities if e.attribute is not None and e.category == "resource"
+                and used[e.start] and region[e.start] == "main"}) > 1:
+            others += [j for kind, j in spots if kind == "action" and j in joined]
+        # "may read no customer records" would permit everything else.
+        joined += [e.start - 1 for e in an.entities if e.negated and e.category == "resource" and lowers[e.start - 1] == "no"
+                   and region[e.start] == "main" and not any(lead in IF_LEADS for lead in lowers[:e.start])]
+
+        # Shapes that one rule can't hold.
+        parts: list[tuple[int, str, str]] = []  # (position, attribute, category) of everything the rule is about
+        for e in an.entities:
+            if not used[e.start]:
+                continue
+            if e.kind == "action":
+                parts.append((e.start, "action", ""))
+            elif e.kind == "placeholder" and e.conditions:
+                parts.append((e.start, e.conditions[0].attribute.id, e.conditions[0].attribute.category))
+            elif e.kind in ("value", "learned") and e.attribute is not None:
+                parts.append((e.start, e.attribute.id, e.category or ""))
+        for j, low in enumerate(lowers):
+            left, right = [p for p in parts if p[0] < j], [p for p in parts if p[0] > j]
+            if low == "or" and not consumed[j] and left and right and left[-1][1] != right[0][1]:
+                others.append(j)  # "externally or in production" is two rules
+            if low == "not" and lowers[j + 1:j + 2] and lowers[j + 1] in ("all", "every", "any", "everyone"):
+                others.append(j)
+        main = [p for p in parts if region[p[0]] == "main" and in_if(p[0]) is None]
+        kinds = [p for p in main if p[1:] == ("type", "resource")]
+        limits = [p for p in main if p[2] == "resource" and p[1] != "type"]
+        if len(kinds) > 1 and limits:
+            others.append(limits[0][0])  # "customer records or internal documents": the limit is for one of them
+        acts = [p for p in main if p[1] == "action"]
+        if len(acts) > 1 and any(p[1] == "destination" for p in limits):
+            others.append(next(p[0] for p in limits if p[1] == "destination"))
+        others += [p[0] for p in parts if p[1:] == ("type", "resource") and in_if(p[0]) is not None]  # "if the documents are public"
+        if not acts and modal.kind not in ("PERMIT_ANY", "ONLY_ANY") and "access" not in modal.text.lower() and \
+                not {"anything", "everything"} & set(lowers):
+            others.append(modal.start)  # no action: the rule would be about all of them
+
+        out = []
+        for j, t in enumerate(tokens):
+            if lowers[j] in ("internally", "externally") and used[j] and j + 1 < len(tokens) and tokens[j + 1].is_word \
+                    and not consumed[j + 1] and lowers[j + 1] not in skip and ("action", j + 1) not in spots:
+                out.append((t.text, True))  # "externally hosted" is not a destination
+                continue
+            if j in others:
+                out.append((t.text, True))
+                continue
+            if j in joined:
+                out.append((t.text, polarity != "DENY" or region[j] != "main"))
+                continue
+            if used[j] or not (t.is_word or lowers[j][:1].isdigit()) or lowers[j] in skip or \
+                    (lowers[j] == "session" and leads_on(j)):
+                continue
+            if lowers[j] == "time" and lowers[max(0, j - 1)] == "any":
+                continue
+            listed = any(k in ("and", "or", ",") for k in lowers[max(0, j - 1):j + 2])
+            out.append((t.text, polarity != "DENY" or region[j] != "main" or listed))
+        return out
+
     @staticmethod
     def _in_if_clause(pos: int, modal: Marker, lowers: list[str]) -> bool:
         return any(lowers[j] in IF_LEADS for j in range(modal.end, pos))
@@ -900,7 +1058,9 @@ class RulesEngine:
             run = span_at(subj_zone[0])
             learned |= self._learn_value(an, tokens, run, "role", "subject", groups["S"], covered)
         if not groups["R"] and res_zone:
-            nouns = [j for j in res_zone if tokens[j].pos in ("NOUN", "ADJ") and not covered[j]]
+            lead = next((j for j in range(modal.end, len(tokens)) if tokens[j].lower in IF_LEADS), len(tokens))
+            nouns = [j for j in res_zone if tokens[j].pos in ("NOUN", "ADJ") and not covered[j]
+                     and (j < lead or passive_by is not None)]  # "anything if the session contains ..." names no resource
             if nouns:
                 run = span_at(nouns[0])
                 learned |= self._learn_value(an, tokens, run, "type", "resource", groups["R"], covered)

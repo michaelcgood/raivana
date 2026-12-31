@@ -18,8 +18,8 @@ attributes:
     category: resource
     values:
       external: [external destinations, external destination, external domains, external domain, the internet,
-                 external endpoints, external endpoint, outside the company]
-      internal: [internal destinations, internal destination, internal channels, internal endpoints]
+                 external endpoints, external endpoint, outside the company, externally]
+      internal: [internal destinations, internal destination, internal channels, internal endpoints, internally]
   - id: type
     category: resource
     values:

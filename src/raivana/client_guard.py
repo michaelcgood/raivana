@@ -27,7 +27,7 @@ from pathlib import Path
 from typing import Any
 
 from . import _hook_runtime
-from .hooks import PLUGIN_MATCHER, hook_python, plugin_catalog, python_command, python_problem
+from .hooks import ISOLATED, PLUGIN_MATCHER, hook_python, plugin_catalog, python_command, python_problem
 
 GUARD_FILE = "raivana_guard.py"
 MARK = "raivana_guard"
@@ -569,8 +569,9 @@ def detect(home: str | Path | None = None) -> list[str]:
 
 def _command(client: str, script: Path, scope: str, python: str) -> str:
     if scope == "user":
-        return f'"{python}" "{script}" --client {client}'
-    # project scope: the config is meant to be committed, so no machine-specific paths
+        return f'"{python}" {ISOLATED} "{script}" --client {client}'
+    # project scope: the config is meant to be committed, so no machine-specific paths. The guard's script is in the project too, so
+    # isolating Python would protect nothing.
     rel = ".raivana/" + GUARD_FILE
     root = {"claude": "$CLAUDE_PROJECT_DIR/", "gemini": "$GEMINI_PROJECT_DIR/", "devin": "$DEVIN_PROJECT_DIR/"}
     return f'python3 "{root.get(client, "")}{rel}" --client {client}'
@@ -727,7 +728,8 @@ def outdated_entry(client: str, scope: str = "user", project_dir: str | Path | N
     keys, entry = _entry(client, "")
     for k in keys:
         node = node[k]
-    return not any(_is_ours(e) and e.get("matcher") == entry.get("matcher") for e in node)
+    return not any(_is_ours(e) and e.get("matcher") == entry.get("matcher")
+                   and (scope == "project" or all(f" {ISOLATED} " in c for c in _our_commands(e))) for e in node)
 
 
 def entry_problem(client: str, scope: str = "user", project_dir: str | Path | None = None,

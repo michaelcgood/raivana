@@ -23,7 +23,8 @@ claude plugin marketplace add michaelcgood/raivana
 claude plugin install raivana@raivana
 ```
 
-The hook needs `python3` on your `PATH`.
+The hook needs Python 3.9 or later outside the project. It takes the system's own first, then a `python3` on your `PATH`. One in
+the project could replace the guard, so it is skipped.
 
 ## What it covers
 

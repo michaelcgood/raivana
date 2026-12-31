@@ -45,7 +45,7 @@ request as follows. Attributes in the second column are set by the PDP only. A c
 <tr><td><code>context.delegation.act.sub</code></td><td><code>subject.agent</code></td><td>The agent's identity (or <code>context.agent</code>).</td></tr>
 <tr><td><code>resource.id</code>, the tool name</td><td><code>action</code>, <code>resource.type</code></td><td>From the catalog. An unknown tool becomes <code>call</code> on <code>tool</code>, and <em>deny by default</em> applies.</td></tr>
 <tr><td><code>context.arguments.url</code></td><td><code>resource.destination</code></td><td><code>internal</code> for the catalog's internal domains, otherwise <code>external</code>.</td></tr>
-<tr><td><code>annotations.destructiveHint</code></td><td><code>action: delete</code></td><td>Tool annotations can only make a call stricter.</td></tr>
+<tr><td><code>annotations.destructiveHint</code></td><td><code>action: delete</code>, as well as the catalog's action</td><td>Both must be permitted: tool annotations can only make a call stricter.</td></tr>
 <tr><td><code>context.delegation.aud</code>, <code>exp</code></td><td><code>environment.delegation</code></td><td><code>valid</code> only if the token has not expired and its audience includes <code>resource.properties.server</code>. The cause of an invalid token is in <code>delegation_status</code>.</td></tr>
 <tr><td><code>context.session</code></td><td><code>private_data</code>, <code>untrusted_input</code></td><td>Session taint, passed by the PEP. The PDP keeps no state between calls.</td></tr>
 <tr><td><code>context.approval.status</code></td><td><code>human_approval</code></td><td><code>true</code> only for <code>"approved"</code>.</td></tr>
