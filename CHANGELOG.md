@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- **The Claude plugin's `/raivana:scan` and `/raivana:sync` need `raivana` installed.** They no longer download it with `uvx`. The
+  hook still needs nothing installed. The plugin's README has the install and upgrade commands.
+
 ## 0.3.23 - 2026-12-31
 
 - **Security: a URL whose host is unclear is refused.** `https://evil.example\@localhost/` counted as internal, because Python reads the
