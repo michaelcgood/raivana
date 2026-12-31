@@ -3,7 +3,7 @@
 ## 0.3.23 - 2026-12-31
 
 - **Security: a URL whose host is unclear is refused.** `https://evil.example\@localhost/` counted as internal, because Python reads the
-  host as `localhost`, while browsers and most HTTP clients connect to `evil.example`. An IPv6 address with a zone that ends in an
+  host as `localhost`, while browsers and urllib3 connect to `evil.example`. An IPv6 address with a zone that ends in an
   internal name, such as `http://[2001:db8::1%25x.localhost]/`, counted as internal too. So an agent that held private data and had
   read untrusted input could send the data out under the bundled policies. This affects `serve-authzen`, the framework
   integrations and `Guard` when the policy or catalog has internal domains; `Guard` has some by default. The hooks that

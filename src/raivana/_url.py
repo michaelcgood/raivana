@@ -12,7 +12,7 @@ CONTROL = re.compile(r"[\x00-\x1f\x7f]")
 def url_host(url: str) -> str:
     """The host in lower case, or "" if the text names none. Raises ValueError if it is unclear.
 
-    Python takes `https://a.example\\@b.example/` to b.example, while browsers and most HTTP clients go to a.example. So a host
+    Python takes `https://a.example\\@b.example/` to b.example, while browsers and urllib3 go to a.example. So a host
     that could be read in two ways is an error, not a guess. Python and browsers also drop tabs and line breaks from a URL, so
     the check looks at the text without them, and one before the end of the host is an error too. An IPv6 address comes without
     its zone."""
