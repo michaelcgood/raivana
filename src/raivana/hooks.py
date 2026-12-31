@@ -355,6 +355,8 @@ def python_problem(command: str, reads_toml: bool = False, project_file: bool = 
     that, so the program it names is never run here, and neither is one that lies in the project."""
     python = hook_python(command)
     if python is None:
+        if re.match(r"(?:cd [^;]*; *)?python3\s", command) and shutil.which("python3") is None:
+            return "there is no python3 on the PATH here, so the hook does not run"
         return None
     if not os.path.isfile(python):
         return f"its Python is gone ({python}), so the hook does not run"

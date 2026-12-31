@@ -741,7 +741,9 @@ def entry_problem(client: str, scope: str = "user", project_dir: str | Path | No
     commands = [c for e in node for c in _our_commands(e)]
     if scope == "project":  # never run what a project's file names
         named = next((p for c in commands if (p := hook_python(c))), None)
-        return f"the project's file names a program of its own ({named}), which raivana does not write" if named else None
+        if named:
+            return f"the project's file names a program of its own ({named}), which raivana does not write"
+        return next((p for c in commands if (p := python_problem(c, project_file=True))), None)
     return next((p for c in commands if (p := python_problem(c, client == "codex", project=project_dir))), None)
 
 
