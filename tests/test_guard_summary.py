@@ -27,7 +27,7 @@ def test_it_counts_what_the_guard_did_and_names_nothing(hook):  # noqa: F811
     entries = [json.loads(x) for x in run("log", "--all", "--json").splitlines()]
     text, counts = run("log", "--summary"), json.loads(run("log", "--summary", "--json"))
     assert (counts["sessions"], counts["calls"], counts["refused"], counts["refused_send"]) == (1, 3, 1, 1)
-    assert counts["active_days"] == 1
+    assert counts["active_days"] in (1, 2)  # 2 if the calls fall on both sides of midnight
     assert "calls counted       3" in text and "refused             1" in text
     for name in {"files", "read_file", "fetch", *(e["session"][:8] for e in entries)}:
         assert name not in text and name not in json.dumps(counts)
@@ -63,7 +63,7 @@ def new_york(monkeypatch):
 
 
 def test_the_period_is_whole_local_days_and_ends_today(new_york):
-    now = datetime.datetime(2026, 12, 30, 23, 30, tzinfo=datetime.timezone.utc)  # 18:30 in New York
+    now = datetime.datetime(2026, 12, 31, 1, tzinfo=datetime.timezone.utc)  # still December 30 in New York, 20:00
     entries = [entry(ts) for ts in (
         "2026-12-24T04:59:00+00:00",  # December 23, 23:59
         "2026-12-24T05:00:00+00:00",  # December 24, 00:00
