@@ -110,6 +110,54 @@ def rule_applies(rule: Rule, request: AccessRequest) -> RuleTrace:
     return trace
 
 
+def _unreadable(value: Any, datatype: str) -> bool:
+    """True for a value that says as little as none at all: an empty text, or a word where a number or yes or no belongs."""
+    if value is None or (isinstance(value, str) and not value.strip()) or isinstance(value, (list, dict)):
+        return True
+    if datatype == "boolean":
+        return str(value).strip().lower() not in ("true", "yes", "1", "on", "false", "no", "0", "off")
+    if datatype in ("integer", "double"):
+        return isinstance(value, bool) or not isinstance(_coerce(value, datatype), (int, float))
+    return False
+
+
+def missing_fact(policy: Policy, request: dict[str, Any]) -> str | None:
+    """The rule that keeps a permitted request from being certain, because the request leaves out a fact the rule needs.
+
+    A denial counts if only facts about the resource or the environment are missing: "must not share messages externally"
+    when nothing says where the message goes. A permission doesn't count if it needs a fact not to be so."""
+    if policy.combining in (CombiningAlgorithm.PERMIT_OVERRIDES, CombiningAlgorithm.DENY_UNLESS_PERMIT):
+        denials: list[Rule] = []
+    else:
+        denials = [r for r in policy.rules if r.effect == Effect.DENY]
+    req = AccessRequest.model_validate(request)
+    places = {"internal", "external"} | {str(v) for r in policy.rules for c in r.resource if c.attribute.id == "destination"
+                                         for v in c.values}
+
+    earlier = {r.id: {e.id for e in policy.rules[:n]} for n, r in enumerate(policy.rules)}
+
+    def missing(c: Condition) -> bool:
+        if c.attribute.category not in ("resource", "environment") or c.attribute.id == "delegation":
+            return False  # a request without a delegation isn't delegated
+        found = _values(req, c.attribute)
+        raw = req.get(c.attribute)
+        if any(_unreadable(v, c.attribute.datatype) for v in (raw if isinstance(raw, (list, tuple, set)) else [raw])):
+            return True
+        return not found or (c.attribute.id == "destination" and not all(str(v) in places for v in found))
+
+    first = next((r.id for r in policy.rules if rule_applies(r, req).applicable), None)
+    for r in denials:
+        if policy.combining == CombiningAlgorithm.FIRST_APPLICABLE and first in earlier[r.id]:
+            continue  # a rule before this one decides, whatever the missing fact is
+        if (not r.actions or req.action in r.actions or "*" in r.actions) and any(missing(c) for c in r.all_conditions()) and \
+                all(missing(c) or eval_condition(c, req)[0] for c in r.all_conditions()):
+            return r.id
+    permits = [r for r in policy.rules if r.effect == Effect.PERMIT and rule_applies(r, req).applicable]
+    unsure = [r for r in permits if any(c.operator in (Operator.NEQ, Operator.NOT_IN) and not isinstance(c.value, AttributeRef)
+                                        and missing(c) for c in r.all_conditions())]
+    return unsure[0].id if unsure and len(unsure) == len(permits) else None
+
+
 def evaluate(policy: Policy, request: AccessRequest | dict[str, Any]) -> Decision:
     """Evaluate an access request against a policy (the built-in policy tester)."""
     if isinstance(request, dict):

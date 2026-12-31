@@ -271,22 +271,71 @@ def _probe(python: str) -> tuple[tuple[int, int], str] | None:
         return None
 
 
+def _within(path: str, root: str) -> bool:
+    """Compares the folders themselves: macOS and Windows ignore letter case in names."""
+    for folder in (Path(path), *Path(path).parents):
+        try:
+            if os.path.samefile(folder, root):
+                return True
+        except OSError:
+            continue
+    return False
+
+
+def _first_line(file: Path) -> str:
+    with open(file, "rb") as f:  # no more than it needs: a project's file can be endless
+        return f.read(4096).partition(b"\n")[0].decode("utf-8", "replace")
+
+
+def _project_folders(start: str, home: str) -> list[str]:
+    """`start`, each repository around it, and all its worktrees. As in hooks/safe-path.sh."""
+    found = [start]
+    for folder in (Path(start), *Path(start).parents):
+        git = folder / ".git"
+        try:
+            if not git.exists() or _within(home, str(folder)):
+                continue
+            found.append(str(folder))
+            if git.is_file():  # a worktree or a submodule names the folder that git keeps for it
+                line = _first_line(git).removeprefix("gitdir: ")
+                git = Path(os.path.realpath(folder / line.partition("/worktrees/")[0]))
+                found += [str(p.parent) for p in (git, *git.parents) if p.name == ".git"]
+            trees = list(git.glob("worktrees/*/gitdir"))
+        except (OSError, ValueError):  # not a folder of git's, or not readable
+            continue
+        for tree in trees:
+            try:
+                found.append(os.path.realpath((tree.parent / _first_line(tree)).parent))
+            except (OSError, ValueError):
+                continue
+    return [f for f in found if f != os.path.dirname(f)]  # not the root of the disk
+
+
 def _inside_project(python: str, project: str | Path | None = None) -> bool:
     """True for a program in the project (default: the current folder), which a repository could have brought along.
-    A project folder that holds the home folder does not count: everything the user installed is in it."""
-    root = project or os.getcwd()
-
-    def holds(path: str) -> bool:  # compares the folders themselves: macOS and Windows ignore letter case in names
-        for folder in (Path(path), *Path(path).parents):
-            try:
-                if os.path.samefile(folder, root):
-                    return True
-            except OSError:
-                continue
-        return False
-    if holds(os.path.realpath(os.path.expanduser("~"))):
-        return False
-    return holds(os.path.abspath(python)) or holds(os.path.realpath(python))
+    A folder that holds the home folder does not count: everything the user installed is in it."""
+    home = os.path.realpath(os.path.expanduser("~"))
+    roots = [r for r in _project_folders(os.path.realpath(project or os.getcwd()), home) if not _within(home, r)]
+    if any(_within(p, r) for p in (os.path.abspath(python), os.path.realpath(python)) for r in roots):
+        return True
+    # A link in the project on the way counts too: the project can change where it leads. Step by step, because "x/.." is not the
+    # folder x is in if x is a link.
+    rest, at, links = list(Path(os.path.join(os.getcwd(), python)).parts), "", 0
+    while rest:
+        step = rest.pop(0)
+        if step == os.pardir:
+            at = os.path.dirname(at)  # `at` has no links left
+            continue
+        path = os.path.join(at, step)
+        if not os.path.islink(path):
+            at = path
+            continue
+        links += 1
+        if links > 40 or any(_within(at, r) for r in roots):
+            return True
+        to = Path(os.readlink(path))
+        at, rest = ("" if to.is_absolute() else at), [*to.parts, *rest]
+    return False
 
 
 def _lasting(python: str) -> str:
@@ -312,6 +361,9 @@ def _base_python() -> str:
     return _lasting(base)
 
 
+# How a hook starts Python: PYTHONPATH and installed packages can lead into the project, and Python runs a sitecustomize.py or
+# a .pth file from there before the guard.
+ISOLATED = "-I -S"
 READS_TOML = (3, 11)  # the guard runs on Python 3.9, but reads Codex's config.toml only from here on
 
 
@@ -349,20 +401,27 @@ def hook_python(command: str) -> str | None:
 
 
 def _plain_python3_problem(project: str | Path | None = None) -> str | None:
-    """Why a hook that starts plain `python3` does not run, as far as the PATH here shows. The client may be started outside the
-    virtual environment that raivana runs in, so a `python3` in one doesn't count. This only looks: PATH can lead into a
+    """Why a hook that starts plain `python3` does not run, or may not run the guard, as far as the PATH here shows. A shell starts the
+    first `python3` on PATH, so one in the project counts even if a good one comes later. The client may be started outside the
+    virtual environment that raivana runs in, so a `python3` in another one doesn't count. This only looks: PATH can lead into a
     repository, so nothing found on it is started."""
-    in_environment = None
+    in_environment = in_project = None
     for folder in os.environ.get("PATH", os.defpath).split(os.pathsep):
         python = shutil.which("python3", path=folder) if folder else None
         if not python or not os.path.isabs(python):
             continue
+        if not in_project and _inside_project(python, project):  # before any good one
+            in_project = (f"python3 is in the project folder here ({python}), so the project can replace the guard. Start the client "
+                          "with another python3 first on the PATH")
         if _in_environment(os.path.abspath(python)):
             in_environment = in_environment or python
         elif not _inside_project(python, project):
-            return None
+            return in_project
     if in_environment:
-        return f"python3 is only in a virtual environment here ({in_environment}), so the hook does not run outside it"
+        only = f"python3 is only in a virtual environment here ({in_environment}), so the hook does not run outside it"
+        return f"{only}. {in_project[0].upper()}{in_project[1:]}" if in_project else only
+    if in_project:
+        return in_project
     return "python3 is not on the PATH here, so the hook does not run"
 
 
@@ -402,7 +461,7 @@ def matcher(table: dict[str, Any], include_builtins: bool = False) -> str:
 
 def settings_entry(script: Path, table: dict[str, Any], include_builtins: bool = False,
                    timeout: int = 10) -> dict[str, Any]:
-    cmd = f'"{python_command()}" "{script}"'
+    cmd = f'"{python_command()}" {ISOLATED} "{script}"'
     return {"matcher": matcher(table, include_builtins),
             "hooks": [{"type": "command", "command": cmd, "timeout": timeout, "onFailure": "block"}]}
 

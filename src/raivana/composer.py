@@ -28,7 +28,7 @@ from .analysis import Finding, analyze
 from .config import load_env
 from .dictionary import AttributeDictionary
 from .engines.llm import ClaudeEngine, LLMUsage, ModelRouter, llm_available, resolve_model
-from .engines.rules import RulesEngine, SentenceAnalysis, detect_combining, split_clauses
+from .engines.rules import COMBINING_HINTS, RulesEngine, SentenceAnalysis, detect_combining, split_clauses
 from .explain import describe_rule
 from .generators import Artifact, generate_all
 from .ir import CombiningAlgorithm, Effect, Policy, Rule
@@ -86,6 +86,62 @@ class TranslationResult:
     def unresolved(self) -> list[SentenceResult]:
         return [s for s in self.sentences if s.status == "unresolved"]
 
+    def broader(self, every_word: bool = False) -> list[str]:
+        """Sentences whose rules can permit more than they say, because a word was not understood, each with that word.
+        With `every_word`, also those where the word seems to make no difference."""
+        out = []
+        for s in self.sentences:
+            if s.analysis is None or not s.analysis.is_rule or s.engine != "rules" or s.status == "unresolved":
+                continue
+            if words := [word for word, broader in s.analysis.ignored if broader or every_word]:
+                out.append(f"{s.text!r} (unclear: {', '.join(words)})")
+        return out
+
+    def unused(self) -> list[str]:
+        """Sentences that no rule stands for. One may be a denial ("Do not share messages") or a limit ("In Germany")."""
+        out, text = [], self.policy.source_text or ""
+        for s in self.sentences:
+            an = s.analysis
+            if an is None or s.engine != "rules" or s.status == "unresolved":
+                continue
+            heading = _COMMENT.match(text[text.rfind("\n", 0, an.offset) + 1:]) is not None
+            line = text[text.rfind("\n", 0, an.offset) + 1:].split("\n")[0].strip()
+            if line.startswith(("//", "--", "/*", "%", "<!--")) or "~~" in line:
+                out.append(f"{line!r} (start a comment with #)")
+            elif an.is_rule and heading:
+                out.append(f"{s.text!r} (a rule in a line that starts with #: remove the # or the line)")
+            elif an.meta:
+                rest = s.text
+                for _, pattern in COMBINING_HINTS:
+                    rest = pattern.sub(" ", rest)
+                if not heading and set(re.findall(r"[^\W_]+", rest.lower())) - _DEFAULT_WORDS:
+                    out.append(f"{s.text!r} (says more than the default: write that in a sentence of its own)")
+            elif not an.is_rule and not heading:
+                out.append(f"{s.text!r} (not a rule: say who can or cannot do what, or start a comment with #)")
+        left = _BULLET.sub(lambda m: " " * len(m[0]), _COMMENT.sub(lambda m: " " * len(m[0]), text))
+        for sentence, offset in nlp.split_sentences(text):
+            left = left[:offset] + " " * len(sentence) + left[offset + len(sentence):]
+        out += [f"{word!r} (not a rule)" for word in re.findall(r"\w+", left)]  # "EU" is too short to be a sentence
+        hint = detect_combining(_COMMENT.sub("", text))[0]
+        if hint and hint not in [s.analysis.meta for s in self.sentences if s.analysis is not None]:
+            out.append("the sentence about the default (write it on one line)")
+        return out
+
+    def require_exact(self, dictionary: AttributeDictionary) -> None:
+        """Raise ValueError unless every sentence has a form that `exact` knows and became rules that say the same. Then let each
+        denial cover every meaning of its verb. Artifacts made before that need `finalize` again."""
+        from .exact import FORMS, problems, widen_denials
+
+        if self.unresolved:
+            raise ValueError("these sentences could not be translated, so the policy would be incomplete: "
+                             + "; ".join(s.text for s in self.unresolved) + "\n" + FORMS)
+        if wrong := problems(self.policy.source_text or "", self.policy, dictionary):
+            raise ValueError("a live policy accepts only sentences it can check. Reword these: " + "; ".join(wrong) + "\n" + FORMS)
+        if wrong := self.broader(every_word=True) + self.unused():
+            raise ValueError("the policy could permit more than these sentences say, or less. Reword them: " + "; ".join(wrong)
+                             + "\n" + FORMS)
+        widen_denials(self.policy, dictionary)
+
     def summary(self) -> list[dict[str, Any]]:
         return [{"id": r.id, "effect": r.effect.value, "summary": describe_rule(r),
                  "confidence": r.confidence, "engine": r.engine, "source": r.source_text}
@@ -111,6 +167,13 @@ _RULEISH = re.compile(r"\b(?:need|needs|require|requires|required|allowed|permit
                       r"sign-off|access|get to|gets to|only|nobody|no one|never|prohibited|forbidden|"
                       r"restricted|permission|authori[sz]ed|entitled|off-limits|off limits|except|"
                       r"unless|hands off|keep|limited to|reserved for|banned|blocked)\b", re.I)
+
+
+_COMMENT = re.compile(r"^[ \t]*#+(?:[ \t].*)?$", re.M)  # not "#2 Do not share messages"
+_DEFAULT_WORDS = {"all", "other", "access", "request", "requests", "action", "actions", "operation", "operations", "by", "default", "is",
+                  "are", "be", "will", "the", "policy", "anything", "everything", "else", "and"}
+_BULLET = re.compile(r"^[ \t]*(?:[-*\u2022]|\d+[.)]|[a-z][.)])[ \t]+", re.M)
+_RULE_WORDS = re.compile(r"\b(?:can|cannot|may|must|never|no|not|don't|except|unless|only|but|if|prohibited|forbidden|banned)\b", re.I)
 
 
 def _maybe_rule(sentence: str) -> bool:
@@ -198,6 +261,7 @@ class PolicyComposer:
     # ------------------------------------------------------------------ translate
     def translate(self, text: str, policy_id: str | None = None, formats: Iterable[str] = ("json",),
                   organization: str | None = None, description: str = "") -> TranslationResult:
+        text = text.replace("\u2019", "'")  # "can\u2019t", as word processors write it
         language, lconf = nlp.detect_language(text)
         policy_type, _ = self.dictionary.detect_policy_type(text)
         self.rules_engine.policy_type = policy_type
@@ -207,7 +271,7 @@ class PolicyComposer:
             # Offline engine is English-only; still try, but flag it.
             pass
 
-        hint, _evidence = detect_combining(text)
+        hint, _evidence = detect_combining(_COMMENT.sub("", text))
         policy = Policy(id=policy_id or slugify(description or _first_line(text)),
                         description=description, language=language, policy_type=policy_type,
                         source_text=text)
@@ -367,6 +431,9 @@ class PolicyComposer:
         result.issues += check_policy(result.policy, self.dictionary)
         for sr in result.unresolved:
             result.issues.append(Issue("warning", None, f"Sentence {sr.index} was not translated: \"{sr.text}\""))
+        result.issues += [Issue("warning", None, f"The rules can permit more than this sentence says: {s}") for s in result.broader()]
+        result.issues += [Issue("warning", None, f"No rule stands for this sentence: {s}") for s in result.unused()
+                          if _RULE_WORDS.search(s.rsplit(" (", 1)[0])]
         result.findings = analyze(result.policy)
         result.artifacts = generate_all(result.policy, list(dict.fromkeys(formats)), self.dictionary)
         return result

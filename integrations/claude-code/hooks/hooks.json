@@ -6,7 +6,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "cd \"${CLAUDE_PLUGIN_ROOT}\"; python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/raivana_guard.py\"",
+            "command": "cd \"${CLAUDE_PLUGIN_ROOT}\"; RAIVANA_PATH=\"$(/bin/sh \"${CLAUDE_PLUGIN_ROOT}/hooks/safe-path.sh\" \"$OLDPWD\")\"; PATH=\"${RAIVANA_PATH:-$PATH}\"; python3 -I -S \"${CLAUDE_PLUGIN_ROOT}/hooks/raivana_guard.py\"",
             "timeout": 10,
             "onFailure": "block"
           }

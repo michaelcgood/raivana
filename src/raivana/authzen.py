@@ -46,6 +46,7 @@ import re
 import shutil
 import subprocess
 import tempfile
+import warnings
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -56,7 +57,8 @@ from urllib.parse import urlparse
 
 from ._local_http import addressed_here, listens_locally
 from ._url import CONTROL, url_host
-from .analysis import evaluate
+from .analysis import evaluate, missing_fact
+from .exact import unmatched_denials
 from .ir import CombiningAlgorithm, Effect, Policy
 
 DATA = resources.files("raivana") / "data" / "authzen"
@@ -94,7 +96,8 @@ def authzen_dictionary_path() -> str:
 
 
 def compile_policy(text: str, policy_id: str = "mcp-authzen") -> tuple[Policy, Any]:
-    """Compile plain-English policy text with the offline rules engine. Fails if any sentence is not understood."""
+    """Compile plain-English policy text with the offline rules engine. Fails if any sentence is not understood, or if a word
+    was not and the policy could permit more without it."""
     from .composer import PolicyComposer
     from .guard import guard_dictionary_path
     from .nhi.policy import nhi_dictionary_path
@@ -102,9 +105,7 @@ def compile_policy(text: str, policy_id: str = "mcp-authzen") -> tuple[Policy, A
     composer = PolicyComposer(engine="rules", learn=False, extra_dictionaries=(
         nhi_dictionary_path(), guard_dictionary_path(), authzen_dictionary_path()))
     res = composer.translate(text, policy_id=policy_id, formats=["json"])
-    if res.unresolved:
-        raise ValueError("these sentences could not be translated, so the policy would be incomplete: "
-                         + "; ".join(s.text for s in res.unresolved))
+    res.require_exact(composer.dictionary)
     return res.policy, composer.dictionary
 
 
@@ -342,7 +343,9 @@ def normalize(req: dict[str, Any], catalog: Catalog, now: _dt.datetime) -> Norma
     """An AuthZEN request -> Raivana's canonical input."""
     subject, action, resource, context = validate(req)
     method = action["name"]
-    sess = _object(context.get("session"))
+    sess = {} if context.get("session") is None else context["session"]
+    if not isinstance(sess, dict) or not all(isinstance(sess.get(k, False), bool) for k in ("private_data", "untrusted_input")):
+        raise RequestError("context.session must be an object whose private_data and untrusted_input are true or false")
     approval = _object(context.get("approval"))
     env = {k: v for k, v in _scalars(context).items() if k not in RESERVED_ENV}
     env.update({
@@ -376,7 +379,8 @@ def normalize(req: dict[str, Any], catalog: Catalog, now: _dt.datetime) -> Norma
         if server and server != named:
             raise RequestError("the request names two servers: context.mcp_server and the resource's")
         server = named
-    res: dict[str, Any] = {**{k: v for k, v in rprops.items() if k not in ("type", "id")}, "mcp_type": resource["type"],
+    # Where a call goes comes from the catalog and the call's URL, not from the request's own properties.
+    res: dict[str, Any] = {**{k: v for k, v in rprops.items() if k not in ("type", "id", "destination")}, "mcp_type": resource["type"],
                            "id": resource["id"]}
     if server:
         res["server"] = server
@@ -388,22 +392,25 @@ def normalize(req: dict[str, Any], catalog: Catalog, now: _dt.datetime) -> Norma
     possible: list[Profile] = []
     ways: list[dict[str, Any]] = []
     for n, view in enumerate(catalog.views(server)):
-        act, types, destination, profile, more = _read_as(view, method, resource, context, raw_props)
+        act, types, destination, profile, more = _read_as(view, method, resource, context)
         if n == 0:
             first = profile
         elif profile:
             possible.append(profile)
         possible += more
-        for kind in types:
-            to = {} if destination is None else {"destination": destination}
-            way = {"subject": subj, "action": act, "resource": {**res, "type": kind, **to}, "environment": env}
-            if way not in ways:
-                ways.append(way)
+        # Tool annotations come from the MCP server: they may only make a call stricter. So one that is marked as destructive must be
+        # permitted as "delete" and as what the catalog says.
+        marked = method == "tools/call" and _object(raw_props.get("annotations")).get("destructiveHint") is True
+        for action_name in ("delete", act) if marked else (act,):
+            for kind in types:
+                to = {} if destination is None else {"destination": destination}
+                way = {"subject": subj, "action": action_name, "resource": {**res, "type": kind, **to}, "environment": env}
+                if way not in ways:
+                    ways.append(way)
     return Normalized(ways[0], first, mcp=True, possible=possible, others=ways[1:])
 
 
-def _read_as(catalog: Catalog, method: str, resource: dict[str, Any], context: dict[str, Any],
-             props: dict[str, Any]) -> tuple[str, list[str], str | None, Profile | None, list[Profile]]:
+def _read_as(catalog: Catalog, method: str, resource: dict[str, Any], context: dict[str, Any]) -> tuple[str, list[str], str | None, Profile | None, list[Profile]]:
     """What an MCP call is according to `catalog`: the action, the resource types that must all be permitted, the
     destination, the item's entry, and the other entries it could be."""
     item = resource["id"]
@@ -412,11 +419,11 @@ def _read_as(catalog: Catalog, method: str, resource: dict[str, Any], context: d
         act, kind = (tool.action, tool.resource_type) if tool else ("call", "tool")
         args = _object(context.get("arguments"))
         destination = tool.destination if tool else None
-        if tool and tool.url_arg and isinstance(args.get(tool.url_arg), str):
-            destination = catalog.destination(args[tool.url_arg])
-        # tool annotations come from the MCP server: they may only make a call stricter
-        if _object(props.get("annotations")).get("destructiveHint") is True:
-            act = "delete"
+        url = args.get(tool.url_arg) if tool and tool.url_arg else None
+        if isinstance(url, str) and url:
+            destination = catalog.destination(url)
+        elif url is not None and url != "":
+            destination = None  # a list, for example: the fixed destination need not be where it goes
         return act, [kind], destination or None, tool, []
     if method in ("resources/read", "resources/subscribe"):
         entry = catalog.resource(item)
@@ -567,6 +574,15 @@ class AuthZenPDP:
         self.base_url = base_url.rstrip("/")
         self.clock = clock or _utcnow
         self.approval_ttl = approval_ttl
+        catalogs = [self.catalog, *self.catalog.servers.values()]
+        # as `_read_as` does: reading a resource or a prompt is always "read", and a server can mark any tool as destructive
+        items = {(a, p.resource_type) for c in catalogs for p in c.tools.values() for a in (p.action, "delete")}
+        items |= {("read", p.resource_type) for c in catalogs for p in (*(p for _, p in c.resources), *c.prompts.values())}
+        wrong, unsure = unmatched_denials(policy, items, complete=bool(policy.source_text))
+        if wrong:
+            raise ValueError("the policy and the catalog use different words, so these would never apply: " + "; ".join(wrong))
+        for problem in unsure:
+            warnings.warn(problem, stacklevel=2)
         self._order = {r.id: i for i, r in enumerate(policy.rules)}
         self._rules = {r.id: r for r in policy.rules}
 
@@ -609,6 +625,8 @@ class AuthZenPDP:
                                 f"{self.engine.name} decided {decision}, the built-in evaluator {ref}")
         reasons = sorted(set(reasons), key=lambda r: self._order.get(r, len(self._order)))
         if decision == "Permit":
+            if unsure := missing_fact(self.policy, request):
+                return _Outcome(False, [unsure], "denied_by_policy")
             return _Outcome(True, reasons)
         return _Outcome(False, reasons, "denied_by_policy" if reasons else "no_matching_permit")
 

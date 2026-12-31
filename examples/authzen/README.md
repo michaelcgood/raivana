@@ -73,6 +73,35 @@ regal lint . && opa test mcp-authzen.rego mcp-authzen_test.rego && opa eval -f p
 Use your own policy and tool catalog with `--policy policy.txt --catalog catalog.json` (the bundled
 [`catalog.json`](../../src/raivana/data/authzen/catalog.json) shows the format).
 
+### Sentences a policy may use
+
+A policy that decides real calls accepts only sentences Raivana can check. It compares the compiled rules with each sentence and
+refuses the policy if they differ. Write one rule per sentence:
+
+| Part | What you can write |
+|---|---|
+| Who | `AI agents` or `Everyone`. In an MCP call the user is an AI agent for the policy. So a rule about a role, such as `Managers`, applies only to other AuthZEN requests, and one about `Contractors` only if the request gives `employment_type` |
+| Can or not | `can`, `may`, `cannot`, `can't`, `can not`, `may not`, `must not` |
+| Action | one action, such as `read`, `send`, `fetch` or `delete`, or `do anything` (only for `AI agents`, and for a "cannot" only with `if the session ...`) |
+| To what | one kind of resource, such as `customer records`, or `anything`. One word can also be a type of your own catalog, such as `invoices` |
+| Where (optional) | `to internal destinations`, `to external destinations`, `internally`, `externally` |
+| Condition (optional) | `if the session contains ...`, `if the session does not contain ...`, `if they have human approval`, or `unless` with the first or last of these |
+
+`Deny by default.` and `Allow by default.` are sentences of their own. Start a title or comment with `# `.
+
+- `cannot ... unless they have human approval` also permits it when there is approval.
+- Everything else is an error that names the sentence, such as "AI agents may read customer records in Germany". That includes lists
+  ("contractors and managers"), "only", times and amounts. For a list, write one sentence for each.
+- A "cannot" also counts when the call leaves out what it needs to know, such as where a message goes. The destination comes from
+  the catalog's `url_arg` or `destination`.
+- A "cannot" covers every meaning of its action: "cannot post messages" also stops a tool whose action is `share`.
+- The policy and the catalog must use the same words. `serve-authzen` doesn't start if a "cannot" means a tool that the catalog names
+  another way, such as `file` for documents, or names something that neither Raivana nor the catalog knows.
+- "Call tools" covers only tools that the catalog doesn't have, and those are covered by no other action or type. So prefer sentences
+  that name what is permitted: after "AI agents can do anything", an unlisted tool is permitted too, whatever the "cannot" sentences say.
+- Heed the warnings at the start. A type of your own, such as `chat_note`, is not a `message` for the policy.
+- Only policy text is checked sentence by sentence. The rules of a policy in Raivana's JSON format are used as they are.
+
 ## How a COAZ-MCP request becomes a policy input
 
 | Request | Becomes | Notes |
@@ -83,7 +112,7 @@ Use your own policy and tool catalog with `--policy policy.txt --catalog catalog
 | `resource.id` (a tool name) | `action`, `resource.type` | Looked up in the tool catalog: `crm.delete_customer` -> `delete` on `customer_record`. Unknown tools become `call` on `tool` and fall to *deny by default*. |
 | `context.mcp_server` or `resource.properties.server` | `resource.server` | The MCP server the call goes to. A `context.mcp_server` that differs from the resource's server is an error. `context.mcp_server` is proposed for the standard ([openid/authzen#830](https://github.com/openid/authzen/issues/830)) and not yet part of it. |
 | `context.arguments.url` (per catalog) | `resource.destination` | `internal` for the catalog's internal domains, otherwise `external`. |
-| `resource.properties.annotations.destructiveHint: true` | `action: delete` | Server annotations can only make a call stricter. |
+| `resource.properties.annotations.destructiveHint: true` | `action: delete`, as well as the catalog's action | Both must be permitted: server annotations can only make a call stricter. |
 | `context.delegation` `aud`, `exp` | `environment.delegation` | `valid` only if `exp` is in the future and `aud` includes the server, or [a gateway in front of it](#several-servers-behind-one-pdp); else `invalid`, with the cause in `delegation_status` (`missing`, `expired`, `audience_mismatch`). |
 | `context.session` | `environment.private_data`, `environment.untrusted_input` | Passed by the PEP. The PDP keeps no state between calls or between the items of a batch. |
 | `context.approval.status: "approved"` | `environment.human_approval` | Set by the gateway after a human approves. Never let the agent supply it. |

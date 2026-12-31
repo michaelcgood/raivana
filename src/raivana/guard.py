@@ -27,6 +27,7 @@ import json
 import shutil
 import subprocess
 import tempfile
+import warnings
 from dataclasses import asdict, dataclass, field
 from importlib import resources
 from pathlib import Path
@@ -109,7 +110,15 @@ class Guard:
         self.composer = PolicyComposer(engine="rules", learn=False,
                                        extra_dictionaries=(nhi_dictionary_path(), guard_dictionary_path()))
         res = self.composer.translate(self.policy_text, policy_id=policy_id, formats=["json", "cedar", "cedarschema", "rego"])
+        res.require_exact(self.composer.dictionary)
+        agent = {"role": "ai_agent", "kind": "nhi"}
+        others = [r.source_text for r in res.policy.rules if any([agent.get(c.attribute.id)] != c.values for c in r.subject)]
+        if others:
+            raise ValueError("Guard judges what AI agents do, so these would never apply: " + "; ".join(map(repr, others)))
+        self.composer.finalize(res, ["json", "cedar", "cedarschema", "rego"])
         self.policy = res.policy
+        self._checked: set[tuple[str, str]] = set()
+        self._same_words({(p.action, p.resource_type) for p in self.profiles.values()}, warn=True)
         self.untranslated = [s.text for s in res.unresolved]
         self.analysis = [f.to_dict() for f in analyze(self.policy)]
         self.artifacts = dict(res.artifacts)
@@ -125,6 +134,19 @@ class Guard:
         """The compiled IR rule with this id, or None."""
         return self._rules.get(rule_id)
 
+    def _same_words(self, tools: set[tuple[str, str]], warn: bool = False) -> None:
+        """Raise ValueError if a "cannot" and these tools use different words for one thing: it would never apply to them.
+        A call can bring its own profile, so a word that no tool has yet only gives a warning."""
+        from .exact import unmatched_denials
+
+        if tools - self._checked:
+            wrong, unsure = unmatched_denials(self.policy, tools, complete=False)
+            for problem in unsure if warn else ():
+                warnings.warn(problem, stacklevel=3)
+            if wrong:
+                raise ValueError("the policy and the tool profiles use different words, so these would never apply: " + "; ".join(wrong))
+            self._checked |= tools
+
     # ------------------------------------------------------------------ request building
     def destination(self, url: str) -> str:
         host = url_host(url)
@@ -135,9 +157,12 @@ class Guard:
         prof = profile or self.profiles.get(call.tool)
         if prof is None:
             return None
+        self._same_words({(prof.action, prof.resource_type)})
         res: dict[str, Any] = {"type": prof.resource_type}
-        if prof.url_arg and call.arguments.get(prof.url_arg):
-            res["destination"] = self.destination(str(call.arguments[prof.url_arg]))
+        url = call.arguments.get(prof.url_arg) if prof.url_arg else None
+        if url is not None and url != "":
+            if isinstance(url, str):  # where a list goes, for example, isn't known
+                res["destination"] = self.destination(url)
         elif prof.destination:
             res["destination"] = prof.destination
         return {"subject": {"role": "ai_agent", "kind": "nhi"}, "action": prof.action, "resource": res,
@@ -170,7 +195,7 @@ class Guard:
 
     # ------------------------------------------------------------------ public API
     def check(self, call: ToolCall, session: Session, profile: ToolProfile | None = None) -> GuardDecision:
-        from .analysis import evaluate
+        from .analysis import evaluate, missing_fact
 
         try:
             req = self.request_for(call, session, profile)
@@ -191,18 +216,21 @@ class Guard:
         if (o := self._opa(req)) is not None:
             engines["rego"] = o
         agree = all(("Permit" if v == "Permit" else "Deny") == ref_decision for v in engines.values())
-        allowed = ref_decision == "Permit" and agree
-        rules = list(ref.determining_rules)
+        unsure = missing_fact(self.policy, req) if ref_decision == "Permit" else None
+        allowed = ref_decision == "Permit" and agree and not unsure
+        rules = [unsure] if unsure else list(ref.determining_rules)
         texts = [self._rules[r].source_text for r in rules if r in self._rules]
         if not agree:
             reason = f"engines disagree ({engines}): refused (fail closed)"
         elif allowed:
             reason = f"permitted by {', '.join(rules)}"
+        elif unsure:
+            reason = f"refused: the call doesn't say enough to know whether {unsure} applies"
         elif rules:
             reason = f"denied by {', '.join(rules)}"
         else:
             reason = "no rule permits this call (default deny)"
-        d = GuardDecision(call.tool, allowed, ref.decision, rules, texts, req, engines, reason)
+        d = GuardDecision(call.tool, allowed, "Deny" if unsure else ref.decision, rules, texts, req, engines, reason)
         self._log(d)
         return d
 
