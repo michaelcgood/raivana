@@ -19,6 +19,35 @@ body:
       description: For example the scan in CI, or the guard on developers' machines. What would make it more useful?
     validations:
       required: true
+  - type: dropdown
+    id: parts
+    attributes:
+      label: Which parts do you use?
+      multiple: true
+      options:
+        - The scan on a developer's machine
+        - The scan in CI
+        - The guard in a coding tool
+        - The policy tools, a gateway or an agent framework
+        - The access-control database
+  - type: dropdown
+    id: tools
+    attributes:
+      label: Which AI tools do you use it with?
+      multiple: true
+      options:
+        - Claude Code or Claude Desktop
+        - Codex
+        - Cursor
+        - Gemini CLI
+        - GitHub Copilot
+        - Devin Desktop (Windsurf)
+        - Another tool or our own agents
+  - type: textarea
+    id: counts
+    attributes:
+      label: Your numbers
+      description: Optional. If you use the guard, paste what `raivana guard log --summary` prints. It has only counts, with no names.
   - type: checkboxes
     id: list
     attributes:

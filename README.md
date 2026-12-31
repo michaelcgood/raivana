@@ -63,6 +63,9 @@ $ uvx raivana scan
 Here the filesystem server can read your files, and the fetch server can both load a page an attacker controls and
 send data to any URL. Either server alone is fine. Loaded together in Claude Code, they make the chain.
 
+**Using Raivana?** It collects no usage data, so please
+[tell us](https://github.com/michaelcgood/raivana/issues/new?template=using-raivana.yml). It takes a minute.
+
 ## Blocking a finding
 
 In Claude Code, install the suggested hook:
@@ -118,6 +121,7 @@ uvx raivana guard install                    # or: --client cursor, codex, gemin
 uvx raivana guard install --scope project    # config files in this repository, to commit for the whole team
 raivana guard status
 raivana guard log                            # what it refused, and what the session had read by then
+raivana guard log --summary                  # only counts for the last 7 days, with no names: safe to share
 ```
 
 | Client | Hook it uses | On a guard error |
@@ -405,9 +409,6 @@ governed centrally. The findings are yours either way.
 
 If raivana found a chain in your setup, a star helps other developers find
 it before their agent does.
-
-Raivana collects no usage data, so we only know you use it if you say so:
-[tell us](https://github.com/michaelcgood/raivana/issues/new?template=using-raivana.yml).
 
 ## Contributing
 
