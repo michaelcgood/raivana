@@ -43,15 +43,24 @@
           build-system = [ python.pkgs.hatchling ];
           dependencies = map toPackage specs;
 
-          # The full test suite runs in ci.yml. Here: the package imports, and the command starts and scans offline.
-          pythonImportsCheck = [ "raivana" ];
+          # The full test suite runs in ci.yml. Here: the package imports, and the command finds a known problem offline.
+          pythonImportsCheck = [ "raivana" ] ++ lib.optional (lib.elem "mcp" extras) "raivana.mcp_server";
           doInstallCheck = true;
           installCheckPhase = ''
             runHook preInstallCheck
             export HOME="$(mktemp -d)"
             cd "$HOME"
             $out/bin/raivana --version | grep -F "${project.version}"
-            $out/bin/raivana scan
+            echo '{"mcpServers": {
+              "files": {"command": "npx", "args": ["-y", "@modelcontextprotocol/server-filesystem", "/data"]},
+              "fetch": {"command": "uvx", "args": ["mcp-server-fetch"]}
+            }}' > .mcp.json
+            # Exit code 1 alone could also be a crash, so look for the finding too.
+            status=0
+            $out/bin/raivana scan .mcp.json --fail-on high > scan.txt || status=$?
+            cat scan.txt
+            test "$status" -eq 1
+            grep -F "cross-server lethal trifecta" scan.txt
             runHook postInstallCheck
           '';
 

@@ -4,7 +4,7 @@ name: Nix
 on:
   push:
     branches: [main]
-    paths: &paths ["flake.nix", "flake.lock", "pyproject.toml", "src/**", ".github/workflows/nix.yml"]
+    paths: &paths ["flake.nix", "flake.lock", "pyproject.toml", "README.md", "LICENSE", "NOTICE", "PATENTS.md", "src/**", ".github/workflows/nix.yml"]
   pull_request:
     paths: *paths
 
