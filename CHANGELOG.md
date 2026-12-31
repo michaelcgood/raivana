@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.3.23 - 2026-12-31
 
 - **Security: a URL whose host is unclear is refused.** `https://evil.example\@localhost/` counted as internal, because Python reads the
   host as `localhost`, while browsers and most HTTP clients connect to `evil.example`. An IPv6 address with a zone that ends in an
