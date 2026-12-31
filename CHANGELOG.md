@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased
+
+- **Security: a URL whose host is unclear is refused.** `https://evil.example\@localhost/` counted as internal, because Python reads the
+  host as `localhost`, while browsers and most HTTP clients connect to `evil.example`. An IPv6 address with a zone that ends in an
+  internal name, such as `http://[2001:db8::1%25x.localhost]/`, counted as internal too. So an agent that held private data and had
+  read untrusted input could send the data out under the bundled policies. This affects `serve-authzen`, the framework
+  integrations and `Guard` when the policy or catalog has internal domains; `Guard` has some by default. The hooks that
+  `raivana guard install` sets up and the Claude Code plugin don't read destinations and are not affected. `serve-authzen` answers such a
+  request with HTTP 400, as it does for other unclear hosts. A few malformed external URLs, such as one with two `@` or a
+  space in the host, are now refused as well.
+
 ## 0.3.22 - 2026-12-31
 
 - **`serve-authzen` can tell servers apart.** Two servers that offered a tool with the same name got the same decision and the same
