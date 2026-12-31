@@ -91,3 +91,29 @@ jobs:
           GH_REPO: ${{ github.repository }}
           TAG: ${{ github.event.release.tag_name }}
         run: gh release upload "$TAG" packages/* --clobber
+
+  cloudsmith:
+    # The apt and dnf repository. Off until the repository variables CLOUDSMITH_WORKSPACE and CLOUDSMITH_SERVICE are set.
+    # Login is GitHub OIDC for that service account: no secret is stored. Setup: packaging/linux/README.md.
+    if: github.event_name == 'release' && vars.CLOUDSMITH_WORKSPACE != '' && vars.CLOUDSMITH_SERVICE != ''
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write
+    env:
+      TARGET: ${{ vars.CLOUDSMITH_WORKSPACE }}/raivana/any-distro/any-version
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8.0.2
+        with:
+          pattern: linux-packages-*
+          path: packages/
+          merge-multiple: true
+      - uses: cloudsmith-io/cloudsmith-cli-action@588ab68e633b5d891e63f9135ec265c053f2fedf  # v3.5.1
+        with:
+          oidc-namespace: ${{ vars.CLOUDSMITH_WORKSPACE }}
+          oidc-service-slug: ${{ vars.CLOUDSMITH_SERVICE }}
+          verify-auth: "true"
+      - name: Upload
+        run: |
+          for file in packages/*.deb; do cloudsmith push deb "$TARGET" "$file"; done
+          for file in packages/*.rpm; do cloudsmith push rpm "$TARGET" "$file"; done

@@ -15,3 +15,15 @@ sudo dnf install ./raivana-VERSION-1.x86_64.rpm   # Fedora, RHEL and compatible
 
 `build.sh` makes both for the machine it runs on. `test.sh` installs one on a clean system, scans, installs the guard and
 checks that it refuses a call. The "Linux packages" workflow runs both for every release.
+
+## The apt and dnf repository (not live yet)
+
+[Cloudsmith](https://cloudsmith.com) hosts repositories for open-source projects free of charge, and asks for credit in return.
+The workflow uploads every release there once this is set up:
+
+1. In Cloudsmith, create a repository named `raivana`: a Broadcast with the Open Source visibility type.
+2. Create a service account and give it write access to that repository only.
+3. Under OpenID Connect, add a provider with the URL `https://token.actions.githubusercontent.com`, that service account, and
+   the required claims `repository` = `michaelcgood/raivana` and `event_name` = `release`. Without them, another repository on
+   GitHub could log in.
+4. In this repository's Actions variables, set `CLOUDSMITH_WORKSPACE` and `CLOUDSMITH_SERVICE` to the two short names.
