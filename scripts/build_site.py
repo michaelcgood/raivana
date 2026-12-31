@@ -823,15 +823,16 @@ def _check_page(out: Path) -> None:
               'tab.</p><a class="btn alt" href="../index.html">raivana home</a>'
               '<a class="btn alt" href="../servers/index.html">Look up an MCP server</a>'
               f'<a class="btn alt" href="{REPO_URL}">GitHub</a>')
+    page = _page("Check an MCP config for the lethal trifecta, in your browser",
+                 "Paste an MCP config and see which servers together let a prompt-injected AI agent leak your data. "
+                 "Runs in your browser; nothing is uploaded.", header, body.replace("__WHEEL__", wheels[0].name))
+    # so the next page, and a visitor counter on it, can't tell that someone came from here
     (folder / "index.html").write_text(
-        _page("Check an MCP config for the lethal trifecta, in your browser",
-              "Paste an MCP config and see which servers together let a prompt-injected AI agent leak your data. "
-              "Runs in your browser; nothing is uploaded.", header, body.replace("__WHEEL__", wheels[0].name)),
-        encoding="utf-8")
+        page.replace("<head>\n", '<head>\n<meta name="referrer" content="no-referrer">\n', 1), encoding="utf-8")
 
 
 VISITOR_COUNT = """<p style="margin:0;padding:12px 24px 20px;text-align:center;font-size:13px;opacity:.8">We count visits with
-<a href="https://www.cloudflare.com/web-analytics/">Cloudflare Web Analytics</a>: the page, the site you came from, country,
+<a href="https://www.cloudflare.com/web-analytics/">Cloudflare Web Analytics</a>: the page, the page you came from, country,
 browser, operating system, device type and loading speed. It uses no cookies.</p>
 <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "%s"}'></script>
 </body>"""
