@@ -73,7 +73,7 @@ def plain(text: Any) -> str:
 def when(ts: str) -> str:
     try:
         return datetime.datetime.fromisoformat(ts).astimezone().strftime("%Y-%m-%d %H:%M")
-    except ValueError:
+    except (ValueError, OverflowError):
         return plain(ts)
 
 
@@ -95,22 +95,26 @@ def lines_for(entry: dict[str, Any]) -> list[str]:
 
 
 def summary(entries: list[dict[str, Any]], days: int, now: datetime.datetime) -> dict[str, Any]:
-    """Counts for the last `days` days, safe to share: no tool, server, file or session names, and no other text from the log."""
-    start = now - datetime.timedelta(days=days)
+    """Counts for the last `days` calendar days here, today included. Safe to share: no tool, server, file or session
+    names, and no other text from the log."""
+    today = now.astimezone().date()
+    start = today - datetime.timedelta(days=days - 1)
     dated = []
     for entry in entries:
         try:
             at = datetime.datetime.fromisoformat(entry.get("ts", ""))
-        except ValueError:
+            day = (at if at.tzinfo else at.replace(tzinfo=datetime.timezone.utc)).astimezone().date()
+        except (ValueError, OverflowError):
             continue
-        dated.append((at if at.tzinfo else at.replace(tzinfo=datetime.timezone.utc), entry))
-    calls = [(at, e) for at, e in dated if at >= start and e.get("decision") in ("allow", "deny")]
+        if day <= today:  # a later one comes from a clock that was wrong
+            dated.append((day, entry))
+    calls = [(day, e) for day, e in dated if day >= start and e.get("decision") in ("allow", "deny")]
     refused = [e.get("rule") for _, e in calls if e["decision"] == "deny"]
-    first = min((at for at, _ in dated), default=None)
+    first = min((day for day, _ in dated), default=None)
     return {
         "days": days,
-        "log_starts": first.astimezone().date().isoformat() if first and first > start else None,
-        "active_days": len({at.astimezone().date() for at, _ in calls}),
+        "log_starts": first.isoformat() if first and first > start else None,
+        "active_days": len({day for day, _ in calls}),
         "sessions": len({e.get("session") for _, e in calls}),
         "calls": len(calls),
         "refused": len(refused),
