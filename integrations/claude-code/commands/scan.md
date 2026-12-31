@@ -6,7 +6,7 @@ argument-hint: "[path]"
 
 Run `raivana scan $ARGUMENTS` and report the result.
 
-raivana reads MCP config files only. It does not start or connect to any server, and it redacts secrets in its
+`raivana scan` reads MCP config files, and writes a file only if the user passes an option such as `--sarif`. It does not start or connect to any server, and it redacts secrets in its
 output.
 
 For each finding, say in one or two sentences which servers are involved and what each one contributes (private
