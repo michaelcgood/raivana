@@ -287,3 +287,93 @@ def test_rego_agrees_with_the_built_in_engine_on_every_reading_and_its_reasons()
                 for held in (False, True)]
     engine = RegoEngine(policy)
     assert engine.decide_all(requests) == [engine.decide(r) for r in requests]
+
+
+@pytest.mark.parametrize("own", [{"tools": {}}, {"resources": [{"uri_prefix": "crm://", "resource_type": "document"}]}])
+def test_listing_a_server_keeps_the_order_of_the_general_resources(own):
+    general = [{"uri_prefix": "data://all/", "resource_type": "secret"}, {"uri_prefix": "data://all/notes/", "resource_type": "document"}]
+    point = pdp({"resources": general, "servers": {CRM: own}}, "AI agents may read documents.\n")
+    assert call(point, "data://all/notes/1", CRM, "resources/read")[0] is False
+    assert [prefix for prefix, _ in point.catalog.at(CRM).resources if prefix.startswith("data:")] == ["data://all/", "data://all/notes/"]
+
+
+def test_the_rego_query_needs_no_newer_syntax():
+    """OPA before 1.0 has no `some x in` in a query without an import."""
+    import inspect
+
+    from raivana.authzen import RegoEngine
+
+    assert " in input" not in inspect.getsource(RegoEngine.__init__)
+
+
+def test_a_narrower_general_entry_does_not_replace_a_stricter_one_of_the_server():
+    """Both apply: the policy has to permit both types, and the session gets the flags of both."""
+    general = [{"uri_prefix": "data://public/", "resource_type": "document"}]
+    own = {CRM: {"resources": [{"uri_prefix": "data://", "resource_type": "customer_record", "reads_private": True}]}}
+    documents = "AI agents may read documents.\n"
+    assert call(pdp({"resources": general, "servers": own}, documents), "data://public/1", CRM, "resources/read")[0] is False
+    both = pdp({"resources": general, "servers": own}, documents + "AI agents may read customer records.\n")
+    assert call(both, "data://public/1", CRM, "resources/read") == (True, True, False)
+
+
+def test_random_catalogs_keep_the_rules():
+    """Listing a server never loosens anything for the others, and no entry that applies to a request is overlooked."""
+    import random
+
+    rng = random.Random(11)
+    types = ["document", "customer_record", "web_page"]
+    policies = [compile_policy(text) for text in (
+        "AI agents may read documents.\n", "AI agents may read documents.\nAI agents may read customer records.\n",
+        "AI agents may read documents.\nAI agents may read customer records.\nAI agents may read web pages.\n")]
+    prefixes = ["d://", "d://a/", "d://a/b/", "d://a/b/c/", "d://z/", "e://"]
+    uris = ["d://a/b/c/1", "d://a/b/1", "d://a/1", "d://z/1", "d://q", "e://a/1", "D://a/b/1", "d://a/%62/1", "f://x"]
+
+    def table():
+        return [{"uri_prefix": p, "resource_type": rng.choice(types), "reads_private": rng.random() < 0.5,
+                 "ingests_untrusted": rng.random() < 0.5} for p in rng.sample(prefixes, rng.randint(0, 4))]
+
+    def first(entries, uri):
+        return next((e for e in entries if uri.startswith(e["uri_prefix"])), None)
+
+    def flags(result):
+        return {name for name, on in zip(("private", "untrusted"), result[1:], strict=True) if on}
+
+    permitted = 0
+    for _ in range(1500):
+        policy, dictionary = rng.choice(policies)
+        general, own = table(), {CRM: table(), ARCHIVE: table()}
+
+        def make(catalog):
+            return AuthZenPDP(policy, catalog=Catalog.from_dict(catalog), dictionary=dictionary, clock=lambda: NOW)  # noqa: B023
+
+        point = make({"resources": general, "servers": {s: {"resources": r} for s, r in own.items()}})
+        plain = make({"resources": general})
+        empty = make({"resources": general, "servers": {CRM: {}}})
+        uri = rng.choice(uris)
+        alone, crm, archive, unknown = (call(plain, uri, None, "resources/read"), *(
+            call(point, uri, s, "resources/read") for s in (CRM, ARCHIVE, "https://unknown.example")))
+        assert call(empty, uri, CRM, "resources/read") == alone
+        if unknown[0]:
+            permitted += 1
+            assert alone[0] and crm[0] and archive[0]
+            assert flags(unknown) >= flags(alone) | flags(crm) | flags(archive)
+        mine, theirs = first(own[CRM], uri), first(general, uri)
+        applies = [mine or theirs]
+        if mine and theirs and len(theirs["uri_prefix"]) > len(mine["uri_prefix"]):
+            applies.append(theirs)
+        if crm[0]:
+            allowed = {str(c.value) for r in policy.rules for c in r.resource}
+            for e in filter(None, applies):
+                assert e["resource_type"] in allowed
+                assert flags(crm) >= {n for n, k in (("private", "reads_private"), ("untrusted", "ingests_untrusted")) if e[k]}
+    assert permitted > 50
+
+
+def test_rego_must_answer_for_every_reading():
+    from raivana.authzen import RegoEngine
+
+    engine = object.__new__(RegoEngine)
+    engine.query_all = ""
+    engine._eval = lambda query, data: [{"decision": "Permit", "reasons": []}]
+    with pytest.raises(RuntimeError, match="1 decisions for 2"):
+        engine.decide_all([{}, {}])

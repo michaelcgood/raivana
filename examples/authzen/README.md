@@ -108,8 +108,9 @@ Two servers can offer a tool with the same name. List what each one does under `
 }
 ```
 
-- **A listed server** gets its own `tools`, `resources` and `prompts`, and the general ones for a name it doesn't list. A general
-  resource prefix that is narrower than the server's matching one comes first, so a broad entry can't hide a stricter one.
+- **A listed server** gets its own `tools`, `resources` and `prompts`, and the general ones for a name it doesn't list. If a
+  general resource prefix is narrower than the server's matching one, both apply: the policy has to permit both types, and the
+  session gets the flags of both.
 - **A server that is missing, not listed or spelled differently** could be any of them. The call is permitted only if the policy
   permits the general entry (an unlisted tool, if there is none) and every listed server's, and it adds to the session what any of
   them would. Ids are compared exactly. When such a call is permitted, `context.also_read_as` lists the other readings.

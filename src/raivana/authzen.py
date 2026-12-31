@@ -153,6 +153,7 @@ class Catalog:
     prompts: dict[str, Profile] = field(default_factory=dict)
     servers: dict[str, Catalog] = field(default_factory=dict)  # by server id: its own tools, resources and prompts
     gateways: dict[str, tuple[str, ...]] = field(default_factory=dict)  # a token's audience -> the servers behind it
+    general: list[tuple[str, Profile]] = field(default_factory=list)  # in a server's view: the resources of the whole catalog
 
     @classmethod
     def from_dict(cls, data: dict[str, Any]) -> Catalog:
@@ -180,15 +181,11 @@ class Catalog:
         return cls.from_dict(json.loads(text))
 
     def at(self, server: str) -> Catalog:
-        """What this catalog says about one listed server: its own entries, then the general ones. A general entry for a
-        narrower part of one of the server's resources comes before that one, so a broad entry doesn't hide it."""
+        """What this catalog says about one listed server: its own entries, then the general ones."""
         own = self.servers[server]
-        merged = list(own.resources)
-        for prefix, profile in self.resources:
-            if all(prefix != p for p, _ in own.resources):
-                at = next((i for i, (p, _) in enumerate(merged) if prefix != p and prefix.startswith(p)), len(merged))
-                merged.insert(at, (prefix, profile))
-        return Catalog({**self.tools, **own.tools}, merged, self.internal_domains, {**self.prompts, **own.prompts})
+        general = [r for r in self.resources if all(r[0] != prefix for prefix, _ in own.resources)]
+        return Catalog({**self.tools, **own.tools}, [*own.resources, *general], self.internal_domains,
+                       {**self.prompts, **own.prompts}, general=self.resources)
 
     def views(self, server: str | None) -> list[Catalog]:
         """The catalogs that could apply to a request for `server`. One that is missing, unlisted or misspelled could be
@@ -199,6 +196,13 @@ class Catalog:
 
     def resource(self, uri: str) -> Profile | None:
         return next((p for prefix, p in self.resources if uri.startswith(prefix)), None)
+
+    def narrower_general(self, uri: str) -> Profile | None:
+        """The general entry for `uri` if it is for a narrower part than the server's own. Which of the two is stricter
+        can't be known here, so both apply."""
+        own = next((prefix for prefix, _ in self.resources if uri.startswith(prefix)), "")
+        found = next(((prefix, p) for prefix, p in self.general if uri.startswith(prefix)), None)
+        return found[1] if found and found[0] != own and found[0].startswith(own) else None
 
     def possible_resources(self, uri: str) -> tuple[bool, list[Profile]]:
         """The other entries a server could take `uri` for, and whether the policy must permit those as well.
@@ -417,8 +421,11 @@ def _read_as(catalog: Catalog, method: str, resource: dict[str, Any], context: d
         entry = catalog.resource(item)
         kind = entry.resource_type if entry else "mcp_resource"
         unsure, possible = catalog.possible_resources(item)
-        return "read", [kind, *(dict.fromkeys(p.resource_type for p in possible if p.resource_type != kind) if unsure else ())], \
-            None, entry, possible
+        needed = list(possible) if unsure else []
+        if general := catalog.narrower_general(item):
+            needed.append(general)
+            possible = [*possible, general]
+        return "read", list(dict.fromkeys([kind, *(p.resource_type for p in needed)])), None, entry, possible
     if method == "prompts/get":
         prompt = catalog.prompts.get(item)
         return "read", [prompt.resource_type if prompt else "prompt"], None, prompt, []
@@ -455,7 +462,7 @@ class RegoEngine:
         self.path = Path(self._dir.name) / "policy.rego"
         self.path.write_text(self.rego, encoding="utf-8", newline="\n")
         self.query = f'{{"decision": data.{self.package}.decision, "reasons": data.{self.package}.reasons}}'
-        self.query_all = (f'[r | some x in input; d := data.{self.package}.decision with input as x; '
+        self.query_all = (f'[r | x := input[_]; d := data.{self.package}.decision with input as x; '
                           f'why := data.{self.package}.reasons with input as x; '
                           'r := {"decision": d, "reasons": why}]')
 
@@ -569,20 +576,23 @@ class AuthZenPDP:
                 "access_evaluations_endpoint": self.base_url + EVALUATIONS}
 
     # ------------------------------------------------------------------ deciding
-    def _decide_all(self, requests: list[dict[str, Any]]) -> list[_Outcome]:
-        """One outcome for each request, up to the first that is not permitted."""
+    def _decide_all(self, requests: list[dict[str, Any]]) -> tuple[int, _Outcome]:
+        """The first of the requests that is not permitted, or the first one if all are, and its outcome."""
+        for i, request in enumerate(requests):
+            if self.reference.decide(request)[0] != "Permit":  # no engine can permit this one, so ask about it alone
+                return i, self._decide(request)
         known: list[tuple[str, list[str]]] | None = None
         if len(requests) > 1 and hasattr(self.engine, "decide_all"):
             try:
                 known = self.engine.decide_all(requests)
             except Exception as e:  # noqa: BLE001 - any engine failure denies the request
-                return [_Outcome(False, [], "evaluation_error", f"{self.engine.name}: {e}")]
+                return 0, _Outcome(False, [], "evaluation_error", f"{self.engine.name}: {e}")
         outcomes = []
         for i, request in enumerate(requests):
             outcomes.append(self._decide(request, known[i] if known else None))
             if not outcomes[-1].allowed:
-                break
-        return outcomes
+                return i, outcomes[-1]
+        return 0, outcomes[0]
 
     def _decide(self, request: dict[str, Any], known: tuple[str, list[str]] | None = None) -> _Outcome:
         ref, ref_reasons = self.reference.decide(request)
@@ -618,9 +628,8 @@ class AuthZenPDP:
         now = self.clock()
         norm = normalize(req, self.catalog, now)
         ways = [norm.request, *norm.others]
-        outcomes = self._decide_all(ways)
-        refused = not outcomes[-1].allowed
-        request, out = (ways[len(outcomes) - 1], outcomes[-1]) if refused else (ways[0], outcomes[0])
+        n, out = self._decide_all(ways)
+        request = ways[n]
         ctx: dict[str, Any] = {"id": self._id(request), "reasons": [self._reason(r) for r in out.reasons]}
         if not out.allowed:
             ctx["reason"] = out.code
@@ -644,7 +653,7 @@ class AuthZenPDP:
         approved = copy.deepcopy(needed)
         for r in approved:
             r["environment"]["human_approval"] = True
-        if not self._decide_all(approved)[-1].allowed:
+        if not self._decide_all(approved)[1].allowed:
             return  # a hard block: approval would not change the outcome
         rule_id = out.reasons[0] if out.reasons else None
         text = self._rules[rule_id].source_text if rule_id in self._rules else "No rule permits this call without " \
