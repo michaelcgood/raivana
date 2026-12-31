@@ -350,17 +350,17 @@ def hook_python(command: str) -> str | None:
 
 def _plain_python3_problem(project: str | Path | None = None) -> str | None:
     """Why a hook that starts plain `python3` does not run, as far as the PATH here shows. The client may be started outside the
-    virtual environment that raivana runs in, so a `python3` in one doesn't count."""
+    virtual environment that raivana runs in, so a `python3` in one doesn't count. This only looks: PATH can lead into a
+    repository, so nothing found on it is started."""
     in_environment = None
     for folder in os.environ.get("PATH", os.defpath).split(os.pathsep):
         python = shutil.which("python3", path=folder) if folder else None
-        if not python or not os.path.isabs(python) or _inside_project(python, project):
+        if not python or not os.path.isabs(python):
             continue
         if _in_environment(os.path.abspath(python)):
             in_environment = in_environment or python
-            continue
-        probe = _probe(python)
-        return None if probe and probe[0] >= (3, 9) else f"python3 does not work here ({python}), so the hook does not run"
+        elif not _inside_project(python, project):
+            return None
     if in_environment:
         return f"python3 is only in a virtual environment here ({in_environment}), so the hook does not run outside it"
     return "python3 is not on the PATH here, so the hook does not run"
