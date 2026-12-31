@@ -377,3 +377,24 @@ def test_rego_must_answer_for_every_reading():
     engine._eval = lambda query, data: [{"decision": "Permit", "reasons": []}]
     with pytest.raises(RuntimeError, match="1 decisions for 2"):
         engine.decide_all([{}, {}])
+
+
+@pytest.mark.parametrize("together", [True, False])
+@pytest.mark.parametrize("fails", [True, False])
+def test_an_engine_that_refuses_only_a_later_reading_refuses_the_call(together, fails):
+    class Stub:
+        name = "stub"
+
+        def decide(self, request):
+            if request["action"] != "read":
+                return "Permit", []
+            if fails:
+                raise RuntimeError("no answer")
+            return "Deny", []
+
+    if together:
+        Stub.decide_all = lambda self, requests: [self.decide(r) for r in requests]
+    point = pdp({"servers": {CRM: {"tools": {"lookup": PRIVATE}}}}, POLICY + "AI agents may call tools.\n")
+    assert call(point) == (True, True, False)  # the built-in engine permits both readings
+    point.engine = Stub()
+    assert call(point) == (False, False, False)
