@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- The Claude plugin's hook command passes `claude plugin validate --strict` again. The hook does the same as before.
+
 ## 0.3.24 - 2026-12-31
 
 - **Security: a live policy accepts only sentences that Raivana can check.** Your own policy text could permit more than it said, with no
