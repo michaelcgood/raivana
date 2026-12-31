@@ -7,7 +7,7 @@
           {
             "type": "command",
             "name": "raivana-guard",
-            "command": "cd \"${extensionPath}\"; RAIVANA_PATH=\"$(/bin/sh \"${extensionPath}/hooks/safe-path.sh\" \"$OLDPWD\")\"; PATH=\"${RAIVANA_PATH:-$PATH}\"; python3 -I -S \"${extensionPath}${/}integrations${/}guard${/}raivana_guard.py\" --client gemini",
+            "command": "cd \"${extensionPath}\"; RAIVANA_PATH=$(/bin/sh \"${extensionPath}/hooks/safe-path.sh\" \"$OLDPWD\"); PATH=\"${RAIVANA_PATH:-$PATH}\"; python3 -I -S \"${extensionPath}${/}integrations${/}guard${/}raivana_guard.py\" --client gemini",
             "timeout": 10000
           }
         ]
