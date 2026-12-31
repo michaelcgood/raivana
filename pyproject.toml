@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "raivana"
-version = "0.3.21"
+version = "0.3.23"
 description = "Finds MCP server combinations that give an AI agent the lethal trifecta (private data, untrusted input, egress) and blocks the last step. Claude Code plugin, GitHub Action, Cedar/Rego. Offline. Reference implementation of US Patent 10,606,957 B1."
 readme = "README.md"
 license = "Apache-2.0"
@@ -59,7 +59,7 @@ strands = ["strands-agents>=1.70"]
 # No crewai extra: crewai pins mcp<2 and the mcp extra needs mcp>=2. uv resolves all extras together (uv sync),
 # so an extra that conflicts with another breaks every uv install. Install crewai next to raivana instead.
 all = ["raivana[llm,server,mcp,verify,aws]"]
-dev = ["raivana[all,bedrock,langchain,openai-agents]", "google-adk[mcp]>=1.20", "fastmcp>=4.2; python_version >= '3.11'", "pydantic-ai-slim>=2.0; python_version >= '3.11'", "agno>=3.3", "smolagents>=1.26", "llama-index-core>=0.14; python_version >= '3.11'", "strands-agents>=1.70", "pytest>=8", "httpx>=0.27", "ruff>=0.5", "mypy>=1.18", "types-PyYAML", "pypdf>=5", "lupa>=2.0"]
+dev = ["raivana[all,bedrock,langchain,openai-agents]", "google-adk[mcp]>=1.20", "fastmcp>=4.2; python_version >= '3.11'", "pydantic-ai-slim>=2.0; python_version >= '3.11'", "agno>=3.3", "smolagents>=1.26", "llama-index-core>=0.14; python_version >= '3.11'", "strands-agents>=1.70", "pytest>=8", "pytest-xdist>=3.6", "httpx>=0.27", "ruff>=0.5", "mypy>=1.18", "types-PyYAML", "pypdf>=5", "lupa>=2.0"]
 
 [project.scripts]
 raivana = "raivana.cli:main"
