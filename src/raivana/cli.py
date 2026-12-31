@@ -1332,7 +1332,7 @@ def guard_status(scope: str, project_dir: str | None) -> None:
             mark = "[yellow]installed, but out of date: run raivana guard install again[/]"
         problem = entry_problem(c, scope, project_dir)
         if problem:
-            fix = "install Python 3.11 or later outside a virtual environment" if problem.startswith("python3 ") else \
+            fix = "install Python 3.11 or later outside a virtual environment" if scope == "project" and problem.startswith("python3 ") else \
                 "run raivana guard install again"
             mark = f"[red]installed, but {escape(problem)}: {fix}[/]"
         seen = "" if scope == "project" or c in found else " [dim](client not found)[/]"
