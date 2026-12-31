@@ -3,7 +3,7 @@
 ## Unreleased
 
 - **The Claude plugin's `/raivana:scan` and `/raivana:sync` need `raivana` installed.** They no longer download it with `uvx`. The
-  hook still needs nothing installed. The plugin's README has the install and upgrade commands.
+  hook still needs only `python3`. The plugin's README has the install and upgrade commands.
 
 ## 0.3.23 - 2026-12-31
 
