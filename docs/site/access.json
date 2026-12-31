@@ -431,7 +431,7 @@
    },
    "confirm": {
     "answer": "partly",
-    "note": "Its Ask BrowserStack tool asks you if you set `ASK_BROWSERSTACK_RELAY_TRANSPORT=elicit`; by default the AI model passes on the approval. Other tools don't ask",
+    "note": "Its BrowserStack AI tools ask you if you set `ASK_BROWSERSTACK_RELAY_TRANSPORT=elicit`; by default the AI model passes on the approval. Other tools don't ask",
     "evidence": "https://github.com/browserstack/mcp-server/blob/f682a63e1947344e7b682a30006d844c8cf48afa/src/tools/ask-browserstack/register.ts#L641"
    }
   },
@@ -2308,40 +2308,6 @@
   "owner_checked": null
  },
  {
-  "title": "monday.com",
-  "server": "mondaycom/mcp",
-  "commit": "5b692dfa9a77cb331186e9b65d2c889cd45dfc7d",
-  "commit_date": "2026-12-30",
-  "read_on": "2026-12-30",
-  "facts": {
-   "readonly": {
-    "answer": "yes",
-    "note": "`--read-only`, off by default, in the local program",
-    "evidence": "https://github.com/mondaycom/mcp/blob/5b692dfa9a77cb331186e9b65d2c889cd45dfc7d/README.md#L353"
-   },
-   "tools": {
-    "answer": "partly",
-    "note": "By mode, with `--mode`",
-    "evidence": "https://github.com/mondaycom/mcp/blob/5b692dfa9a77cb331186e9b65d2c889cd45dfc7d/README.md#L352"
-   },
-   "network": {
-    "answer": "hosted",
-    "note": "Hosted by the vendor, or a local program",
-    "evidence": "https://github.com/mondaycom/mcp/blob/5b692dfa9a77cb331186e9b65d2c889cd45dfc7d/README.md#L74"
-   },
-   "login": {
-    "answer": "yes",
-    "note": "OAuth when hosted",
-    "evidence": "https://github.com/mondaycom/mcp/blob/5b692dfa9a77cb331186e9b65d2c889cd45dfc7d/README.md#L85"
-   },
-   "confirm": {
-    "answer": "no",
-    "note": "None found"
-   }
-  },
-  "owner_checked": null
- },
- {
   "title": "MongoDB",
   "server": "mongodb-js/mongodb-mcp-server",
   "commit": "7ffd59f8aee06276f543700e56dacb2d3a7ac6c7",
@@ -2566,7 +2532,7 @@
    },
    "login": {
     "answer": "yes",
-    "note": "A Netlify login when hosted; only the tool list is open",
+    "note": "A Netlify login when hosted; OpenAI and Codex clients can list the tools without one",
     "evidence": "https://github.com/netlify/netlify-mcp/blob/2cc532c0fa3b91b8848a58f11c8614f9e1f3f7f4/netlify/functions/mcp.ts#L101"
    },
    "confirm": {
