@@ -167,7 +167,7 @@ class RaivanaMiddleware(Middleware):
                                 engine=engine)
         if self.client.pdp is not None:
             cat = self.client.pdp.catalog
-            for name, p in [*cat.resources, *cat.prompts.items()]:
+            for name, p in [e for c in (cat, *cat.servers.values()) for e in (*c.resources, *c.prompts.items())]:
                 if p.action != "read" or p.destination or p.url_arg:
                     raise ValueError(f"catalog resource or prompt {name!r}: action, destination and url_arg have no effect")
         self.key = key
