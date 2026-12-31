@@ -45,12 +45,14 @@ def test_plugin_and_marketplace_manifests():
     assert cmd["onFailure"] == "block" and "${CLAUDE_PLUGIN_ROOT}/hooks/raivana_guard.py" in cmd["command"]
 
 
-def test_commands_run_the_released_version():
+def test_commands_run_an_installed_raivana_and_download_nothing():
     commands = sorted((PLUGIN / "commands").glob("*.md"))
-    assert {c.stem for c in commands} == {"scan", "sync"}
+    assert {c.stem: re.findall(r"`(raivana [^`]*)`", c.read_text(encoding="utf-8"))[0] for c in commands} == {
+        "scan": "raivana scan $ARGUMENTS", "sync": "raivana hook sync $ARGUMENTS"}
     for cmd in commands:
-        pins = set(re.findall(r"uvx raivana(\S*)", cmd.read_text(encoding="utf-8")))
-        assert pins == {f"=={__version__}"}, (cmd.name, pins)
+        text = cmd.read_text(encoding="utf-8")
+        assert not re.search(r"\b(uvx|pipx|npx|uv|pip) ", text), cmd.name
+        assert "Do not install it yourself" in text, cmd.name
 
 
 def test_hook_script_uses_only_the_standard_library():
