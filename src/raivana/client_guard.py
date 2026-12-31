@@ -743,7 +743,7 @@ def entry_problem(client: str, scope: str = "user", project_dir: str | Path | No
         named = next((p for c in commands if (p := hook_python(c))), None)
         if named:
             return f"the project's file names a program of its own ({named}), which raivana does not write"
-        return next((p for c in commands if (p := python_problem(c, project_file=True))), None)
+        return next((p for c in commands if (p := python_problem(c, project_file=True, project=project_dir))), None)
     return next((p for c in commands if (p := python_problem(c, client == "codex", project=project_dir))), None)
 
 
