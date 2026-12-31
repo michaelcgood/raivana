@@ -256,7 +256,7 @@
    },
    "network": {
     "answer": "yes",
-    "note": "127.0.0.1; the Docker instructions also open the port on 127.0.0.1 only",
+    "note": "127.0.0.1; the Docker instructions also open the port on 127.0.0.1 only. The Copilot Studio setup uses 0.0.0.0",
     "evidence": "https://github.com/Tiberriver256/mcp-server-azure-devops/blob/1096dbe8ce0d432ff01102501f869ce5834f75b3/docs/deployment/http-and-docker.md#L38"
    },
    "login": {
@@ -2418,7 +2418,7 @@
   "facts": {
    "readonly": {
     "answer": "yes",
-    "note": "`--read-only`, off by default",
+    "note": "`--read-only true`, off by default",
     "evidence": "https://github.com/neo4j/mcp/blob/75785c521a8c9a48ccffbe6c2c04cceeaf41c3cd/internal/cli/args.go#L29"
    },
    "tools": {
@@ -2559,9 +2559,9 @@
     "evidence": "https://github.com/cbcoutinho/nextcloud-mcp-server/blob/471b701ffd53741e98e49fb551c4cafeeb8b690a/README.md#L79"
    },
    "network": {
-    "answer": "yes",
-    "note": "127.0.0.1; the Docker instructions also open the port on 127.0.0.1 only",
-    "evidence": "https://github.com/cbcoutinho/nextcloud-mcp-server/blob/471b701ffd53741e98e49fb551c4cafeeb8b690a/README.md#L60"
+    "answer": "partly",
+    "note": "127.0.0.1 in the program and the README's Docker command; the supplied Terraform setup uses a public load balancer",
+    "evidence": "https://github.com/cbcoutinho/nextcloud-mcp-server/blob/471b701ffd53741e98e49fb551c4cafeeb8b690a/infra/terraform/nextcloud-mcp-server/alb.tf#L58"
    },
    "login": {
     "answer": "partly",
@@ -3428,9 +3428,9 @@
     "note": "None found"
    },
    "network": {
-    "answer": "partly",
-    "note": "127.0.0.1 in the program; the Docker image listens on 0.0.0.0",
-    "evidence": "https://github.com/marcelmarais/spotify-mcp-server/blob/28d7be755f2de871cefe186a4edf0a47a3f75588/Dockerfile#L46"
+    "answer": "yes",
+    "note": "127.0.0.1; the supplied Docker setup opens no port on your computer",
+    "evidence": "https://github.com/marcelmarais/spotify-mcp-server/blob/28d7be755f2de871cefe186a4edf0a47a3f75588/docker-compose.yml#L34"
    },
    "login": {
     "answer": "partly",
@@ -3864,9 +3864,9 @@
     "evidence": "https://github.com/sirkirby/unifi-mcp/blob/f32dc3b1d8dca7103af52ebf84bbe51f3d1bf278/apps/network/docs/configuration.md#L91"
    },
    "network": {
-    "answer": "partly",
-    "note": "HTTP is off by default and uses 127.0.0.1, also in the supplied Docker Compose file; the separate home image opens port 8443 to your network",
-    "evidence": "https://github.com/sirkirby/unifi-mcp/blob/f32dc3b1d8dca7103af52ebf84bbe51f3d1bf278/apps/home/README.md#L8"
+    "answer": "yes",
+    "note": "HTTP is off by default and uses 127.0.0.1; the supplied Docker Compose file also opens the MCP ports on 127.0.0.1 only",
+    "evidence": "https://github.com/sirkirby/unifi-mcp/blob/f32dc3b1d8dca7103af52ebf84bbe51f3d1bf278/docker/docker-compose.yml#L21"
    },
    "login": {
     "answer": "no",
