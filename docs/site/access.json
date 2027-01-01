@@ -8,7 +8,7 @@
   "facts": {
    "readonly": {
     "answer": "no",
-    "note": "None found; the README lists read-only permissions for the Airtable token",
+    "note": "No switch found; each tool is marked read-only or not, and the README lists read-only permissions for the Airtable token",
     "evidence": "https://github.com/domdomegg/airtable-mcp-server/blob/1fc90681b5fc43b880e5cdf0b565c5b998d0f8bc/README.md#L11"
    },
    "tools": {
@@ -30,7 +30,10 @@
     "note": "None found"
    }
   },
-  "owner_checked": null
+  "owner_checked": {
+   "date": "2027-01-01",
+   "link": "https://github.com/domdomegg/airtable-mcp-server/issues/165#issuecomment-8281757413"
+  }
  },
  {
   "title": "Alpaca",
@@ -131,7 +134,10 @@
     "note": "None found"
    }
   },
-  "owner_checked": null
+  "owner_checked": {
+   "date": "2026-12-31",
+   "link": "https://github.com/apify/apify-mcp-server/issues/2163#issuecomment-8250737845"
+  }
  },
  {
   "title": "Auth0 (self-hosted)",
