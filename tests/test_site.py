@@ -287,3 +287,20 @@ def test_an_entry_whose_code_changed_says_so_and_loses_the_plain_owner_tag(tmp_p
     assert "Not yet checked by owner; code changed since we read it" in \
         (tmp_path / "access" / f"{site._access_slug(other)}.html").read_text(encoding="utf-8")
     assert sum("The code has changed" in p.read_text(encoding="utf-8") for p in (tmp_path / "access").glob("*.html")) == 2
+
+
+def test_robots_txt_names_the_sitemap(site):
+    out, _ = site
+    robots = (out / "robots.txt").read_text(encoding="utf-8")
+    assert "User-agent: *" in robots and "Sitemap: https://example.test/raivana/sitemap.xml" in robots
+    assert "Disallow" not in robots
+
+
+def test_indexnow_key_file_holds_only_a_safe_key(tmp_path):
+    mod = _build_site_module()
+    path = mod.write_indexnow_key(tmp_path, "a1b2c3d4-e5f6")
+    assert path.name == "a1b2c3d4-e5f6.txt" and path.read_text(encoding="utf-8") == "a1b2c3d4-e5f6"
+    for bad in ("short", "../../etc/passwd", "key with spaces", "x" * 129):
+        with pytest.raises(SystemExit):
+            mod.write_indexnow_key(tmp_path, bad)
+

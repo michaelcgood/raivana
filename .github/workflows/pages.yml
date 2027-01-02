@@ -42,9 +42,11 @@ jobs:
         env:
           # Cloudflare Web Analytics' site token. It is public: every page shows it. Without the variable, no visitor counter.
           VISITOR_COUNT_TOKEN: ${{ vars.CLOUDFLARE_WEB_ANALYTICS_TOKEN }}
+          # IndexNow key, public by design (it is served as KEY.txt). Without the variable, no key file and no notice.
+          INDEXNOW_KEY: ${{ vars.INDEXNOW_KEY }}
         run: >-
           python scripts/build_site.py --out _site --pdf --access-changed "$RUNNER_TEMP/access-changed.json"
-          --visitor-count-token="$VISITOR_COUNT_TOKEN"
+          --visitor-count-token="$VISITOR_COUNT_TOKEN" --indexnow-key="$INDEXNOW_KEY"
       - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d  # v6.0.0
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf  # v5.0.1
         with:
@@ -59,3 +61,17 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346  # v5.0.1
+      - name: Tell search engines the pages changed (IndexNow; off unless the INDEXNOW_KEY variable is set)
+        if: ${{ vars.INDEXNOW_KEY != '' }}
+        continue-on-error: true  # a refused notice must never fail a deploy
+        env:
+          INDEXNOW_KEY: ${{ vars.INDEXNOW_KEY }}
+        run: |
+          python3 - <<'PY'
+          import json, os, re, urllib.request
+          site, key = "https://raivana.dev/", os.environ["INDEXNOW_KEY"]
+          urls = re.findall(r"<loc>([^<]+)</loc>", urllib.request.urlopen(site + "sitemap.xml", timeout=30).read().decode())
+          body = json.dumps({"host": "raivana.dev", "key": key, "keyLocation": f"{site}{key}.txt", "urlList": urls[:10000]}).encode()
+          req = urllib.request.Request("https://api.indexnow.org/indexnow", body, {"Content-Type": "application/json; charset=utf-8"})
+          print(urllib.request.urlopen(req, timeout=30).status, len(urls), "pages")
+          PY

@@ -920,6 +920,7 @@ def build(out: Path, pdf: bool = False, site_url: str = SITE_URL, changed: dict[
     (out / "policies.html").write_text(index, encoding="utf-8")
     shutil.copyfile(LOGO, out / "raivana-logo.png")
     shutil.copyfile(ROOT / "llms.txt", out / "llms.txt")
+    (out / "robots.txt").write_text(f"User-agent: *\nAllow: /\n\nSitemap: {site_url}sitemap.xml\n", encoding="utf-8")
     (out / "index.html").write_text(_home(site_url), encoding="utf-8")
     _review_page(out, site_url)
     for page in [out / "index.html", out / "policies.html", out / "check" / "index.html", out / "review" / "index.html", out / "opa" / "index.html", out / "authzen" / "index.html",
@@ -1174,6 +1175,15 @@ uvx raivana demo-audit       # the sample audit report</pre>
 """
 
 
+def write_indexnow_key(out: Path, key: str) -> Path:
+    """Publish the IndexNow key file, so search engines accept this site's change notices. The key is public by design."""
+    if not re.fullmatch(r"[A-Za-z0-9-]{8,128}", key):
+        raise SystemExit("the IndexNow key must be 8 to 128 letters, digits or -")
+    path = out / f"{key}.txt"
+    path.write_text(key, encoding="utf-8")
+    return path
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--out", type=Path, default=ROOT / "_site")
@@ -1181,10 +1191,13 @@ def main() -> None:
     ap.add_argument("--site-url", default=SITE_URL, help="absolute URL the site is served from (for link previews)")
     ap.add_argument("--access-changed", type=Path, help="the file written by scripts/check_access.py --json")
     ap.add_argument("--visitor-count-token", default="", help="Cloudflare Web Analytics site token; empty: no counter")
+    ap.add_argument("--indexnow-key", default="", help="IndexNow key to publish as KEY.txt; empty: no key file")
     a = ap.parse_args()
     url = a.site_url if a.site_url.endswith("/") else a.site_url + "/"
     changed = json.loads(a.access_changed.read_text(encoding="utf-8")) if a.access_changed else None
     s = build(a.out, a.pdf, url, changed)
+    if a.indexnow_key:
+        print(f"wrote {write_indexnow_key(a.out, a.indexnow_key).name}")
     if a.visitor_count_token:
         print(f"visitor counter on {count_visits(a.out, a.visitor_count_token)} pages")
     print(f"built {a.out}: {s['identities']} identities, {s['findings']} findings, {s['verified']}/"
