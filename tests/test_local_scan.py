@@ -364,3 +364,35 @@ def test_every_filesystem_write_tool_is_listed():
     fs = next(m for m in builtin_manifests() if m.id == "filesystem")
     for name in ("append_file", "copy_file", "delete_file", "delete_directory"):
         assert fs.tools[name].legs == {"E"}, name
+
+
+def test_star_line_only_for_a_person_after_a_finding(monkeypatch):
+    """The star ask shows after a finding at a terminal, and never in CI, when piped, opted out or with no finding."""
+    from raivana import cli
+
+    found, clean = {"findings": [object()]}, {"findings": []}
+    monkeypatch.delenv("CI", raising=False)
+    monkeypatch.delenv("RAIVANA_NO_STAR", raising=False)
+    monkeypatch.setattr(cli.sys.stdout, "isatty", lambda: True, raising=False)
+    assert cli._print_star_line(found) is True
+    assert cli._print_star_line(clean) is False
+    monkeypatch.setenv("RAIVANA_NO_STAR", "1")
+    assert cli._print_star_line(found) is False
+    monkeypatch.delenv("RAIVANA_NO_STAR")
+    monkeypatch.setenv("CI", "true")
+    assert cli._print_star_line(found) is False
+    monkeypatch.delenv("CI")
+    monkeypatch.setattr(cli.sys.stdout, "isatty", lambda: False, raising=False)
+    assert cli._print_star_line(found) is False
+
+
+def test_star_line_never_in_json(tmp_path, monkeypatch):
+    """Machine output stays clean: a JSON scan with a finding carries no star ask."""
+    home = tmp_path / "home"
+    (home / ".claude.json").parent.mkdir(parents=True, exist_ok=True)
+    (home / ".claude.json").write_text(json.dumps({"mcpServers": USER_CFG["mcpServers"]}))
+    monkeypatch.setenv("HOME", str(home))
+    monkeypatch.setenv("USERPROFILE", str(home))
+    monkeypatch.chdir(tmp_path)
+    result = CliRunner().invoke(main, ["scan", "--json"])
+    assert "a star helps" not in result.output

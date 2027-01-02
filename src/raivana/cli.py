@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import datetime
 import json
+import os
 import sys
 from pathlib import Path
 from typing import Any, Literal
@@ -991,6 +992,22 @@ def _print_trifectas(entities: list[Any], res: Any, analysis: dict[str, Any], of
     console.print("")
 
 
+STAR_LINE = ("If this found something real, a star helps other developers find raivana: "
+             "https://github.com/michaelcgood/raivana")
+
+
+def _print_star_line(analysis: dict[str, Any]) -> bool:
+    """One line asking for a GitHub star, printed after a text scan that found a trifecta.
+
+    Shown only to a person at a terminal: never with --json or SARIF, never when output is piped, never when CI is
+    set, and never with RAIVANA_NO_STAR set. Nothing is written to disk, so the scan stays read-only."""
+    if not analysis["findings"] or not sys.stdout.isatty() or os.environ.get("CI") \
+            or os.environ.get("RAIVANA_NO_STAR"):
+        return False
+    console.print(f"  [dim]{STAR_LINE}[/]", highlight=False)
+    return True
+
+
 @main.command()
 @click.option("--mcp", "c_mcp", is_flag=True,
               help="Local MCP client configs (Claude Desktop/Code, Cursor, VS Code, Copilot CLI, Windsurf, Gemini CLI, Codex).")
@@ -1107,6 +1124,7 @@ def scan(c_mcp: bool, c_aws: bool, c_github: bool, c_okta: bool, c_entra: bool, 
             click.echo(json.dumps(log, indent=2))
         else:
             _print_trifectas(entities, res, analysis, offline=not check_packages)
+            _print_star_line(analysis)
             if log:
                 _print_other_results(log)
             if outcome:
