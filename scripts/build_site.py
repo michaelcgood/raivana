@@ -641,9 +641,12 @@ def _access_pages(out: Path, site_url: str, changed: dict[str, list[str]] | None
                  '<p>A &ldquo;No&rdquo; is not a vulnerability. Many projects document the choice, and a restricted account at the '
                  f'service itself can matter more.</p><h2>Do you maintain this server?</h2><p><a href="{e(report)}">Confirm or correct '
                  f"this entry</a>. We add the owner tag with a link to your answer.</p>{badge}")
-        write(f"{slug}.html", title=e(f"{x['title']} MCP server: access controls"),
-              desc=e(f"Read-only mode, tool selection, network defaults, login and confirmation in {x['server']}, with sources."),
-              head=f'<h1>{e(x["title"])}: what you can lock down</h1><p><a href="https://github.com/{e(x["server"])}">{e(x["server"])}</a></p>{tag(x)}',
+        summary = "; ".join(f"{label.lower()}: {ACCESS_WORDS[x['facts'][k]['answer']].lower()}" for k, label, *_ in ACCESS_FACTS)
+        write(f"{slug}.html", title=e(f"{x['title']} MCP server security: read-only mode, tool limits and login"),
+              desc=e(f"Is the {x['title']} MCP server safe to connect to an agent? {summary[0].upper()}{summary[1:]}. "
+                     f"Read from {x['server']}, with sources."),
+              head=f'<h1>{e(x["title"])}: what you can lock down</h1><p><a href="https://github.com/{e(x["server"])}">{e(x["server"])}</a></p>{tag(x)}'
+                   f'<p class="short">In short: {e(summary)}.</p>',
               body=body, correct=e(report))
     if len(set(names)) != len(names):
         raise SystemExit("two access entries have the same page name")
