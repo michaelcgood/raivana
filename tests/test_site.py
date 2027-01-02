@@ -287,3 +287,20 @@ def test_an_entry_whose_code_changed_says_so_and_loses_the_plain_owner_tag(tmp_p
     assert "Not yet checked by owner; code changed since we read it" in \
         (tmp_path / "access" / f"{site._access_slug(other)}.html").read_text(encoding="utf-8")
     assert sum("The code has changed" in p.read_text(encoding="utf-8") for p in (tmp_path / "access").glob("*.html")) == 2
+
+
+def test_each_access_page_answers_in_its_title_and_first_lines(site):
+    """Search engines and AI assistants read the title, description and first lines: each states the five answers."""
+    import json
+
+    out, _ = site
+    data = json.loads((ROOT / "docs" / "site" / "access.json").read_text(encoding="utf-8"))
+    mod = _build_site_module()
+    for x in data:
+        page = (out / "access" / f"{mod._access_slug(x)}.html").read_text(encoding="utf-8")
+        title = re.search(r"<title>(.*?)</title>", page)[1]
+        assert "MCP server security" in title
+        summary = "; ".join(f"{label.lower()}: {mod.ACCESS_WORDS[x['facts'][k]['answer']].lower()}" for k, label, *_ in mod.ACCESS_FACTS)
+        assert f"In short: {html.escape(summary)}." in page
+        assert "badge" not in summary
+
